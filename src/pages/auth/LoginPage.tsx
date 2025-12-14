@@ -61,7 +61,7 @@ export default function LoginPage() {
               value={formData.password}
               onChange={handleChange}
               className="input-field"
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               required
             />
           </div>
@@ -85,3 +85,7 @@ export default function LoginPage() {
     </div>
   );
 }
+
+
+
+

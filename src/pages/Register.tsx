@@ -101,7 +101,7 @@ export function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               className="input-field"
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               required
             />
           </div>
@@ -114,7 +114,7 @@ export function RegisterPage() {
               value={formData.confirmPassword}
               onChange={handleChange}
               className="input-field"
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               required
             />
           </div>
@@ -138,3 +138,7 @@ export function RegisterPage() {
     </div>
   );
 }
+
+
+
+

@@ -21,7 +21,7 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin">⏳</div>
+        <div className="animate-spin">â³</div>
       </div>
     );
   }
@@ -35,7 +35,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin">⏳</div>
+        <div className="animate-spin">â³</div>
       </div>
     );
   }
@@ -104,3 +104,7 @@ function App() {
 }
 
 export default App;
+
+
+
+

@@ -56,7 +56,7 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="input-field"
-              placeholder="••••••••"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               required
             />
           </div>
@@ -80,3 +80,7 @@ export function LoginPage() {
     </div>
   );
 }
+
+
+
+

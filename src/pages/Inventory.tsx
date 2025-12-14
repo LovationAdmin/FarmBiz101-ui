@@ -8,3 +8,7 @@ export function InventoryPage() {
     </div>
   );
 }
+
+
+
+
