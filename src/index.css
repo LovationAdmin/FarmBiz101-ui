@@ -1,0 +1,105 @@
+@font-face {
+  font-family: 'Board Numerals';
+  src: url('./assets/board-numerals.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 244 246 239;
+  --surface: 255 255 255;
+  --sunken: 233 237 227;
+  --ink: 22 32 24;
+  --muted: 78 92 80;
+  --line: 212 219 205;
+  --brand: 46 125 50;
+  --brand-ink: 255 255 255;
+  --brand-soft: 222 238 219;
+  --income: 27 106 48;
+  --income-soft: 222 240 224;
+  --expense: 172 60 26;
+  --expense-soft: 250 229 219;
+  --harvest: 255 193 7;
+  /* The market slate */
+  --board: 29 46 37;
+  --board-line: 58 80 67;
+  --chalk: 244 242 232;
+  --chalk-dim: 190 204 192;
+  --chalk-income: 140 214 152;
+  --chalk-expense: 244 163 132;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 15 21 17;
+    --surface: 25 34 28;
+    --sunken: 33 44 36;
+    --ink: 234 239 230;
+    --muted: 160 175 162;
+    --line: 50 64 54;
+    --brand: 110 190 115;
+    --brand-ink: 12 24 14;
+    --brand-soft: 34 58 38;
+    --income: 120 200 130;
+    --income-soft: 30 56 36;
+    --expense: 240 150 115;
+    --expense-soft: 64 36 26;
+    --board: 20 32 26;
+    --board-line: 46 64 53;
+    color-scheme: dark;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background: rgb(var(--bg));
+}
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  min-height: 100dvh;
+}
+::selection { background: rgb(var(--harvest) / 0.45); color: rgb(var(--ink)); }
+input, textarea, select { font-size: 16px; caret-color: rgb(var(--brand)); }
+button, a, [role='button'], label.chip {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:focus-visible { outline: 3px solid rgb(var(--harvest)); outline-offset: 2px; border-radius: 10px; }
+
+.num { font-family: 'Board Numerals', system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-5 text-[17px] font-semibold
+      transition-[transform,background-color,opacity] duration-100 ease-out active:scale-[0.97] disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-brand text-brand-ink active:bg-brand/90; }
+  .btn-ghost { @apply btn bg-transparent text-ink active:bg-sunken; }
+  .field {
+    @apply block w-full rounded-xl border-2 border-line bg-surface px-4 py-3 text-ink placeholder:text-muted/80
+      focus:border-brand focus:outline-none;
+  }
+  .label { @apply mb-1.5 block text-[15px] font-semibold text-ink; }
+  .chip {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-surface px-3.5 text-[15px] font-medium
+      transition-colors duration-100 active:scale-[0.97];
+  }
+  .chip[aria-pressed='true'], .chip:has(input:checked) { @apply border-brand bg-brand-soft text-ink; }
+}
+
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Tally stroke drawn in like chalk */
+@keyframes chalk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.chalk-new { stroke-dasharray: 1; animation: chalk-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .chalk-new { animation: none; } }

@@ -1,0 +1,59 @@
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080/api/v1';
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, public retryAfter?: number, public devCode?: string) {
+    super(code);
+  }
+}
+
+let token: string | null = null;
+try { token = localStorage.getItem('fb.token'); } catch {}
+let onUnauthorized: (() => void) | null = null;
+
+export function setToken(t: string | null) {
+  token = t;
+  try {
+    if (t) localStorage.setItem('fb.token', t);
+    else localStorage.removeItem('fb.token');
+  } catch {}
+}
+export const getToken = () => token;
+export const onSessionExpired = (fn: () => void) => { onUnauthorized = fn; };
+
+export async function api<T>(method: string, path: string, body?: unknown, timeoutMs = 15000): Promise<T> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+  } catch {
+    throw new ApiError(0, 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized?.();
+    throw new ApiError(res.status, data.code ?? 'generic', data.retry_after, data.dev_code);
+  }
+  return data as T;
+}
+
+export type User = { id: string; phone: string; name: string; country: string; language: string };
+export type Farm = {
+  id: string; name: string; currency: string; location: string;
+  size_hectares: number | null; activities: string[];
+};
+export type ServerTx = {
+  id: string; farm_id: string; kind: 'income' | 'expense'; amount: number;
+  category: string; note: string; occurred_on: string; updated_at: string;
+};

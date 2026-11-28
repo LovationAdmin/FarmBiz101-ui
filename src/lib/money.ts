@@ -1,0 +1,63 @@
+const cache = new Map<string, Intl.NumberFormat>();
+
+// Amounts follow the currency's own decimals (none for XOF, two for USD) and
+// the farmer's language for separators.
+export function formatMoney(amount: number, currency: string, locale: string, opts: { sign?: boolean } = {}) {
+  const key = `${locale}|${currency}|${opts.sign}`;
+  let f = cache.get(key);
+  if (!f) {
+    try {
+      f = new Intl.NumberFormat(locale, {
+        style: 'currency', currency, currencyDisplay: 'narrowSymbol',
+        signDisplay: opts.sign ? 'exceptZero' : 'auto',
+      });
+    } catch {
+      f = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    }
+    cache.set(key, f);
+  }
+  return f.format(amount);
+}
+
+export function currencyDecimals(currency: string) {
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+export function currencySymbol(currency: string, locale: string) {
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+      .formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency;
+  } catch {
+    return currency;
+  }
+}
+
+// "150 000", "1.500,5"… → 150000 / 1500.5. Accepts the farmer's separators.
+export function parseAmount(raw: string): number {
+  const s = raw.replace(/[\s  ]/g, '');
+  if (!s) return NaN;
+  const lastComma = s.lastIndexOf(',');
+  const lastDot = s.lastIndexOf('.');
+  const decSep = lastComma > lastDot ? ',' : '.';
+  const parts = s.split(decSep);
+  let intPart = parts[0];
+  let frac = parts.length > 1 ? parts[parts.length - 1] : '';
+  // A single separator followed by exactly 3 digits is a thousands separator.
+  if (parts.length === 2 && frac.length === 3 && !(decSep === '.' && lastComma >= 0)) {
+    intPart = intPart + frac;
+    frac = '';
+  }
+  const n = Number(intPart.replace(/[.,]/g, '') + (frac ? '.' + frac : ''));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+// Font size that keeps a board figure on one line: the condensed numerals
+// are about half an em wide, the column is at most the app's 576 px.
+export function fitSize(text: string, max: number, columns = 1) {
+  const avail = `((min(100vw, 576px) - 40px) / ${columns} - ${columns > 1 ? 12 : 0}px)`;
+  return `min(${max}px, calc(${avail} / ${(text.length * 0.5).toFixed(2)}))`;
+}
