@@ -11,6 +11,7 @@ import { currencyDecimals, currencySymbol, formatMoney, parseAmount } from '@/li
 import { useSession } from '@/lib/session';
 import { deleteTx, newId, restoreTx, saveTx, type TxInput } from '@/lib/sync';
 import { useVoiceHelp } from '@/lib/speak';
+import { useStock } from '@/lib/hooks';
 import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 
@@ -24,7 +25,7 @@ const PAYMENTS: { id: PaymentMethod | 'unpaid'; picto: PictoName; key: TKey }[] 
 ];
 
 // What the voice entry and the mobile money SMS hand over to this screen.
-export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open'>>;
+export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open' | 'productId'>>;
 
 const numText = (n: number | null | undefined) => (n == null ? '' : String(n));
 
@@ -50,7 +51,10 @@ export default function Entry() {
   const [unitPrice, setUnitPrice] = useState(numText(draft?.unitPrice));
   const [payment, setPayment] = useState<PaymentMethod | 'unpaid'>(draft?.open ? 'unpaid' : draft?.paymentMethod ?? 'cash');
   const [party, setParty] = useState(draft?.party ?? '');
-  const [error, setError] = useState<{ field: 'amount' | 'party'; msg: string } | null>(null);
+  const [productId, setProductId] = useState(draft?.productId ?? '');
+  const stock = useStock(farm?.id);
+  const product = stock?.find((p) => p.id === productId);
+  const [error, setError] = useState<{ field: 'amount' | 'party' | 'qty'; msg: string } | null>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const partyRef = useRef<HTMLInputElement>(null);
   const cur = farm?.currency ?? 'XOF';
@@ -74,6 +78,7 @@ export default function Entry() {
         setUnitPrice(numText(tx.unitPrice));
         setPayment(tx.open ? 'unpaid' : tx.paymentMethod);
         setParty(tx.party);
+        setProductId(tx.productId);
       });
       return;
     }
@@ -115,6 +120,16 @@ export default function Entry() {
       partyRef.current?.focus();
       return;
     }
+    // A sale from the stock cannot take more than what is there.
+    if (product && income && showQty && qty > 0) {
+      const available = product.onHand + (existing?.productId === product.id && existing.quantity ? existing.quantity : 0);
+      if (qty > available + 1e-9) {
+        const msg = t('stock.notEnough', { n: available, unit: t(`unit.${product.unit}` as TKey) });
+        setError({ field: 'qty', msg });
+        say(msg);
+        return;
+      }
+    }
     const rounded = Math.round(value * 10 ** decimals) / 10 ** decimals;
     const withQty = showQty && qty > 0;
     await saveTx({
@@ -124,6 +139,7 @@ export default function Entry() {
       paymentMethod: payment === 'unpaid' ? 'cash' : payment, party: party.trim(),
       open: payment === 'unpaid' ? 1 : 0,
       paidOn: payment === 'unpaid' ? null : existing?.open ? today() : existing?.paidOn ?? null,
+      productId: withQty ? productId : '',
     });
     const msg = navigator.onLine ? t('entry.saved') : t('entry.savedOffline');
     toast.success(msg);
@@ -158,6 +174,15 @@ export default function Entry() {
       </header>
 
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-6 pt-5">
+        {product && (
+          <div className="card flex items-center gap-3 bg-brand-soft p-3">
+            <Picto name={product.picto as PictoName} size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[16px] font-extrabold">{product.name}</p>
+              <p className="text-[14px] text-muted">{t('stock.inStock')} : <span className="num">{product.onHand}</span> {t(`unit.${product.unit}` as TKey)}</p>
+            </div>
+          </div>
+        )}
         <div>
           <label htmlFor="amount" className="label"><Picto name="money-bag" size={24} />{t('entry.amount')}</label>
           <div className={`flex items-baseline gap-2 rounded-2xl border-2 bg-surface px-4 py-2 shadow-card ${error?.field === 'amount' ? 'border-expense' : 'border-line focus-within:border-brand-2'}`}>
@@ -179,13 +204,14 @@ export default function Entry() {
               <div>
                 <label htmlFor="qty" className="mb-1 block text-[14px] font-bold">{t('entry.quantity')}</label>
                 <input id="qty" inputMode="decimal" className="field num py-2.5 text-[20px]" value={quantity} placeholder="0"
-                  onChange={(e) => setQuantity(e.target.value.replace(/[^\d\s.,]/g, ''))} />
+                  onChange={(e) => { setQuantity(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }} />
               </div>
               <div>
                 <label htmlFor="uprice" className="mb-1 block text-[14px] font-bold">{t('entry.unitPrice')}</label>
                 <input id="uprice" inputMode="decimal" className="field num py-2.5 text-[20px]" value={unitPrice} placeholder="0"
                   onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
               </div>
+              {error?.field === 'qty' && <p role="alert" className="col-span-2 text-[15px] font-semibold text-expense">{error.msg}</p>}
               <div className="col-span-2 flex flex-wrap gap-1.5" role="group" aria-label={t('entry.quantity')}>
                 {UNITS.map((u) => (
                   <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}

@@ -1,5 +1,5 @@
-import { api, ApiError, type ServerTx } from './api';
-import { db, type Tx } from './db';
+import { api, ApiError, type ServerMove, type ServerProduct, type ServerTx } from './api';
+import { db, type Product, type StockMove, type Tx } from './db';
 import { isoMonth } from './dates';
 
 type Listener = () => void;
@@ -64,6 +64,8 @@ function toServer(tx: Tx) {
     kind: tx.kind, amount: tx.amount, category: tx.category, note: tx.note, occurred_on: tx.occurredOn,
     activity: tx.activity, quantity: tx.quantity, unit: tx.unit, unit_price: tx.unitPrice,
     payment_method: tx.paymentMethod, party: tx.party, paid: !tx.open, paid_on: tx.paidOn,
+    product_id: tx.productId || undefined,
+    recorded_at: tx.createdAt,
   };
 }
 
@@ -73,6 +75,7 @@ function fromServer(r: ServerTx, fid: string, l?: Tx): Tx {
     occurredOn: r.occurred_on, month: r.occurred_on.slice(0, 7),
     activity: r.activity ?? '', quantity: r.quantity ?? null, unit: r.unit ?? '', unitPrice: r.unit_price ?? null,
     paymentMethod: r.payment_method ?? 'cash', party: r.party ?? '', open: r.paid === false ? 1 : 0, paidOn: r.paid_on ?? null,
+    productId: r.product_id ?? '',
     createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()),
     dirty: 0, deleted: 0, rev: l?.rev ?? 0,
   };
@@ -80,6 +83,7 @@ function fromServer(r: ServerTx, fid: string, l?: Tx): Tx {
 
 async function push(fid: string) {
   const dirty = await db.txs.where('[farmId+dirty]').equals([fid, 1]).toArray();
+  dirty.sort((a, b) => a.createdAt - b.createdAt);
   for (const tx of dirty) {
     try {
       if (tx.deleted) await api('DELETE', `/farms/${fid}/transactions/${tx.id}`);
@@ -120,6 +124,100 @@ export async function pullMonth(fid: string, month: string) {
   });
 }
 
+// ---- Stock ----------------------------------------------------------------
+
+type Fresh<T> = Omit<T, 'dirty' | 'deleted' | 'rev' | 'createdAt'> & { createdAt?: number };
+
+export async function saveProduct(input: Fresh<Product>) {
+  const prev = await db.products.get(input.id);
+  await db.products.put({ ...input, createdAt: prev?.createdAt ?? Date.now(), dirty: 1, deleted: 0, rev: (prev?.rev ?? 0) + 1 });
+  scheduleSync();
+}
+export async function deleteProduct(id: string) {
+  const prev = await db.products.get(id);
+  if (!prev) return;
+  await db.products.update(id, { deleted: 1, dirty: 1, rev: prev.rev + 1 });
+  scheduleSync();
+}
+export async function saveMove(input: Fresh<StockMove>) {
+  const prev = await db.moves.get(input.id);
+  await db.moves.put({ ...input, createdAt: prev?.createdAt ?? Date.now(), dirty: 1, deleted: 0, rev: (prev?.rev ?? 0) + 1 });
+  scheduleSync();
+}
+export async function deleteMove(id: string) {
+  const prev = await db.moves.get(id);
+  if (!prev) return;
+  await db.moves.update(id, { deleted: 1, dirty: 1, rev: prev.rev + 1 });
+  scheduleSync();
+}
+
+async function pushTable<T extends { id: string; rev: number; deleted: 0 | 1 }>(
+  table: import('dexie').Table<T, string>, fid: string, path: string, body: (x: T) => unknown,
+) {
+  const dirty = (await table.where('[farmId+dirty]').equals([fid, 1]).toArray()) as (T & { createdAt: number })[];
+  dirty.sort((a, b) => a.createdAt - b.createdAt);
+  for (const x of dirty) {
+    try {
+      if (x.deleted) await api('DELETE', `/farms/${fid}/${path}/${x.id}`);
+      else await api('PUT', `/farms/${fid}/${path}/${x.id}`, body(x));
+    } catch (e) {
+      const err = e as ApiError;
+      if (err.status === 400 || err.status === 409 || err.status === 404) console.warn('sync: refused', path, x.id, err.code);
+      else throw err;
+    }
+    await db.transaction('rw', table, async () => {
+      const now = await table.get(x.id);
+      if (!now || now.rev !== x.rev) return;
+      if (now.deleted) await table.delete(x.id);
+      else await table.update(x.id, { dirty: 0 } as never);
+    });
+  }
+}
+
+async function pushStock(fid: string) {
+  // Products first: moves and sales point to them.
+  await pushTable(db.products, fid, 'products', (p) => ({
+    name: p.name, picto: p.picto, kind: p.kind, activity: p.activity, unit: p.unit,
+    price: p.price, low_stock: p.lowStock, for_sale: !!p.forSale,
+  }));
+  await pushTable(db.moves, fid, 'stock-moves', (m) => ({
+    product_id: m.productId, type: m.type, quantity: m.quantity, occurred_on: m.occurredOn, note: m.note,
+    recorded_at: m.createdAt,
+  }));
+}
+
+async function pullStock(fid: string) {
+  const [products, moves] = await Promise.all([
+    api<ServerProduct[]>('GET', `/farms/${fid}/products`),
+    api<ServerMove[]>('GET', `/farms/${fid}/stock-moves`),
+  ]);
+  await db.transaction('rw', db.products, db.moves, async () => {
+    const lp = new Map((await db.products.where('farmId').equals(fid).toArray()).map((x) => [x.id, x]));
+    for (const r of products) {
+      const l = lp.get(r.id);
+      lp.delete(r.id);
+      if (l?.dirty) continue;
+      await db.products.put({
+        id: r.id, farmId: fid, name: r.name, picto: r.picto, kind: r.kind, activity: r.activity, unit: r.unit,
+        price: r.price, lowStock: r.low_stock, forSale: r.for_sale ? 1 : 0,
+        createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()), dirty: 0, deleted: 0, rev: l?.rev ?? 0,
+      });
+    }
+    for (const l of lp.values()) if (!l.dirty) await db.products.delete(l.id);
+    const lm = new Map((await db.moves.where('farmId').equals(fid).toArray()).map((x) => [x.id, x]));
+    for (const r of moves) {
+      const l = lm.get(r.id);
+      lm.delete(r.id);
+      if (l?.dirty) continue;
+      await db.moves.put({
+        id: r.id, farmId: fid, productId: r.product_id, type: r.type, quantity: r.quantity, occurredOn: r.occurred_on, note: r.note,
+        createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()), dirty: 0, deleted: 0, rev: l?.rev ?? 0,
+      });
+    }
+    for (const l of lm.values()) if (!l.dirty) await db.moves.delete(l.id);
+  });
+}
+
 // Credit entries not settled yet, from every month.
 export async function pullOpen(fid: string) {
   const rows = await api<ServerTx[]>('GET', `/farms/${fid}/transactions?open=1`);
@@ -144,6 +242,7 @@ export async function syncNow(months: string[] = []) {
   syncing = true;
   emit();
   try {
+    await pushStock(fid);
     await push(fid);
     const current = isoMonth(new Date());
     for (const m of new Set([current, ...months])) {
@@ -151,6 +250,7 @@ export async function syncNow(months: string[] = []) {
       pulled.add(`${fid}:${m}`);
     }
     await pullOpen(fid);
+    await pullStock(fid);
     lastError = null;
   } catch (e) {
     lastError = (e as ApiError).code ?? 'generic';

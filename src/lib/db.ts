@@ -22,14 +22,43 @@ export type Tx = {
   party: string; // buyer, seller, worker
   open: 0 | 1; // 1 = credit sale or purchase not paid yet
   paidOn: string | null;
+  productId: string; // sale out of / purchase into this stock product, or ''
   createdAt: number;
   dirty: 0 | 1;
   rev: number; // bumped on each local change, so a sync never clears a newer edit
   deleted: 0 | 1;
 };
 
+// Same offline rules for the stock: phone-chosen ids, dirty until sent.
+type Synced = { createdAt: number; dirty: 0 | 1; rev: number; deleted: 0 | 1 };
+
+export type Product = Synced & {
+  id: string;
+  farmId: string;
+  name: string;
+  picto: string;
+  kind: 'produce' | 'animal' | 'input';
+  activity: string;
+  unit: string;
+  price: number | null; // selling price per unit
+  lowStock: number | null;
+  forSale: 0 | 1;
+};
+
+export type StockMove = Synced & {
+  id: string;
+  farmId: string;
+  productId: string;
+  type: 'in' | 'loss' | 'use' | 'count';
+  quantity: number;
+  occurredOn: string;
+  note: string;
+};
+
 class FarmDB extends Dexie {
   txs!: Table<Tx, string>;
+  products!: Table<Product, string>;
+  moves!: Table<StockMove, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
   constructor() {
     super('farmbiz');
@@ -51,6 +80,13 @@ class FarmDB extends Dexie {
           t.paidOn ??= null;
         }),
       );
+    this.version(3)
+      .stores({
+        txs: 'id, [farmId+month], [farmId+dirty], [farmId+open], [farmId+productId], createdAt',
+        products: 'id, farmId, [farmId+dirty]',
+        moves: 'id, farmId, productId, [farmId+dirty]',
+      })
+      .upgrade((tr) => tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.productId ??= ''; }));
   }
 }
 

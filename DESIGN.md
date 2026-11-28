@@ -42,6 +42,8 @@ Police système (Roboto sur Android) : rien à télécharger. Montants en gras 8
 - **Crédits** : carte jaune pâle sur l'accueil (on me doit / je dois), écran listant chaque personne avec un bouton « Payé ».
 - **Code secret** : grand pavé numérique rond, quatre points ; montants floutés par le bouton œil / singe qui se cache les yeux.
 
+- **Stock** : grille de cartes produit (grand dessin, quantité, valeur), anneau jaune quand le stock est bas ; fiche avec quatre grandes actions en dessins et l'historique daté ; ajout d'un produit en touchant son dessin.
+
 ## États
 
 - Synchronisation : coche « À jour », nuage « Hors ligne », sablier « n à envoyer » (fond jaune pâle).

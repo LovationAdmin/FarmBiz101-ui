@@ -9,6 +9,7 @@ Application de gestion de ferme pour les agriculteurs d'Afrique, d'Asie et d'Am�
 - **Dites-le** : une phrase dite au micro ou écrite (« J'ai vendu 5 sacs de maïs à Ade pour 25 000 ») devient une opération à vérifier (`lib/parse.ts`, 4 langues).
 - **SMS mobile money** : un SMS Orange Money, Wave, M-Pesa, MTN, Airtel ou Moov partagé vers l'app (menu « Partager » d'Android) ou collé devient une opération (`lib/sms.ts`).
 - Production (culture, élevage), quantité × prix, mode de paiement, personne, **ventes et achats à crédit** avec l'écran « Crédits » (on me doit / je dois, bouton « Payé »).
+- **Stock** : récoltes, animaux et intrants en dessins ; Récolté / Vendu / Perdu (Mort) / Utilisé / Compté ; une vente depuis le stock remplit la saisie et ne peut pas dépasser ce qui reste ; alerte de stock bas ; tout marche hors connexion.
 - Bénéfice par production dans l'historique, **bilan du mois à partager sur WhatsApp**.
 - **Rappel du soir** par notification (heure au choix), **code secret** à 4 chiffres et montants masqués pour un téléphone partagé.
 - Léger : polices système, 140 Ko de JavaScript compressé (dessins compris), tout est mis en cache à la première visite.
@@ -31,9 +32,9 @@ Avec l'API en `SMS_DEV_MODE=true`, aucun SMS ne part : le code s'affiche à l'é
 
 ```
 src/
-  screens/      Login, Onboarding, Home, Entry, History, Debts, Say, Sms, Farm
+  screens/      Login, Onboarding, Home, Entry, History, Debts, Say, Sms, Stock, ProductForm, ProductDetail, Farm
   components/   Picto (dessins), TxRow, DraftPreview, SyncBadge, SpeakButton, VoiceChoice, PinPad, LockScreen, SecurityCards, ActivityPicker, BottomNav, Logo, LangSelect
-  lib/          api, db (Dexie), sync, session, parse (phrases), sms (mobile money), share, speak, lock, reminder, countries, categories, money, dates
+  lib/          api, db (Dexie), sync, session, parse (phrases), sms (mobile money), stock (catalogue, calcul du stock), share, speak, lock, reminder, countries, categories, money, dates
   sw.ts         service worker : cache hors ligne et notifications
   i18n/         fr, en, es, pt
 ```

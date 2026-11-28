@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
-import { useOpenTxs, totals, useMonthTxs } from '@/lib/hooks';
+import { useOpenTxs, useStock, totals, useMonthTxs } from '@/lib/hooks';
 import { monthLabel, thisMonth } from '@/lib/dates';
 import { fitSize, formatMoney } from '@/lib/money';
 import { Logo } from '@/components/Logo';
-import { Picto } from '@/components/Picto';
+import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SyncBadge } from '@/components/SyncBadge';
 import { TxRow } from '@/components/TxRow';
@@ -18,6 +18,7 @@ export default function Home() {
   const { farm, user } = useSession();
   const say = useVoiceHelp();
   const hidden = useHideAmounts();
+  const low = (useStock(farm?.id) ?? []).filter((p) => p.lowStock != null && p.onHand <= p.lowStock);
   const month = thisMonth();
   const txs = useMonthTxs(farm?.id, month);
   const cur = farm?.currency ?? 'XOF';
@@ -113,6 +114,17 @@ export default function Home() {
                 <p className="num truncate text-[16px] text-expense">{formatMoney(iOwe, cur, locale)}</p>
               </div>
             </div>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+          </Link>
+        )}
+
+        {low.length > 0 && (
+          <Link to="/stock" className="card flex items-center gap-3 bg-harvest-soft p-3 active:scale-[0.99]">
+            <Picto name="warning" size={34} />
+            <div className="flex -space-x-2" aria-hidden="true">
+              {low.slice(0, 3).map((p) => <span key={p.id} className="grid h-10 w-10 place-items-center rounded-full bg-surface ring-2 ring-harvest-soft"><Picto name={p.picto as PictoName} size={26} /></span>)}
+            </div>
+            <p className="min-w-0 flex-1 text-[15px] font-bold">{t('stock.lowAlert', { n: low.length })}</p>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           </Link>
         )}

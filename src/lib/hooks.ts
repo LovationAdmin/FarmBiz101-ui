@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type Tx } from './db';
+import { computeOnHand } from './stock';
 import { subscribeSync, syncState } from './sync';
 
 export function useOnline() {
@@ -49,4 +50,20 @@ export function useOpenTxs(farmId?: string) {
     async () => (farmId ? (await db.txs.where('[farmId+open]').equals([farmId, 1]).toArray()).filter((t) => !t.deleted) : []),
     [farmId],
   );
+}
+
+// Products with what is in stock, computed on the phone (works offline).
+export function useStock(farmId?: string) {
+  return useLiveQuery(async () => {
+    if (!farmId) return [];
+    const [products, moves, txs] = await Promise.all([
+      db.products.where('farmId').equals(farmId).toArray(),
+      db.moves.where('farmId').equals(farmId).toArray(),
+      db.txs.where('[farmId+productId]').between([farmId, '0'], [farmId, '\uffff']).toArray(),
+    ]);
+    return products
+      .filter((p) => !p.deleted)
+      .map((p) => ({ ...p, onHand: computeOnHand(p.id, moves, txs) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [farmId]);
 }

@@ -15,6 +15,9 @@ const Farm = lazy(() => import('@/screens/Farm'));
 const Debts = lazy(() => import('@/screens/Debts'));
 const Say = lazy(() => import('@/screens/Say'));
 const Sms = lazy(() => import('@/screens/Sms'));
+const Stock = lazy(() => import('@/screens/Stock'));
+const ProductForm = lazy(() => import('@/screens/ProductForm'));
+const ProductDetail = lazy(() => import('@/screens/ProductDetail'));
 
 function Tabs() {
   return (
@@ -36,6 +39,7 @@ export default function App() {
     <Routes>
       <Route element={<Tabs />}>
         <Route index element={<Home />} />
+        <Route path="stock" element={<Stock />} />
         <Route path="history" element={<History />} />
         <Route path="farm" element={<Farm />} />
       </Route>
@@ -44,6 +48,9 @@ export default function App() {
       <Route path="debts" element={<Debts />} />
       <Route path="say" element={<Say />} />
       <Route path="sms" element={<Sms />} />
+      <Route path="stock/new" element={<ProductForm />} />
+      <Route path="stock/:id" element={<ProductDetail />} />
+      <Route path="stock/:id/edit" element={<ProductForm />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>

@@ -58,4 +58,12 @@ export type ServerTx = {
   category: string; note: string; occurred_on: string; updated_at: string;
   activity: string; quantity: number | null; unit: string; unit_price: number | null;
   payment_method: 'cash' | 'mobile_money' | 'bank' | 'other'; party: string; paid: boolean; paid_on: string | null;
+  product_id: string;
+};
+export type ServerProduct = {
+  id: string; name: string; picto: string; kind: 'produce' | 'animal' | 'input'; activity: string; unit: string;
+  price: number | null; low_stock: number | null; for_sale: boolean; on_hand: number; updated_at: string;
+};
+export type ServerMove = {
+  id: string; product_id: string; type: 'in' | 'loss' | 'use' | 'count'; quantity: number; occurred_on: string; note: string; updated_at: string;
 };

@@ -9,7 +9,7 @@ const NAMES = `ear-of-corn cow-face egg glass-of-milk tractor handshake money-ba
 sheaf-of-rice syringe man-farmer woman-farmer fuel-pump hammer-and-wrench delivery-truck droplet national-park
 money-with-wings carrot mango potato hot-beverage chicken goat pig fish honeybee house spiral-calendar
 speaker-high-volume mobile-phone speech-balloon check-mark-button cloud counterclockwise-arrows-button
-hourglass-not-done studio-microphone muted-speaker clipboard eye see-no-evil-monkey alarm-clock bell calendar waving-hand dollar-banknote bank bust-in-silhouette basket receipt locked ledger keycap-1 pencil wastebasket door globe-with-meridians bar-chart
+hourglass-not-done studio-microphone muted-speaker clipboard package cross-mark tomato onion banana peanuts coconut hot-pepper leafy-green pineapple avocado rooster beans cheese-wedge ewe ox turkey duck rabbit cucumber eggplant watermelon tropical-fish shrimp honey-pot sunflower deciduous-tree wood plus minus skull warning label convenience-store shopping-cart memo pill eye see-no-evil-monkey alarm-clock bell calendar waving-hand dollar-banknote bank bust-in-silhouette basket receipt locked ledger keycap-1 pencil wastebasket door globe-with-meridians bar-chart
 chart-increasing chart-decreasing sparkles inbox-tray outbox-tray`.split(/\s+/);
 
 const out = {};
