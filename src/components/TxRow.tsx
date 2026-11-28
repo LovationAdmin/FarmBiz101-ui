@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useI18n } from '@/i18n';
+import { useI18n, type TKey } from '@/i18n';
 import { catLabel, categoryOf } from '@/lib/categories';
 import type { Tx } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
@@ -19,9 +19,18 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[16px] font-bold">{t(catLabel(cat.id))}</span>
-        {tx.note && <span className="block truncate text-[14px] text-muted">{tx.note}</span>}
+        {(tx.party || tx.note || tx.quantity) && (
+          <span className="block truncate text-[14px] text-muted">
+            {[tx.quantity ? `${tx.quantity} ${t(`unit.${tx.unit}` as TKey)}` : '', tx.party, tx.note].filter(Boolean).join(' · ')}
+          </span>
+        )}
+        {tx.open === 1 && (
+          <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-harvest-soft px-2 py-0.5 text-[12px] font-bold">
+            <Picto name="hourglass-not-done" size={14} />{t('pay.unpaid')}
+          </span>
+        )}
       </span>
-      {tx.dirty === 1 && <Picto name="hourglass-not-done" size={18} label={t('sync.pending', { n: 1 })} />}
+      {tx.dirty === 1 && <Picto name="cloud" size={18} label={t('sync.pending', { n: 1 })} />}
       <span className={`num shrink-0 text-[17px] ${income ? 'text-income' : 'text-expense'}`}>
         {formatMoney(income ? tx.amount : -tx.amount, currency, locale, { sign: true })}
       </span>

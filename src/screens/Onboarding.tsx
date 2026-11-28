@@ -7,6 +7,8 @@ import { useSession } from '@/lib/session';
 import { Logo } from '@/components/Logo';
 import { Picto } from '@/components/Picto';
 import { ActivityPicker } from '@/components/ActivityPicker';
+import { VoiceChoice } from '@/components/VoiceChoice';
+import { setVoiceHelp } from '@/lib/speak';
 
 export default function Onboarding() {
   const { t } = useI18n();
@@ -16,6 +18,7 @@ export default function Onboarding() {
   const [farmName, setFarmName] = useState('');
   const [activities, setActivities] = useState<string[]>([]);
   const [currency, setCurrency] = useState(country.currency);
+  const [voice, setVoice] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,6 +27,7 @@ export default function Onboarding() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    setVoiceHelp(voice);
     try {
       if (name.trim() && name.trim() !== user?.name) {
         setUser(await api<User>('PATCH', '/auth/me', { name: name.trim() }));
@@ -47,6 +51,7 @@ export default function Onboarding() {
         </div>
       </header>
       <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-5">
+        <VoiceChoice value={voice} onChange={setVoice} />
         <div>
           <label className="label" htmlFor="name"><Picto name="waving-hand" size={24} />{t('onb.name')}</label>
           <input id="name" className="field text-[18px]" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />

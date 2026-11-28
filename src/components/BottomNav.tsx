@@ -1,9 +1,11 @@
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '@/i18n';
 import { Picto, type PictoName } from './Picto';
+import { useVoiceHelp } from '@/lib/speak';
 
 export function BottomNav() {
   const { t } = useI18n();
+  const say = useVoiceHelp();
   const items: { to: string; picto: PictoName; label: string }[] = [
     { to: '/', picto: 'house', label: t('nav.home') },
     { to: '/history', picto: 'spiral-calendar', label: t('nav.history') },
@@ -14,7 +16,7 @@ export function BottomNav() {
       <ul className="mx-auto flex max-w-xl">
         {items.map(({ to, picto, label }) => (
           <li key={to} className="flex-1">
-            <NavLink to={to} end className="group flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[13px] font-bold text-muted aria-[current=page]:text-brand">
+            <NavLink to={to} end onClick={() => say(label)} className="group flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[13px] font-bold text-muted aria-[current=page]:text-brand">
               <span className="grid h-9 w-16 place-items-center rounded-full transition-colors group-aria-[current=page]:bg-brand-soft">
                 <Picto name={picto} size={26} className="opacity-60 grayscale-[60%] group-aria-[current=page]:opacity-100 group-aria-[current=page]:grayscale-0" />
               </span>

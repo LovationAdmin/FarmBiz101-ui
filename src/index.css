@@ -76,3 +76,6 @@ button, a, [role='button'], label.chip {
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
 .hero-gradient { background: linear-gradient(135deg, #2E7D32 0%, #3E9B43 55%, #5DB760 100%); }
+
+/* « Hide amounts »: figures are blurred, the layout does not move. */
+.hide-amounts .num { filter: blur(9px); }

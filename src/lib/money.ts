@@ -40,6 +40,15 @@ export function currencySymbol(currency: string, locale: string) {
 export function parseAmount(raw: string): number {
   const s = raw.replace(/[\s  ]/g, '');
   if (!s) return NaN;
+  // The same separator more than once can only group thousands: 1.500.000, 1,250,000.
+  for (const sep of ['.', ',']) {
+    if (s.split(sep).length > 2) {
+      const other = sep === '.' ? ',' : '.';
+      const [int, frac = ''] = s.split(other);
+      const n = Number(int.split(sep).join('') + (frac ? '.' + frac : ''));
+      return Number.isFinite(n) ? n : NaN;
+    }
+  }
   const lastComma = s.lastIndexOf(',');
   const lastDot = s.lastIndexOf('.');
   const decSep = lastComma > lastDot ? ',' : '.';

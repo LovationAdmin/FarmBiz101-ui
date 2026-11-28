@@ -56,4 +56,6 @@ export type Farm = {
 export type ServerTx = {
   id: string; farm_id: string; kind: 'income' | 'expense'; amount: number;
   category: string; note: string; occurred_on: string; updated_at: string;
+  activity: string; quantity: number | null; unit: string; unit_price: number | null;
+  payment_method: 'cash' | 'mobile_money' | 'bank' | 'other'; party: string; paid: boolean; paid_on: string | null;
 };

@@ -5,7 +5,12 @@ Application de gestion de ferme pour les agriculteurs d'Afrique, d'Asie et d'Am�
 - Connexion par numéro de téléphone et code SMS, sans e-mail ni mot de passe. Sur Android, le code se remplit tout seul (WebOTP).
 - Les données vivent sur le téléphone (IndexedDB, Dexie) et partent vers l'API dès que le réseau revient, sans doublon.
 - Français, anglais, espagnol, portugais ; la monnaie de chaque pays ciblé.
-- Pensée pour ceux qui ne lisent pas : dessins en couleur partout, montants lus à voix haute.
+- Pensée pour ceux qui ne lisent pas : dessins en couleur partout, aide vocale qui lit ce qu'on touche, montants lus à voix haute.
+- **Dites-le** : une phrase dite au micro ou écrite (« J'ai vendu 5 sacs de maïs à Ade pour 25 000 ») devient une opération à vérifier (`lib/parse.ts`, 4 langues).
+- **SMS mobile money** : un SMS Orange Money, Wave, M-Pesa, MTN, Airtel ou Moov partagé vers l'app (menu « Partager » d'Android) ou collé devient une opération (`lib/sms.ts`).
+- Production (culture, élevage), quantité × prix, mode de paiement, personne, **ventes et achats à crédit** avec l'écran « Crédits » (on me doit / je dois, bouton « Payé »).
+- Bénéfice par production dans l'historique, **bilan du mois à partager sur WhatsApp**.
+- **Rappel du soir** par notification (heure au choix), **code secret** à 4 chiffres et montants masqués pour un téléphone partagé.
 - Léger : polices système, 140 Ko de JavaScript compressé (dessins compris), tout est mis en cache à la première visite.
 
 Produit : [PRODUCT.md](PRODUCT.md) · Design : [DESIGN.md](DESIGN.md) · API : [FarmBiz101-api](https://github.com/LovationAdmin/FarmBiz101-api)
@@ -26,9 +31,10 @@ Avec l'API en `SMS_DEV_MODE=true`, aucun SMS ne part : le code s'affiche à l'é
 
 ```
 src/
-  screens/      Login (téléphone + code), Onboarding, Home, Entry, History, Farm
-  components/   Picto (dessins), TxRow, SyncBadge, SpeakButton, ActivityPicker, BottomNav, Logo, LangSelect
-  lib/          api, db (Dexie), sync (envoi et réception), session, countries, categories, money, dates
+  screens/      Login, Onboarding, Home, Entry, History, Debts, Say, Sms, Farm
+  components/   Picto (dessins), TxRow, DraftPreview, SyncBadge, SpeakButton, VoiceChoice, PinPad, LockScreen, SecurityCards, ActivityPicker, BottomNav, Logo, LangSelect
+  lib/          api, db (Dexie), sync, session, parse (phrases), sms (mobile money), share, speak, lock, reminder, countries, categories, money, dates
+  sw.ts         service worker : cache hors ligne et notifications
   i18n/         fr, en, es, pt
 ```
 

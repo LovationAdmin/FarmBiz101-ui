@@ -10,6 +10,9 @@ import { useSession } from '@/lib/session';
 import { LangSelect } from '@/components/LangSelect';
 import { Picto } from '@/components/Picto';
 import { ActivityPicker } from '@/components/ActivityPicker';
+import { VoiceChoice } from '@/components/VoiceChoice';
+import { PinCard, ReminderCard } from '@/components/SecurityCards';
+import { setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
@@ -21,6 +24,7 @@ export default function Farm() {
   const [farmName, setFarmName] = useState(farm?.name ?? '');
   const [currency, setCurrency] = useState(farm?.currency ?? 'XOF');
   const [activities, setActivities] = useState<string[]>(farm?.activities ?? []);
+  const voice = useVoiceHelpEnabled();
   const [busy, setBusy] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
 
@@ -93,6 +97,10 @@ export default function Farm() {
           </select>
         </div>
         <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
+
+        <div className="card p-4"><VoiceChoice value={voice} onChange={setVoiceHelp} /></div>
+        <ReminderCard />
+        <PinCard />
 
         <div className="card flex items-center justify-between gap-3 p-4">
           <span className="flex items-center gap-2 text-[16px] font-bold"><Picto name="globe-with-meridians" size={26} />{t('lang.label')}</span>

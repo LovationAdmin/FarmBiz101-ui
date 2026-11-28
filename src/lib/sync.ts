@@ -27,7 +27,9 @@ function fallbackUUID() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export async function saveTx(input: Omit<Tx, 'month' | 'dirty' | 'deleted' | 'rev' | 'createdAt'> & { createdAt?: number }) {
+export type TxInput = Omit<Tx, 'month' | 'dirty' | 'deleted' | 'rev' | 'createdAt'> & { createdAt?: number };
+
+export async function saveTx(input: TxInput) {
   const prev = await db.txs.get(input.id);
   await db.txs.put({
     ...input,
@@ -52,8 +54,28 @@ export async function restoreTx(tx: Tx) {
   scheduleSync();
 }
 
+export async function markPaid(tx: Tx, day: string) {
+  const { month: _m, dirty: _d, deleted: _x, rev: _r, ...rest } = tx;
+  await saveTx({ ...rest, open: 0, paidOn: day });
+}
+
 function toServer(tx: Tx) {
-  return { kind: tx.kind, amount: tx.amount, category: tx.category, note: tx.note, occurred_on: tx.occurredOn };
+  return {
+    kind: tx.kind, amount: tx.amount, category: tx.category, note: tx.note, occurred_on: tx.occurredOn,
+    activity: tx.activity, quantity: tx.quantity, unit: tx.unit, unit_price: tx.unitPrice,
+    payment_method: tx.paymentMethod, party: tx.party, paid: !tx.open, paid_on: tx.paidOn,
+  };
+}
+
+function fromServer(r: ServerTx, fid: string, l?: Tx): Tx {
+  return {
+    id: r.id, farmId: fid, kind: r.kind, amount: r.amount, category: r.category, note: r.note,
+    occurredOn: r.occurred_on, month: r.occurred_on.slice(0, 7),
+    activity: r.activity ?? '', quantity: r.quantity ?? null, unit: r.unit ?? '', unitPrice: r.unit_price ?? null,
+    paymentMethod: r.payment_method ?? 'cash', party: r.party ?? '', open: r.paid === false ? 1 : 0, paidOn: r.paid_on ?? null,
+    createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()),
+    dirty: 0, deleted: 0, rev: l?.rev ?? 0,
+  };
 }
 
 async function push(fid: string) {
@@ -91,15 +113,26 @@ export async function pullMonth(fid: string, month: string) {
       seen.add(r.id);
       const l = byId.get(r.id);
       if (l?.dirty) continue;
-      await db.txs.put({
-        id: r.id, farmId: fid, kind: r.kind, amount: r.amount, category: r.category, note: r.note,
-        occurredOn: r.occurred_on, month: r.occurred_on.slice(0, 7),
-        createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()),
-        dirty: 0, deleted: 0, rev: l?.rev ?? 0,
-      });
+      await db.txs.put(fromServer(r, fid, l));
     }
     // Removed on another phone.
     for (const l of local) if (!l.dirty && !seen.has(l.id)) await db.txs.delete(l.id);
+  });
+}
+
+// Credit entries not settled yet, from every month.
+export async function pullOpen(fid: string) {
+  const rows = await api<ServerTx[]>('GET', `/farms/${fid}/transactions?open=1`);
+  await db.transaction('rw', db.txs, async () => {
+    const local = await db.txs.where('[farmId+open]').equals([fid, 1]).toArray();
+    const seen = new Set(rows.map((r) => r.id));
+    for (const r of rows) {
+      const l = await db.txs.get(r.id);
+      if (l?.dirty) continue;
+      await db.txs.put(fromServer(r, fid, l));
+    }
+    // Settled on another phone: fetch the month again to get it right.
+    for (const l of local) if (!l.dirty && !seen.has(l.id)) await db.txs.update(l.id, { open: 0 });
   });
 }
 
@@ -117,6 +150,7 @@ export async function syncNow(months: string[] = []) {
       await pullMonth(fid, m);
       pulled.add(`${fid}:${m}`);
     }
+    await pullOpen(fid);
     lastError = null;
   } catch (e) {
     lastError = (e as ApiError).code ?? 'generic';

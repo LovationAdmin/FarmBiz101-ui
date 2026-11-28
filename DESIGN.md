@@ -38,6 +38,10 @@ Police système (Roboto sur Android) : rien à télécharger. Montants en gras 8
 - **Navigation du bas** : maison, calendrier, agriculteur ; l'onglet actif est en couleur sur une pastille verte, les autres atténués.
 - **Écouter** (`SpeakButton`, `lib/speak.ts`) : lit le solde ou la saisie en cours dans la langue choisie (synthèse vocale du téléphone, masqué si absente).
 
+- **Dites-le / SMS** : un aperçu en étiquettes dessinées (« J'ai compris ») de ce qui a été compris, à écouter, puis la saisie pré-remplie à vérifier ; jamais d'enregistrement sans ce contrôle.
+- **Crédits** : carte jaune pâle sur l'accueil (on me doit / je dois), écran listant chaque personne avec un bouton « Payé ».
+- **Code secret** : grand pavé numérique rond, quatre points ; montants floutés par le bouton œil / singe qui se cache les yeux.
+
 ## États
 
 - Synchronisation : coche « À jour », nuage « Hors ligne », sablier « n à envoyer » (fond jaune pâle).

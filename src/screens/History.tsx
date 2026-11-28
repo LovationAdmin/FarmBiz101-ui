@@ -4,13 +4,15 @@ import { useI18n } from '@/i18n';
 import { catLabel, categoryOf } from '@/lib/categories';
 import type { Tx } from '@/lib/db';
 import { dayLabel, monthLabel, shiftMonth, thisMonth } from '@/lib/dates';
-import { totals, useMonthTxs, useOnline } from '@/lib/hooks';
+import { useOpenTxs, totals, useMonthTxs, useOnline } from '@/lib/hooks';
 import { fitSize, formatMoney } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { hasPulled, pullMonth } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 import { TxRow } from '@/components/TxRow';
+import { ACTIVITIES, actLabel } from '@/lib/categories';
+import { monthReport, shareText } from '@/lib/share';
 
 export default function History() {
   const { t, locale } = useI18n();
@@ -23,6 +25,7 @@ export default function History() {
   const { income, expense, net } = totals(txs ?? []);
   const isCurrent = month === thisMonth();
   const netText = formatMoney(net, cur, locale);
+  const open = useOpenTxs(farm?.id) ?? [];
 
   // Older months come from the server the first time they are opened.
   useEffect(() => {
@@ -75,6 +78,13 @@ export default function History() {
           </div>
         </div>
 
+        {!!txs?.length && (
+          <button type="button" className="btn w-full bg-[#25D366] text-white shadow-card active:bg-[#1fb857]"
+            onClick={() => shareText(monthReport(txs, open, farm?.name ?? '', monthLabel(month, locale), cur, locale, t))}>
+            <Picto name="speech-balloon" size={26} />{t('history.share')} · WhatsApp
+          </button>
+        )}
+
         {loading && !txs?.length && (
           <p className="flex items-center gap-2 text-[15px] text-muted"><LoaderCircle className="h-5 w-5 animate-spin" />{t('history.loading')}</p>
         )}
@@ -84,6 +94,7 @@ export default function History() {
 
         {!!txs?.length && (
           <>
+            <ByActivity txs={txs} currency={cur} />
             <Breakdown title={t('history.whereFrom')} txs={txs} kind="income" total={income} currency={cur} />
             <Breakdown title={t('history.byCategory')} txs={txs} kind="expense" total={expense} currency={cur} />
             {days.map(([day, list]) => (
@@ -135,6 +146,43 @@ function Breakdown({ title, txs, kind, total, currency }: { title: string; txs: 
                   <span className="num shrink-0 text-[14px]">{formatMoney(sum, currency, locale)}</span>
                 </div>
               </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function ByActivity({ txs, currency }: { txs: Tx[]; currency: string }) {
+  const { t, locale } = useI18n();
+  const rows = useMemo(() => {
+    const m = new Map<string, { income: number; expense: number }>();
+    for (const x of txs) {
+      const r = m.get(x.activity) ?? { income: 0, expense: 0 };
+      r[x.kind] += x.amount;
+      m.set(x.activity, r);
+    }
+    return [...m.entries()].sort((a, b) => b[1].income - b[1].expense - (a[1].income - a[1].expense));
+  }, [txs]);
+  if (!rows.some(([a]) => a)) return null;
+  return (
+    <section className="card p-4">
+      <h2 className="mb-3 flex items-center gap-2 text-[17px] font-extrabold"><Picto name="bar-chart" size={26} />{t('history.byActivity')}</h2>
+      <ul className="flex flex-col gap-2.5">
+        {rows.map(([a, v]) => {
+          const net = v.income - v.expense;
+          const picto = ACTIVITIES.find((x) => x.id === a)?.picto ?? 'house';
+          return (
+            <li key={a || 'farm'} className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft"><Picto name={picto} size={28} /></span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-bold">{a ? t(actLabel(a)) : t('entry.wholeFarm')}</p>
+                <p className="truncate text-[13px] text-muted">
+                  <span className="text-income">+{formatMoney(v.income, currency, locale)}</span> · <span className="text-expense">−{formatMoney(v.expense, currency, locale)}</span>
+                </p>
+              </div>
+              <span className={`num shrink-0 text-[17px] ${net < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(net, currency, locale, { sign: true })}</span>
             </li>
           );
         })}

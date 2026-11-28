@@ -42,3 +42,11 @@ export function totals(txs: Tx[]) {
   for (const t of txs) t.kind === 'income' ? (income += t.amount) : (expense += t.amount);
   return { income, expense, net: Math.round((income - expense) * 100) / 100 };
 }
+
+// Credit sales and purchases not paid yet, from every month.
+export function useOpenTxs(farmId?: string) {
+  return useLiveQuery(
+    async () => (farmId ? (await db.txs.where('[farmId+open]').equals([farmId, 1]).toArray()).filter((t) => !t.deleted) : []),
+    [farmId],
+  );
+}
