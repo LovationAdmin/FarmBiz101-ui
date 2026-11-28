@@ -12,6 +12,7 @@ import { Picto } from '@/components/Picto';
 import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
+import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
 import { setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -99,6 +100,7 @@ export default function Farm() {
         <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
 
         <div className="card p-4"><VoiceChoice value={voice} onChange={setVoiceHelp} /></div>
+        <PaymentAccountsCard />
         <ReminderCard />
         <PinCard />
 

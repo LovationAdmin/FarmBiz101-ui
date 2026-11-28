@@ -14,6 +14,7 @@ import { useVoiceHelp } from '@/lib/speak';
 import { setHideAmounts, useHideAmounts } from '@/lib/lock';
 import { useEffect, useState } from 'react';
 import { getOrders } from '@/lib/shop';
+import { isOverdue, leftToPay } from '@/lib/installments';
 
 export default function Home() {
   const { t, locale } = useI18n();
@@ -32,8 +33,9 @@ export default function Home() {
   const { income, expense, net } = totals(txs ?? []);
   const netText = formatMoney(net, cur, locale);
   const open = useOpenTxs(farm?.id) ?? [];
-  const owedToMe = open.filter((x) => x.kind === 'income').reduce((a, x) => a + x.amount, 0);
-  const iOwe = open.filter((x) => x.kind === 'expense').reduce((a, x) => a + x.amount, 0);
+  const owedToMe = open.filter((x) => x.kind === 'income').reduce((a, x) => a + leftToPay(x), 0);
+  const iOwe = open.filter((x) => x.kind === 'expense').reduce((a, x) => a + leftToPay(x), 0);
+  const late = open.filter(isOverdue).length;
   const said = `${net < 0 ? t('home.lost') : t('home.left')} : ${netText}. ${t('home.earned')} ${formatMoney(income, cur, locale)}. ${t('home.spent')} ${formatMoney(expense, cur, locale)}.`;
 
   return (
@@ -121,6 +123,7 @@ export default function Home() {
                 <p className="num truncate text-[16px] text-expense">{formatMoney(iOwe, cur, locale)}</p>
               </div>
             </div>
+            {late > 0 && <span className="shrink-0 rounded-full bg-expense px-2 py-1 text-[12px] font-extrabold text-white">{t('inst.overdueAlert', { n: late })}</span>}
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           </Link>
         )}

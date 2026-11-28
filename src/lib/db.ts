@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { Kind } from './categories';
 
 export type PaymentMethod = 'cash' | 'mobile_money' | 'bank' | 'other';
+export type Installment = { id: string; dueOn: string; amount: number; paidOn: string; method: string };
 
 // Entries live on the phone first. `dirty` marks what still has to reach
 // the server; `deleted` keeps a removal until the server has it too.
@@ -23,6 +24,8 @@ export type Tx = {
   open: 0 | 1; // 1 = credit sale or purchase not paid yet
   paidOn: string | null;
   productId: string; // sale out of / purchase into this stock product, or ''
+  provider: string; // real operator: wave, orange_money, mpesa, pix, upi…
+  installments: Installment[]; // paid in several times
   createdAt: number;
   dirty: 0 | 1;
   rev: number; // bumped on each local change, so a sync never clears a newer edit
@@ -87,6 +90,8 @@ class FarmDB extends Dexie {
         moves: 'id, farmId, productId, [farmId+dirty]',
       })
       .upgrade((tr) => tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.productId ??= ''; }));
+    this.version(4).upgrade((tr) =>
+      tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.provider ??= ''; t.installments ??= []; }));
   }
 }
 

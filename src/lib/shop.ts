@@ -2,7 +2,10 @@ import { api } from './api';
 
 export type ShopSettings = { slug: string; open: boolean; show_phone: boolean; message: string };
 export type ShopItem = { product_id: string; name: string; picto: string; unit: string; price: number; available: number };
-export type PublicShop = { name: string; currency: string; phone: string; message: string; items: ShopItem[] };
+export type PublicShop = {
+  name: string; currency: string; phone: string; message: string; items: ShopItem[];
+  payment_accounts: { provider: string; account: string; name: string }[];
+};
 export type OrderStatus = 'new' | 'accepted' | 'rejected' | 'delivered' | 'cancelled';
 export type Order = {
   id: string; buyer_name: string; buyer_phone: string; note: string; status: OrderStatus; total: number; created_at: string;

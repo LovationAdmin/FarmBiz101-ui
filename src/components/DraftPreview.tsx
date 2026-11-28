@@ -34,7 +34,7 @@ export function toDraft(p: ParsedEntry & { date?: string }, kind: Kind): Draft {
 }
 
 // Shows, in pictures, what was understood, then opens the entry form filled in.
-export function DraftPreview({ parsed, note }: { parsed: ParsedEntry & { date?: string; provider?: string }; note?: string }) {
+export function DraftPreview({ parsed, note, providerId }: { parsed: ParsedEntry & { date?: string; provider?: string }; note?: string; providerId?: string }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const { farm } = useSession();
@@ -42,7 +42,7 @@ export function DraftPreview({ parsed, note }: { parsed: ParsedEntry & { date?: 
   const k = parsed.kind;
   const cat = parsed.category && k ? categoryOf(parsed.category, k) : undefined;
   const act = ACTIVITIES.find((a) => a.id === parsed.activity);
-  const go = (kind: Kind) => navigate(`/add/${kind}`, { state: { draft: { ...toDraft(parsed, kind), note } } });
+  const go = (kind: Kind) => navigate(`/add/${kind}`, { state: { draft: { ...toDraft(parsed, kind), note, provider: providerId } } });
 
   const spoken = [
     k ? t(k === 'income' ? 'entry.income' : 'entry.expense') : '',

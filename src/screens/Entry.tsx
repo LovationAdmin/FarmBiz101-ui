@@ -5,7 +5,9 @@ import { toast } from 'sonner';
 import Dexie from 'dexie';
 import { useI18n, type TKey } from '@/i18n';
 import { ACTIVITIES, CATEGORIES, actLabel, catLabel, type Kind } from '@/lib/categories';
-import { db, type PaymentMethod, type Tx } from '@/lib/db';
+import { db, type Installment, type PaymentMethod, type Tx } from '@/lib/db';
+import { providersFor } from '@/lib/payments';
+import { planInstallments } from '@/lib/installments';
 import { today, yesterday } from '@/lib/dates';
 import { currencyDecimals, currencySymbol, formatMoney, parseAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
@@ -25,7 +27,7 @@ const PAYMENTS: { id: PaymentMethod | 'unpaid'; picto: PictoName; key: TKey }[] 
 ];
 
 // What the voice entry and the mobile money SMS hand over to this screen.
-export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open' | 'productId'>>;
+export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open' | 'productId' | 'provider'>>;
 
 const numText = (n: number | null | undefined) => (n == null ? '' : String(n));
 
@@ -52,6 +54,15 @@ export default function Entry() {
   const [payment, setPayment] = useState<PaymentMethod | 'unpaid'>(draft?.open ? 'unpaid' : draft?.paymentMethod ?? 'cash');
   const [party, setParty] = useState(draft?.party ?? '');
   const [productId, setProductId] = useState(draft?.productId ?? '');
+  const [provider, setProvider] = useState(draft?.provider ?? '');
+  // Payment in several times (credit only).
+  const [instCount, setInstCount] = useState(1);
+  const [instEvery, setInstEvery] = useState<'week' | 'month' | 'harvest'>('month');
+  const [harvestDate, setHarvestDate] = useState('');
+  const [firstNow, setFirstNow] = useState(false);
+  const [keptInstallments, setKeptInstallments] = useState<Installment[]>([]);
+  const { user } = useSession();
+  const providers = useMemo(() => providersFor(user?.country), [user]);
   const stock = useStock(farm?.id);
   const product = stock?.find((p) => p.id === productId);
   const [error, setError] = useState<{ field: 'amount' | 'party' | 'qty'; msg: string } | null>(null);
@@ -79,6 +90,8 @@ export default function Entry() {
         setPayment(tx.open ? 'unpaid' : tx.paymentMethod);
         setParty(tx.party);
         setProductId(tx.productId);
+        setProvider(tx.provider);
+        setKeptInstallments(tx.installments);
       });
       return;
     }
@@ -132,6 +145,10 @@ export default function Entry() {
     }
     const rounded = Math.round(value * 10 ** decimals) / 10 ** decimals;
     const withQty = showQty && qty > 0;
+    const installments = payment !== 'unpaid' ? []
+      : instEvery === 'harvest' && harvestDate ? [{ id: newId(), dueOn: harvestDate, amount: rounded, paidOn: '', method: '' }]
+      : instCount > 1 ? planInstallments(rounded, instCount, instEvery === 'week' ? 7 : 0, decimals, firstNow ? today() : '')
+      : keptInstallments;
     await saveTx({
       id: existing?.id ?? newId(), farmId: farm.id, kind, amount: rounded,
       category, note: note.trim(), occurredOn: day, activity,
@@ -140,6 +157,8 @@ export default function Entry() {
       open: payment === 'unpaid' ? 1 : 0,
       paidOn: payment === 'unpaid' ? null : existing?.open ? today() : existing?.paidOn ?? null,
       productId: withQty ? productId : '',
+      provider: payment === 'mobile_money' ? provider : '',
+      installments,
     });
     const msg = navigator.onLine ? t('entry.saved') : t('entry.savedOffline');
     toast.success(msg);
@@ -280,6 +299,61 @@ export default function Entry() {
             ))}
           </div>
         </fieldset>
+
+        {payment === 'mobile_money' && providers.length > 0 && (
+          <fieldset>
+            <legend className="label"><Picto name="mobile-phone" size={24} />{t('pay.which')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {providers.map((p) => (
+                <button key={p.id} type="button" className="chip" aria-pressed={provider === p.id} onClick={() => { setProvider(p.id); say(p.name); }}>{p.name}</button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {payment === 'unpaid' && (
+          <fieldset className="card flex flex-col gap-3 bg-harvest-soft/60 p-3">
+            <legend className="sr-only">{t('inst.title')}</legend>
+            <p className="flex items-center gap-2 text-[16px] font-extrabold"><Picto name="spiral-calendar" size={24} />{t('inst.title')}</p>
+            {keptInstallments.length > 0 && instCount === 1 && instEvery !== 'harvest' && (
+              <p className="text-[14px] text-muted">{t('inst.plan', { n: keptInstallments.length, amount: formatMoney(keptInstallments[0].amount, cur, locale) })}</p>
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              {[1, 2, 3, 4, 6].map((n) => (
+                <button key={n} type="button" className="chip min-h-[44px] px-3" aria-pressed={instEvery !== 'harvest' && instCount === n}
+                  onClick={() => { setInstCount(n); if (instEvery === 'harvest') setInstEvery('month'); }}>
+                  {n === 1 ? t('inst.none') : t('inst.count', { n })}
+                </button>
+              ))}
+              <button type="button" className="chip min-h-[44px] px-3" aria-pressed={instEvery === 'harvest'} onClick={() => { setInstEvery('harvest'); setInstCount(1); }}>
+                <Picto name="ear-of-corn" size={20} />{t('inst.harvest')}
+              </button>
+            </div>
+            {instCount > 1 && instEvery !== 'harvest' && (
+              <>
+                <div className="flex items-center gap-2 text-[15px] font-semibold">
+                  {t('inst.every')}
+                  {(['week', 'month'] as const).map((e) => (
+                    <button key={e} type="button" className="chip min-h-[40px] px-3" aria-pressed={instEvery === e} onClick={() => setInstEvery(e)}>{t(`inst.${e}` as TKey)}</button>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-[15px]">
+                  <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand))]" checked={firstNow} onChange={(e) => setFirstNow(e.target.checked)} />
+                  {t('inst.firstNow')}
+                </label>
+                {value > 0 && (
+                  <p className="num text-[15px]">{t('inst.plan', { n: instCount, amount: formatMoney(value / instCount, cur, locale) })}</p>
+                )}
+              </>
+            )}
+            {instEvery === 'harvest' && (
+              <label className="flex flex-col gap-1 text-[15px] font-semibold">
+                {t('inst.harvestDate')}
+                <input type="date" min={today()} className="field" value={harvestDate} onChange={(e) => setHarvestDate(e.target.value)} />
+              </label>
+            )}
+          </fieldset>
+        )}
 
         <div>
           <label htmlFor="party" className="label"><Picto name="bust-in-silhouette" size={24} />{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { looksLikeMobileMoney, parseSms } from '@/lib/sms';
+import { providerFromName } from '@/lib/payments';
 import { Picto } from '@/components/Picto';
 import { DraftPreview } from '@/components/DraftPreview';
 
@@ -49,7 +50,7 @@ export default function Sms() {
         />
         {!isMoney && <p className="rounded-2xl bg-harvest-soft p-3 text-[15px] font-semibold">{t('sms.notMoney')}</p>}
         {parsed && isMoney && (
-          <DraftPreview parsed={parsed} note={[parsed.provider, parsed.reference].filter(Boolean).join(' · ')} />
+          <DraftPreview parsed={parsed} providerId={providerFromName(parsed.provider)} note={[parsed.provider, parsed.reference].filter(Boolean).join(' · ')} />
         )}
       </main>
     </div>

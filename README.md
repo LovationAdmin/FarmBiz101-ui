@@ -11,6 +11,7 @@ Application de gestion de ferme pour les agriculteurs d'Afrique, d'Asie et d'Am�
 - Production (culture, élevage), quantité × prix, mode de paiement, personne, **ventes et achats à crédit** avec l'écran « Crédits » (on me doit / je dois, bouton « Payé »).
 - **Stock** : récoltes, animaux et intrants en dessins ; Récolté / Vendu / Perdu (Mort) / Utilisé / Compté ; une vente depuis le stock remplit la saisie et ne peut pas dépasser ce qui reste ; alerte de stock bas ; tout marche hors connexion.
 - **Boutique** : un lien public (`/b/:slug`) à envoyer sur WhatsApp ; l'acheteur, sans compte et dans sa langue, choisit les quantités (jamais plus que le stock) et commande ou écrit sur WhatsApp ; l'agriculteur est prévenu, accepte puis livre : la vente s'inscrit (payée ou à crédit) et le stock baisse.
+- **Paiements sans contrat** : l'opérateur réel selon le pays (Wave, Orange Money, M-Pesa, MTN, Pix, Yape, Nequi, UPI, bKash, GCash… — `lib/payments.ts`) ; **paiement en plusieurs fois** (2 à 6 fois, chaque semaine ou mois, ou à la récolte), versements partiels, retards signalés, relance du client ; « Comment me payer » (numéro Wave, clé Pix, identifiant UPI…) affiché dans la boutique, avec lien de paiement direct pour UPI.
 - Bénéfice par production dans l'historique, **bilan du mois à partager sur WhatsApp**.
 - **Rappel du soir** par notification (heure au choix), **code secret** à 4 chiffres et montants masqués pour un téléphone partagé.
 - Léger : polices système, 140 Ko de JavaScript compressé (dessins compris), tout est mis en cache à la première visite.

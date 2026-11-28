@@ -3,6 +3,7 @@ import { useI18n, type TKey } from '@/i18n';
 import { catLabel, categoryOf } from '@/lib/categories';
 import type { Tx } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
+import { providerName } from '@/lib/payments';
 import { Picto } from './Picto';
 
 export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
@@ -19,9 +20,9 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[16px] font-bold">{t(catLabel(cat.id))}</span>
-        {(tx.party || tx.note || tx.quantity) && (
+        {(tx.party || tx.note || tx.quantity || tx.provider) && (
           <span className="block truncate text-[14px] text-muted">
-            {[tx.quantity ? `${tx.quantity} ${t(`unit.${tx.unit}` as TKey)}` : '', tx.party, tx.note].filter(Boolean).join(' · ')}
+            {[tx.quantity ? `${tx.quantity} ${t(`unit.${tx.unit}` as TKey)}` : '', tx.party, providerName(tx.provider), tx.note].filter(Boolean).join(' · ')}
           </span>
         )}
         {tx.open === 1 && (

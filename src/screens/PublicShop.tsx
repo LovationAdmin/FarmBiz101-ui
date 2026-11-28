@@ -10,6 +10,8 @@ import type { PublicShop as Shop } from '@/lib/shop';
 import { Logo } from '@/components/Logo';
 import { Picto, type PictoName } from '@/components/Picto';
 import { LangSelect } from '@/components/LangSelect';
+import { payLink, providerName } from '@/lib/payments';
+import { toast } from 'sonner';
 
 // What buyers see from the link the farmer shares: no account, no app.
 export default function PublicShop() {
@@ -65,6 +67,33 @@ export default function PublicShop() {
     ? `https://wa.me/${shop.phone.replace('+', '')}?text=${encodeURIComponent(t('pub.waText', { lines: lines.map((i) => `${cart[i.product_id]} ${unit(i.unit)} ${i.name}`).join(', ') || '…' }))}`
     : null;
 
+  const howToPay = shop && shop !== 'missing' && shop.payment_accounts?.length > 0 && (
+    <section className="card flex flex-col gap-2 p-4">
+      <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><Picto name="dollar-banknote" size={26} />{t('pub.howToPay')}</h2>
+      {shop.payment_accounts.map((a, i) => {
+        const link = payLink(a.provider, a.account, total, shop.name);
+        return (
+          <div key={i} className="flex items-center gap-3 rounded-2xl bg-sunken/60 p-2.5">
+            <Picto name={a.provider === 'bank_transfer' ? 'bank' : 'mobile-phone'} size={26} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-bold">{providerName(a.provider)}</p>
+              <p className="num break-all text-[15px]">{a.account}</p>
+              {a.name && <p className="text-[13px] text-muted">{a.name}</p>}
+            </div>
+            {link ? (
+              <a href={link} className="btn min-h-[44px] bg-brand px-3 text-[14px] text-white">{t('pub.payWith', { name: providerName(a.provider) })}</a>
+            ) : (
+              <button type="button" className="btn min-h-[44px] bg-surface px-3 text-[14px] shadow-card"
+                onClick={async () => { try { await navigator.clipboard.writeText(a.account); toast.success(t('common.copied')); } catch { /* shown above */ } }}>
+                <Picto name="clipboard" size={20} />{t('common.copy')}
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+
   return (
     <div className="min-h-[100dvh] pb-40">
       <header className="safe-top">
@@ -88,12 +117,15 @@ export default function PublicShop() {
             </section>
 
             {step === 'sent' ? (
+              <>
               <section className="card flex flex-col items-center gap-3 p-6 text-center">
                 <Picto name="check-mark-button" size={64} />
                 <h2 className="text-[22px] font-extrabold">{t('pub.sent')}</h2>
                 <p className="text-[16px] text-muted">{t('pub.sentHelp', { farm: shop.name })}</p>
                 {waLink && <a href={waLink} className="btn w-full bg-[#25D366] text-white"><Picto name="speech-balloon" size={24} />{t('pub.whatsapp')}</a>}
               </section>
+              {howToPay}
+              </>
             ) : (
               <>
                 {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
@@ -144,6 +176,7 @@ export default function PublicShop() {
                     <button className="btn-primary w-full" disabled={busy || !name.trim() || phone.replace(/\D/g, '').length < 6}>{t('pub.send')}</button>
                   </form>
                 )}
+                {howToPay}
                 <p className="pb-4 text-center text-[13px] text-muted">{t('pub.poweredBy')}</p>
               </>
             )}

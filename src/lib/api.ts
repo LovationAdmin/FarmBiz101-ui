@@ -49,16 +49,18 @@ export async function api<T>(method: string, path: string, body?: unknown, timeo
 }
 
 export type User = { id: string; phone: string; name: string; country: string; language: string };
+export type PaymentAccount = { provider: string; account: string; name: string };
 export type Farm = {
   id: string; name: string; currency: string; location: string;
-  size_hectares: number | null; activities: string[];
+  size_hectares: number | null; activities: string[]; payment_accounts: PaymentAccount[];
 };
 export type ServerTx = {
   id: string; farm_id: string; kind: 'income' | 'expense'; amount: number;
   category: string; note: string; occurred_on: string; updated_at: string;
   activity: string; quantity: number | null; unit: string; unit_price: number | null;
   payment_method: 'cash' | 'mobile_money' | 'bank' | 'other'; party: string; paid: boolean; paid_on: string | null;
-  product_id: string;
+  product_id: string; payment_provider: string;
+  installments: { id: string; due_on: string; amount: number; paid_on: string; method: string }[];
 };
 export type ServerProduct = {
   id: string; name: string; picto: string; kind: 'produce' | 'animal' | 'input'; activity: string; unit: string;

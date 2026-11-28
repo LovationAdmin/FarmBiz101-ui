@@ -66,6 +66,8 @@ function toServer(tx: Tx) {
     payment_method: tx.paymentMethod, party: tx.party, paid: !tx.open, paid_on: tx.paidOn,
     product_id: tx.productId || undefined,
     recorded_at: tx.createdAt,
+    payment_provider: tx.provider,
+    installments: tx.installments.map((i) => ({ id: i.id, due_on: i.dueOn, amount: i.amount, paid_on: i.paidOn, method: i.method })),
   };
 }
 
@@ -76,6 +78,8 @@ function fromServer(r: ServerTx, fid: string, l?: Tx): Tx {
     activity: r.activity ?? '', quantity: r.quantity ?? null, unit: r.unit ?? '', unitPrice: r.unit_price ?? null,
     paymentMethod: r.payment_method ?? 'cash', party: r.party ?? '', open: r.paid === false ? 1 : 0, paidOn: r.paid_on ?? null,
     productId: r.product_id ?? '',
+    provider: r.payment_provider ?? '',
+    installments: (r.installments ?? []).map((i) => ({ id: i.id, dueOn: i.due_on, amount: i.amount, paidOn: i.paid_on, method: i.method })),
     createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()),
     dirty: 0, deleted: 0, rev: l?.rev ?? 0,
   };

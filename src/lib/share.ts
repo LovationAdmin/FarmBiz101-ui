@@ -3,6 +3,7 @@ import type { Tx } from './db';
 import { actLabel } from './categories';
 import { formatMoney } from './money';
 import { totals } from './hooks';
+import { leftToPay } from './installments';
 
 type T = (k: TKey, v?: Record<string, string | number>) => string;
 
@@ -25,8 +26,8 @@ export function monthReport(txs: Tx[], open: Tx[], farm: string, monthText: stri
       lines.push(`• ${a ? t(actLabel(a)) : t('entry.wholeFarm')} : ${formatMoney(v, currency, locale, { sign: true })}`);
     }
   }
-  const owed = open.filter((x) => x.kind === 'income').reduce((s, x) => s + x.amount, 0);
-  const owe = open.filter((x) => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
+  const owed = open.filter((x) => x.kind === 'income').reduce((s, x) => s + leftToPay(x), 0);
+  const owe = open.filter((x) => x.kind === 'expense').reduce((s, x) => s + leftToPay(x), 0);
   if (owed || owe) lines.push('', `⏳ ${t('debts.owedToMe')} : ${m(owed)} · ${t('debts.iOwe')} : ${m(owe)}`);
   return lines.join('\n');
 }
