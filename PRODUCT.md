@@ -50,8 +50,10 @@ Langues : français, anglais, espagnol, portugais (swahili et arabe prévus dans
 ## Brand Commitments
 
 - Nom : FarmBiz 101.
-- Logo d'origine : mot « FarmBiz » en vert avec un épi de blé, « 101 » en noir (`FarmBiz/assets/logo.jpg`).
+- Logo d'origine : mot « FarmBiz » en vert avec un épi de blé, « 101 » en noir (`FarmBiz/assets/logo.jpg`), utilisé tel quel.
 - Couleurs d'origine : vert agriculture `#4CAF50`, jaune moisson `#FFC107`.
+- Style moderne de la première app mobile Expo (Material, vert, cartes arrondies) : demandé explicitement. Pas d'ardoise ni de bâtons de comptage (essayés puis rejetés).
+- Des dessins partout : une partie des utilisateurs ne lit pas (confirmé).
 
 ## Evidence on Hand
 
@@ -61,7 +63,7 @@ Aucun témoignage, chiffre d'usage ni partenaire réel. Ne pas en inventer.
 
 1. Une vente notée en moins de 10 secondes, d'une main.
 2. Le réseau est un bonus : rien ne bloque sans lui, rien ne se perd.
-3. Des mots de la ferme et des pictogrammes avant des chiffres de comptable.
+3. Des dessins et des mots de la ferme avant des chiffres de comptable : l'écran se comprend sans savoir lire.
 4. Léger : chaque écran doit s'ouvrir vite sur un téléphone à 100 €.
 5. Chaque SMS coûte : la session dure, on ne redemande pas de code.
 
@@ -69,5 +71,5 @@ Aucun témoignage, chiffre d'usage ni partenaire réel. Ne pas en inventer.
 
 - Lisible en plein soleil : contraste fort (AA minimum, viser AAA sur les montants).
 - Cibles tactiles de 48 px minimum, actions principales en bas de l'écran.
-- Littératie variable : chaque catégorie a une icône et un libellé court ; les montants sont l'information la plus grande.
+- Une partie des utilisateurs est analphabète (confirmé) : chaque action, catégorie et rubrique a un dessin en couleur compréhensible sans lire, le libellé ne fait qu'aider ; les montants peuvent être lus à voix haute ; + vert et − rouge distinguent partout gain et dépense.
 - Textes qui tiennent dans 4 langues (l'espagnol et le portugais sont plus longs que l'anglais).

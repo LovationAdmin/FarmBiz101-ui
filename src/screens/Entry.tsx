@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CalendarDays, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Dexie from 'dexie';
 import { useI18n } from '@/i18n';
@@ -9,6 +9,8 @@ import { db, type Tx } from '@/lib/db';
 import { today, yesterday } from '@/lib/dates';
 import { currencyDecimals, currencySymbol, formatMoney, parseAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
+import { Picto } from '@/components/Picto';
+import { SpeakButton } from '@/components/SpeakButton';
 import { deleteTx, newId, restoreTx, saveTx } from '@/lib/sync';
 
 // One task owns the whole screen: amount, what for, when.
@@ -83,14 +85,16 @@ export default function Entry() {
 
   return (
     <form onSubmit={submit} className="flex min-h-[100dvh] flex-col bg-bg" noValidate>
-      <header className={`safe-top ${income ? 'bg-income' : 'bg-expense'} text-white dark:text-bg`}>
+      <header className={`safe-top ${income ? 'bg-income-soft' : 'bg-expense-soft'}`}>
         <div className="mx-auto flex max-w-xl items-center gap-2 px-2 py-2">
-          <button type="button" onClick={() => navigate(-1)} className="grid h-12 w-12 place-items-center rounded-full active:bg-black/10" aria-label={t('common.close')}>
+          <button type="button" onClick={() => navigate(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.close')}>
             <X className="h-6 w-6" />
           </button>
-          <h1 className="flex-1 text-[20px] font-bold">{title}</h1>
+          <Picto name={income ? 'money-bag' : 'money-with-wings'} size={36} className="ml-1" />
+          <h1 className={`flex-1 text-[20px] font-extrabold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
+          <SpeakButton text={`${title}. ${t(catLabel(category || cats[0].id))}${value > 0 ? '. ' + formatMoney(value, cur, locale) : ''}`} />
           {existing && (
-            <button type="button" onClick={remove} className="grid h-12 w-12 place-items-center rounded-full active:bg-black/10" aria-label={t('entry.delete')}>
+            <button type="button" onClick={remove} className="grid h-12 w-12 place-items-center rounded-full bg-surface text-expense shadow-card active:scale-95" aria-label={t('entry.delete')}>
               <Trash2 className="h-[22px] w-[22px]" />
             </button>
           )}
@@ -99,36 +103,37 @@ export default function Entry() {
 
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-6 pt-5">
         <div>
-          <label htmlFor="amount" className="label">{t('entry.amount')}</label>
-          <div className={`flex items-baseline gap-2 rounded-xl border-2 bg-surface px-4 py-2 ${error ? 'border-expense' : 'border-line focus-within:border-brand'}`}>
+          <label htmlFor="amount" className="label"><Picto name="money-bag" size={24} />{t('entry.amount')}</label>
+          <div className={`flex items-baseline gap-2 rounded-2xl border-2 bg-surface px-4 py-2 shadow-card ${error ? 'border-expense' : 'border-line focus-within:border-brand'}`}>
             <input
               ref={amountRef} id="amount" autoFocus={!id}
               inputMode="decimal" enterKeyHint="done" autoComplete="off"
-              className={`num min-w-0 flex-1 bg-transparent text-[44px] leading-tight focus:outline-none text-${accent}`}
+              className={`num min-w-0 flex-1 bg-transparent text-[40px] leading-tight focus:outline-none text-${accent}`}
               placeholder="0"
               value={amount}
               onChange={(e) => { setAmount(e.target.value.replace(/[^\d\s.,]/g, '')); setError(''); }}
               aria-invalid={!!error} aria-describedby={error ? 'amount-err' : undefined}
             />
-            <span className="num text-[24px] text-muted">{currencySymbol(cur, locale)}</span>
+            <span className="text-[22px] font-bold text-muted">{currencySymbol(cur, locale)}</span>
           </div>
           {error && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-semibold text-expense">{error}</p>}
         </div>
 
         <fieldset>
           <legend className="label">{t('entry.category')}</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {cats.map(({ id: cid, icon: Icon }) => {
+          <div className="grid grid-cols-3 gap-2.5">
+            {cats.map(({ id: cid, picto }) => {
               const on = category === cid;
               return (
                 <button
                   key={cid} type="button" aria-pressed={on} onClick={() => setCategory(cid)}
-                  className={`flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-1.5 py-2 text-center text-[13px] font-semibold leading-tight
-                    transition-transform duration-100 active:scale-[0.97]
-                    ${on ? `border-${accent} bg-${accent}-soft text-ink` : 'border-line bg-surface text-ink'}`}
+                  className={`tile min-h-[104px] ${on ? (income ? '!border-income !bg-income-soft' : '!border-expense !bg-expense-soft') : ''}`}
                 >
-                  <Icon className={`h-7 w-7 ${on ? `text-${accent}` : 'text-muted'}`} strokeWidth={on ? 2.3 : 1.9} aria-hidden="true" />
+                  <Picto name={picto} size={46} />
                   <span className="line-clamp-2 hyphens-auto">{t(catLabel(cid))}</span>
+                  {on && (
+                    <span className={`absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-[14px] font-black text-white ${income ? 'bg-income' : 'bg-expense'}`} aria-hidden="true">✓</span>
+                  )}
                 </button>
               );
             })}
@@ -136,12 +141,12 @@ export default function Entry() {
         </fieldset>
 
         <fieldset>
-          <legend className="label">{t('entry.date')}</legend>
+          <legend className="label"><Picto name="spiral-calendar" size={24} />{t('entry.date')}</legend>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="chip" aria-pressed={day === today()} onClick={() => setDay(today())}>{t('entry.today')}</button>
             <button type="button" className="chip" aria-pressed={day === yesterday()} onClick={() => setDay(yesterday())}>{t('entry.yesterday')}</button>
             <label className="chip relative" aria-pressed={day !== today() && day !== yesterday()}>
-              <CalendarDays className="h-[18px] w-[18px]" aria-hidden="true" />
+              <Picto name="calendar" size={20} />
               {day !== today() && day !== yesterday()
                 ? new Date(day + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' })
                 : t('entry.otherDay')}
@@ -155,14 +160,14 @@ export default function Entry() {
         </fieldset>
 
         <div>
-          <label htmlFor="note" className="label">{t('entry.note')}</label>
+          <label htmlFor="note" className="label"><Picto name="pencil" size={22} />{t('entry.note')}</label>
           <input id="note" className="field" placeholder={t('entry.notePh')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
         </div>
       </div>
 
-      <div className="safe-bottom sticky bottom-0 border-t border-line bg-surface">
+      <div className="safe-bottom sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto max-w-xl px-4 py-3">
-          <button className={`btn w-full min-h-[56px] text-[18px] text-white dark:text-bg ${income ? 'bg-income' : 'bg-expense'}`}>
+          <button className={`btn w-full min-h-[58px] text-[18px] text-white shadow-lift ${income ? 'bg-income' : 'bg-expense'}`}>
             {t('entry.save')}{value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}
           </button>
         </div>

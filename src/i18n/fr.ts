@@ -78,6 +78,7 @@ const fr = {
   'farm.logoutPending': 'Attention : {n} opération(s) pas encore envoyée(s). Reconnectez-vous au réseau d’abord.',
   'farm.install': 'Installer l’application',
   'farm.installHelp': 'Ajoutez FarmBiz à votre écran d’accueil : elle s’ouvre comme une application, même sans réseau.',
+  'common.listen': 'Écouter',
   'common.cancel': 'Annuler',
   'common.back': 'Retour',
   'common.close': 'Fermer',

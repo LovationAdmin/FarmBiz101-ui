@@ -55,9 +55,10 @@ export function parseAmount(raw: string): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-// Font size that keeps a board figure on one line: the condensed numerals
-// are about half an em wide, the column is at most the app's 576 px.
-export function fitSize(text: string, max: number, columns = 1) {
-  const avail = `((min(100vw, 576px) - 40px) / ${columns} - ${columns > 1 ? 12 : 0}px)`;
-  return `min(${max}px, calc(${avail} / ${(text.length * 0.5).toFixed(2)}))`;
+// Font size that keeps a figure on one line: bold digits are about 0.6 em
+// wide. `inset` is the horizontal space taken by margins and padding around
+// the row; `columns` splits what is left (minus `gap` px between columns).
+export function fitSize(text: string, max: number, inset = 72, columns = 1, gap = 0) {
+  const width = `((min(100vw, 576px) - ${inset}px - ${gap * (columns - 1)}px) / ${columns})`;
+  return `min(${max}px, calc(${width} / ${(text.length * 0.6).toFixed(2)}))`;
 }

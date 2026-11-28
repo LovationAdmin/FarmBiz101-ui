@@ -79,6 +79,7 @@ const es: Dict = {
   'farm.logoutPending': 'Cuidado: {n} movimiento(s) aún sin enviar. Conéctate a la red primero.',
   'farm.install': 'Instalar la aplicación',
   'farm.installHelp': 'Añade FarmBiz a tu pantalla de inicio: se abre como una aplicación, incluso sin señal.',
+  'common.listen': 'Escuchar',
   'common.cancel': 'Cancelar',
   'common.back': 'Volver',
   'common.close': 'Cerrar',

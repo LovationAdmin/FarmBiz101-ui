@@ -10,7 +10,7 @@ const page = await browser.newPage();
 async function render(file, size, maskable = false) {
   await page.setViewportSize({ width: size, height: size });
   const inner = maskable
-    ? `<div style="width:100%;height:100%;background:#2E7D32;display:grid;place-items:center"><div style="width:70%;height:70%">${svg.replace('rx="14"', 'rx="0"')}</div></div>`
+    ? `<div style="width:100%;height:100%;background:#E6F5E0;display:grid;place-items:center"><div style="width:70%;height:70%">${svg.replace('rx="14"', 'rx="0"')}</div></div>`
     : svg;
   await page.setContent(`<style>html,body{margin:0;background:transparent}svg{width:100%;height:100%;display:block}</style>${inner}`);
   await page.screenshot({ path: new URL(`../public/${file}`, import.meta.url).pathname, omitBackground: true });

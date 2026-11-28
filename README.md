@@ -5,7 +5,8 @@ Application de gestion de ferme pour les agriculteurs d'Afrique, d'Asie et d'Am�
 - Connexion par numéro de téléphone et code SMS, sans e-mail ni mot de passe. Sur Android, le code se remplit tout seul (WebOTP).
 - Les données vivent sur le téléphone (IndexedDB, Dexie) et partent vers l'API dès que le réseau revient, sans doublon.
 - Français, anglais, espagnol, portugais ; la monnaie de chaque pays ciblé.
-- Léger : polices système, 123 Ko de JavaScript compressé, tout est mis en cache à la première visite.
+- Pensée pour ceux qui ne lisent pas : dessins en couleur partout, montants lus à voix haute.
+- Léger : polices système, 140 Ko de JavaScript compressé (dessins compris), tout est mis en cache à la première visite.
 
 Produit : [PRODUCT.md](PRODUCT.md) · Design : [DESIGN.md](DESIGN.md) · API : [FarmBiz101-api](https://github.com/LovationAdmin/FarmBiz101-api)
 
@@ -19,14 +20,14 @@ npm run dev
 
 Avec l'API en `SMS_DEV_MODE=true`, aucun SMS ne part : le code s'affiche à l'écran.
 
-`npm run build` produit `dist/` (service worker inclus) ; `vercel.json` sert l'app en une seule page. `npm run icons` régénère les icônes depuis `public/favicon.svg` (Playwright).
+`npm run build` produit `dist/` (service worker inclus) ; `vercel.json` sert l'app en une seule page. `npm run icons` régénère les icônes depuis `public/favicon.svg` (Playwright) ; `npm run pictos` régénère les dessins embarqués.
 
 ## Organisation
 
 ```
 src/
   screens/      Login (téléphone + code), Onboarding, Home, Entry, History, Farm
-  components/   Board (ardoise), Tally (bâtons), TxRow, SyncBadge, BottomNav, Logo, LangSelect
+  components/   Picto (dessins), TxRow, SyncBadge, SpeakButton, ActivityPicker, BottomNav, Logo, LangSelect
   lib/          api, db (Dexie), sync (envoi et réception), session, countries, categories, money, dates
   i18n/         fr, en, es, pt
 ```

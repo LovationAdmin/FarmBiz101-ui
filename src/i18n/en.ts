@@ -79,6 +79,7 @@ const en: Dict = {
   'farm.logoutPending': 'Careful: {n} entry(ies) not sent yet. Connect to a network first.',
   'farm.install': 'Install the app',
   'farm.installHelp': 'Add FarmBiz to your home screen: it opens like an app, even with no network.',
+  'common.listen': 'Listen',
   'common.cancel': 'Cancel',
   'common.back': 'Back',
   'common.close': 'Close',

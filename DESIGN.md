@@ -1,46 +1,49 @@
 # Design
 
-Monde visuel : **l'ardoise du marché**. Le bilan du mois se lit comme les prix sur l'ardoise d'un étal : un grand chiffre, à la craie, compris d'un coup d'œil. L'application refuse le tableau de bord de fintech (cartes, anneaux, gros chiffre-héros entouré de statistiques).
+Direction : **moderne, vert et en images**. L'application reprend le vert et l'esprit Material de la première app mobile (Expo) et le logo d'origine. Chaque action, catégorie et rubrique porte un **dessin en couleur**, pour qu'un agriculteur qui ne lit pas comprenne l'écran ; les gros montants peuvent être **lus à voix haute**.
 
-## Couleurs (`src/index.css`, tokens RGB sur `:root`, redéfinis en sombre)
+## Couleurs (`src/index.css`, tokens RGB sur `:root`)
 
-| Rôle | Token | Clair | Usage |
+Thème clair uniquement : l'app sert dehors, en plein soleil.
+
+| Rôle | Token | Valeur | Usage |
 |---|---|---|---|
-| Ardoise | `board` | `#1D2E25` | Bandeau du haut de chaque écran : bilan, mois, nom de la ferme |
-| Craie | `chalk`, `chalk-dim` | `#F4F2E8`, `#BECCC0` | Texte sur l'ardoise |
-| Craie verte / terre cuite | `chalk-income`, `chalk-expense` | `#8CD698`, `#F4A384` | Montants et bâtons sur l'ardoise |
-| Jaune moisson | `harvest` | `#FFC107` | Une seule chose : le mois en cours, l'attention (anneau de focus, état « à envoyer ») |
-| Gagné | `income`, `income-soft` | `#1B6A30` | Tout ce qui est un gain, partout |
-| Dépensé | `expense`, `expense-soft` | `#AC3C1A` | Tout ce qui est une dépense, partout |
-| Marque | `brand`, `brand-soft` | `#2E7D32` | Actions neutres (Valider, Enregistrer le profil), onglet actif |
-| Fond | `bg`, `surface`, `sunken`, `line`, `ink`, `muted` | `#F4F6EF`… | Zone de travail claire, lisible en plein soleil |
+| Fond | `bg` | `#F4FAF1` | Vert très pâle, celui du fond du logo |
+| Cartes | `surface` + ombre `shadow-card` | `#FFFFFF` | Tout bloc de contenu, rayon 20 px |
+| Marque | `brand`, `brand-2`, `brand-soft` | `#2E7D32`, `#4CAF50`, `#E1F3DC` | Boutons principaux, sélection, carte « Il vous reste » (dégradé `.hero-gradient`) |
+| Gagné | `income`, `income-soft` | `#27782D`, `#E1F3DC` | Tout ce qui entre |
+| Dépensé | `expense`, `expense-soft` | `#C62828`, `#FDE9E7` | Tout ce qui sort (rouge Material, compris partout comme « argent qui part ») |
+| Attention | `harvest`, `harvest-soft` | `#FFC107`, `#FFF4CF` | Hors ligne, opérations à envoyer, mode test, focus |
+| Texte | `ink`, `muted`, `line`, `sunken` | | |
 
-Une couleur veut toujours dire la même chose : vert = gagné, terre cuite = dépensé, jaune = maintenant ou à surveiller. Pas de troisième couleur d'accent.
+## Images
+
+- **Dessins** : Fluent Emoji Flat (Microsoft, licence MIT), un style plat et coloré unique pour toute l'app. Seuls les dessins utilisés sont embarqués : `npm run pictos` régénère `src/lib/pictos.gen.ts` depuis la liste de `scripts/pictos.mjs`. Composant `components/Picto.tsx`.
+- Chaque catégorie a son dessin (`lib/categories.ts`) : maïs pour la vente de récolte, vache, œuf, tracteur, poignée de main, sac d'argent ; pousse, seau d'engrais, coccinelle, foin, seringue, ouvrier, pompe à essence, outils, camion, goutte d'eau, terrain, billets qui s'envolent.
+- « J'ai gagné » = sac d'argent avec un **+** vert ; « J'ai dépensé » = billets qui s'envolent avec un **−** rouge. Le même **+ / −** marque chaque ligne d'opération.
+- Logo : le mot-symbole d'origine (`src/assets/logo-farmbiz.webp`, 14 Ko, détouré de `FarmBiz/assets/logo.jpg`). Icône d'app : l'épi du logo, dégradé vert sur fond vert pâle.
+- Lucide reste seulement pour les flèches et la croix de fermeture.
 
 ## Typographie
 
-- Mots : police système (`system-ui`, Roboto sur Android), aucun téléchargement.
-- Chiffres : **Board Numerals** (Barlow Condensed 700, licence SIL OFL 1.1, 22 Ko, `src/assets/board-numerals.woff2`), classe `.num`, chiffres tabulaires. Réservée aux montants, numéros de téléphone et codes.
-- Les grands montants de l'ardoise prennent la taille qui les garde sur une ligne (`fitSize` dans `src/lib/money.ts`) : 56 px au plus sur l'accueil, 40 px dans l'historique.
-- Corps 16 px minimum dans les champs (pas de zoom iOS), 15–17 px pour le texte courant.
+Police système (Roboto sur Android) : rien à télécharger. Montants en gras 800, chiffres tabulaires (`.num`). Les gros montants prennent la taille qui les garde sur une ligne (`fitSize`, `lib/money.ts`). Champs en 16 px minimum.
 
 ## Composants
 
-- **Ardoise** (`components/Board.tsx`) : en-tête de chaque onglet, sous la barre d'état (`safe-top`).
-- **Bâtons de comptage** (`components/Tally.tsx`) : la signature. Un trait de craie par opération du mois, regroupés par cinq (quatre traits et un en travers), verts ou terre cuite ; le dernier se trace à l'écran (420 ms, désactivé avec `prefers-reduced-motion`) ; les opérations pas encore envoyées sont en pointillés.
-- **Ligne d'opération** (`components/TxRow.tsx`) : pastille d'icône colorée par le type, catégorie, note, montant signé ; contour pointillé et icône nuage barré tant qu'elle n'est pas envoyée.
-- **Boutons** : `.btn-primary`, `.btn-ghost`, 52 px minimum (60 px pour « J'ai gagné / J'ai dépensé »), retour au toucher par `:active` (échelle 0,97, 100 ms).
-- **Puces** : `.chip`, 44 px, `aria-pressed` pour l'état choisi.
-- **Tuiles de catégorie** : grille de 3, 88 px de haut, icône Lucide et libellé ; choisie = bordure et fond de la couleur du type.
-- **Saisie** : un écran entier pour une seule tâche (montant, pour quoi, quand, note), bouton d'enregistrement collé en bas.
-- Icônes : Lucide uniquement, trait 2 (2,3–2,4 pour l'état actif). Pas d'emoji comme icône, sauf les drapeaux dans le choix du pays.
+- **Carte « Il vous reste »** (accueil) : dégradé vert, mois, solde en grand, gagné / dépensé, bouton haut-parleur.
+- **Deux grandes tuiles d'action** sous le solde, toujours visibles sans défiler.
+- **Tuiles d'image** (`.tile`) : dessin de 42 à 46 px et libellé court, coche quand elles sont choisies ; pour les catégories et les productions (`ActivityPicker`).
+- **Ligne d'opération** (`TxRow`) : dessin de la catégorie dans une pastille colorée avec + ou −, montant signé, sablier tant qu'elle n'est pas envoyée.
+- **Boutons** `.btn-primary` (ombre verte), `.btn-ghost` ; 54 px minimum ; retour au toucher par `:active`.
+- **Navigation du bas** : maison, calendrier, agriculteur ; l'onglet actif est en couleur sur une pastille verte, les autres atténués.
+- **Écouter** (`SpeakButton`, `lib/speak.ts`) : lit le solde ou la saisie en cours dans la langue choisie (synthèse vocale du téléphone, masqué si absente).
 
 ## États
 
-- L'état de synchronisation se lit par la forme autant que par la couleur : coche « À jour », nuage barré « Hors ligne », pointillés jaunes « n à envoyer ».
-- Erreurs : bandeau `expense-soft` avec la cause et quoi faire, dans la langue choisie (codes d'erreur de l'API traduits dans `src/lib/errors.ts`).
-- Notifications (Sonner) en haut, 2 s, courtes, pour ne masquer ni le solde ni le bouton Enregistrer.
+- Synchronisation : coche « À jour », nuage « Hors ligne », sablier « n à envoyer » (fond jaune pâle).
+- Erreurs : bandeau rouge pâle avec la cause et quoi faire, dans la langue choisie.
+- Notifications (Sonner) en haut, 2 s, courtes.
 
 ## Mobile
 
-`viewport-fit=cover`, `interactive-widget=resizes-content`, `100dvh`, `env(safe-area-inset-*)`, `overscroll-behavior: none`, pas de surlignage au toucher, survol réservé aux pointeurs fins (`hoverOnlyWhenSupported`), `theme-color` par thème.
+`viewport-fit=cover`, `interactive-widget=resizes-content`, `100dvh`, `env(safe-area-inset-*)`, `overscroll-behavior: none`, pas de surlignage au toucher, survol réservé aux pointeurs fins, `theme-color` du fond.

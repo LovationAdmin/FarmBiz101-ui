@@ -5,21 +5,21 @@ primary_target: "src/App.tsx"
 related_targets: []
 ---
 
-Scope: the whole FarmBiz app shell (sign-in, onboarding, home, entry sheet, history, farm). Visitor mode: Operate.
-Audience: farmers in Africa, Asia, Latin America, low-end Android, outdoors, intermittent network. Task: note a sale or expense in under 10 s; know what is left this month.
+Scope: the whole FarmBiz app shell (sign-in, onboarding, home, entry, history, farm). Visitor mode: Operate.
+Audience: farmers in Africa, Asia, Latin America, low-end Android, outdoors, intermittent network; some cannot read.
 
 ## Direction contract
 
-seed: 27c31d795d5dbe82d91279ecc618bacb (assigned index 4: market price board)
+seed: none (user pinned the direction after rejecting the rolled "market price board": modern Material green like the first Expo app, real logo, drawings for users who cannot read)
 
-THESIS: The month's money is read like prices on a market stall's slate board: one big figure, chalk-plain, at a glance. Refuses the fintech dashboard of cards, donut charts and hero metrics.
+THESIS: Every screen is understood from its pictures: a farmer who cannot read still knows where to tap. Refuses line-icon fintech minimalism and anything that needs reading first.
 
-OWN-WORLD: Slate-green board panel (deep green-black) carrying chalk-white condensed numerals (Barlow Condensed 700, digits only, self-hosted) and harvest-yellow chalk for the one thing that matters now. Working area on a light, faintly green-tinted ground for sunlight. Colour has fixed meaning everywhere: green = earned, terracotta = spent, yellow = this month / current. System sans for all words. Icons: lucide, one stroke.
+OWN-WORLD: Pale-green ground from the logo, white rounded cards with soft shadows, logo greens for brand and income, Material red for spending, harvest yellow for attention. Fluent Emoji Flat drawings for every category, action and section. System Roboto, bold tabular amounts.
 
-STORY: Open the app, see "Il vous reste" on the board, tap one of two big buttons at the bottom, pick an icon, type an amount, done. History reads month by month, where money comes from and goes.
+STORY: Open the app, see what is left this month in the green card (and hear it), tap the money-bag "+" or the flying-money "−", pick a drawing, type the amount, save.
 
-FIRST VIEWPORT: Board panel at top (farm name, sync state, month, net figure, earned/spent), tally marks under it (one stroke per entry, bundled in fives, green and terracotta), recent entries list, two thumb-sized action buttons fixed above the bottom nav.
+FIRST VIEWPORT: Logo and sync state, greeting, green balance card with listen button and earned/spent, two big picture tiles for income and expense, then the latest entries.
 
-SIGNATURE: Tally marks: each entry of the month adds one chalk stroke; every fifth crosses the four before it. A new entry draws its stroke in.
+SIGNATURE: Picture tiles with a coloured + or − badge: the same visual sign for money in and out everywhere.
 
-RAISES: from the vertical feed, the entry sheet owns the whole screen, one task. From the orienteering map, colours mean exactly one thing. From the emission rail, state is carried by form as well as hue: unsent entries have a dashed outline and a cloud-off icon.
+RAISES: state by form as well as colour (hourglass on unsent entries); one task per entry screen; read aloud for those who do not read.
