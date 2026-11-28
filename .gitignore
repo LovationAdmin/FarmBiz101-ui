@@ -25,3 +25,6 @@ dist-ssr
 
 
 
+
+# Knowledge graph (rebuilt locally with graphify)
+graphify-out/
