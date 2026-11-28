@@ -12,12 +12,19 @@ import { SyncBadge } from '@/components/SyncBadge';
 import { TxRow } from '@/components/TxRow';
 import { useVoiceHelp } from '@/lib/speak';
 import { setHideAmounts, useHideAmounts } from '@/lib/lock';
+import { useEffect, useState } from 'react';
+import { getOrders } from '@/lib/shop';
 
 export default function Home() {
   const { t, locale } = useI18n();
   const { farm, user } = useSession();
   const say = useVoiceHelp();
   const hidden = useHideAmounts();
+  const [newOrders, setNewOrders] = useState(0);
+  useEffect(() => {
+    if (!farm || !navigator.onLine) return;
+    getOrders(farm.id).then((o) => setNewOrders(o.filter((x) => x.status === 'new').length)).catch(() => {});
+  }, [farm]);
   const low = (useStock(farm?.id) ?? []).filter((p) => p.lowStock != null && p.onHand <= p.lowStock);
   const month = thisMonth();
   const txs = useMonthTxs(farm?.id, month);
@@ -114,6 +121,14 @@ export default function Home() {
                 <p className="num truncate text-[16px] text-expense">{formatMoney(iOwe, cur, locale)}</p>
               </div>
             </div>
+            <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+          </Link>
+        )}
+
+        {newOrders > 0 && (
+          <Link to="/orders" className="card flex items-center gap-3 bg-brand-soft p-3 active:scale-[0.99]">
+            <Picto name="convenience-store" size={36} />
+            <p className="min-w-0 flex-1 text-[16px] font-extrabold">{t('orders.new', { n: newOrders })}</p>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           </Link>
         )}

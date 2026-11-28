@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '@/lib/session';
 import { BottomNav } from '@/components/BottomNav';
 import { LockScreen } from '@/components/LockScreen';
@@ -15,6 +15,8 @@ const Farm = lazy(() => import('@/screens/Farm'));
 const Debts = lazy(() => import('@/screens/Debts'));
 const Say = lazy(() => import('@/screens/Say'));
 const Sms = lazy(() => import('@/screens/Sms'));
+const PublicShop = lazy(() => import('@/screens/PublicShop'));
+const Orders = lazy(() => import('@/screens/Orders'));
 const Stock = lazy(() => import('@/screens/Stock'));
 const ProductForm = lazy(() => import('@/screens/ProductForm'));
 const ProductDetail = lazy(() => import('@/screens/ProductDetail'));
@@ -31,6 +33,11 @@ function Tabs() {
 export default function App() {
   const { signedIn, farm } = useSession();
   const locked = useLocked();
+  const { pathname } = useLocation();
+  // The shop link is public: buyers have no account.
+  if (pathname.startsWith('/b/')) {
+    return <Suspense fallback={null}><Routes><Route path="/b/:slug" element={<PublicShop />} /></Routes></Suspense>;
+  }
   if (!signedIn) return <Login />;
   if (locked) return <LockScreen />;
   if (!farm) return <Suspense fallback={null}><Onboarding /></Suspense>;
@@ -48,6 +55,7 @@ export default function App() {
       <Route path="debts" element={<Debts />} />
       <Route path="say" element={<Say />} />
       <Route path="sms" element={<Sms />} />
+      <Route path="orders" element={<Orders />} />
       <Route path="stock/new" element={<ProductForm />} />
       <Route path="stock/:id" element={<ProductDetail />} />
       <Route path="stock/:id/edit" element={<ProductForm />} />

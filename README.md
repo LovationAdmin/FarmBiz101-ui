@@ -10,6 +10,7 @@ Application de gestion de ferme pour les agriculteurs d'Afrique, d'Asie et d'Am�
 - **SMS mobile money** : un SMS Orange Money, Wave, M-Pesa, MTN, Airtel ou Moov partagé vers l'app (menu « Partager » d'Android) ou collé devient une opération (`lib/sms.ts`).
 - Production (culture, élevage), quantité × prix, mode de paiement, personne, **ventes et achats à crédit** avec l'écran « Crédits » (on me doit / je dois, bouton « Payé »).
 - **Stock** : récoltes, animaux et intrants en dessins ; Récolté / Vendu / Perdu (Mort) / Utilisé / Compté ; une vente depuis le stock remplit la saisie et ne peut pas dépasser ce qui reste ; alerte de stock bas ; tout marche hors connexion.
+- **Boutique** : un lien public (`/b/:slug`) à envoyer sur WhatsApp ; l'acheteur, sans compte et dans sa langue, choisit les quantités (jamais plus que le stock) et commande ou écrit sur WhatsApp ; l'agriculteur est prévenu, accepte puis livre : la vente s'inscrit (payée ou à crédit) et le stock baisse.
 - Bénéfice par production dans l'historique, **bilan du mois à partager sur WhatsApp**.
 - **Rappel du soir** par notification (heure au choix), **code secret** à 4 chiffres et montants masqués pour un téléphone partagé.
 - Léger : polices système, 140 Ko de JavaScript compressé (dessins compris), tout est mis en cache à la première visite.
@@ -32,7 +33,7 @@ Avec l'API en `SMS_DEV_MODE=true`, aucun SMS ne part : le code s'affiche à l'é
 
 ```
 src/
-  screens/      Login, Onboarding, Home, Entry, History, Debts, Say, Sms, Stock, ProductForm, ProductDetail, Farm
+  screens/      Login, Onboarding, Home, Entry, History, Debts, Say, Sms, Stock, ProductForm, ProductDetail, Orders, PublicShop, Farm
   components/   Picto (dessins), TxRow, DraftPreview, SyncBadge, SpeakButton, VoiceChoice, PinPad, LockScreen, SecurityCards, ActivityPicker, BottomNav, Logo, LangSelect
   lib/          api, db (Dexie), sync, session, parse (phrases), sms (mobile money), stock (catalogue, calcul du stock), share, speak, lock, reminder, countries, categories, money, dates
   sw.ts         service worker : cache hors ligne et notifications

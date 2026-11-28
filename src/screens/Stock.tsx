@@ -4,6 +4,7 @@ import { useStock } from '@/lib/hooks';
 import { formatMoney } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { Picto, type PictoName } from '@/components/Picto';
+import { ShopCard } from '@/components/ShopCard';
 
 export const isLow = (p: { onHand: number; lowStock: number | null }) => p.lowStock != null && p.onHand <= p.lowStock;
 
@@ -51,6 +52,7 @@ export default function Stock() {
           </section>
         ))}
         <Link to="/stock/new" className="btn-primary w-full"><Picto name="plus" size={24} />{t('stock.add')}</Link>
+        <ShopCard itemsForSale={(stock ?? []).filter((p) => p.forSale && p.price && p.onHand > 0).length} />
       </main>
     </div>
   );
