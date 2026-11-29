@@ -34,10 +34,13 @@ export function CatalogList({ kind, activities, isSelected, onTap, right, onOthe
     return (
       <li key={c.id} className={`flex min-h-[68px] items-center gap-3 py-2 pl-3 pr-2 transition-colors duration-150 ${on ? 'bg-brand-soft' : ''}`}>
         <button type="button" aria-pressed={on} onClick={() => onTap(c)} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left">
-          <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${on ? 'bg-surface' : 'bg-sunken'}`}><Picto name={c.picto} size={34} /></span>
+          <span className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full ${on ? 'bg-surface' : 'bg-sunken'}`}>
+            <Picto name={c.picto} size={34} />
+            {c.tint && <span className={`absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full ring-2 ring-surface ${c.tint}`} aria-hidden="true" />}
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] font-bold leading-tight">{t(prodLabel(c.id))}</span>
-            <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
+            <span className="block text-[14px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
           </span>
           {!on && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sunken text-ink" aria-hidden="true"><Plus className="h-5 w-5" strokeWidth={2.5} /></span>}
         </button>

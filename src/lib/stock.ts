@@ -3,26 +3,28 @@ import type { PictoName } from './pictos';
 import type { StockMove, Product, Tx } from './db';
 
 export type ProductKind = 'produce' | 'animal' | 'input';
-export type CatalogItem = { id: string; picto: PictoName; kind: ProductKind; activity: string; unit: string };
+// tint: a cloth-colour dot on the disc, for the few things that share a
+// drawing with another (sorghum and millet), so they never look the same.
+export type CatalogItem = { id: string; picto: PictoName; kind: ProductKind; activity: string; unit: string; tint?: string };
 
 // What a farmer can keep in stock, one thing per entry (no « maize, rice »):
 // several may share a drawing, the name tells them apart. The name comes
 // from the translations (prod.<id>) and can be changed.
 export const CATALOG: CatalogItem[] = [
   { id: 'maize', picto: 'ear-of-corn', kind: 'produce', activity: 'cereals', unit: 'bag' },
-  { id: 'rice', picto: 'sheaf-of-rice', kind: 'produce', activity: 'cereals', unit: 'bag' },
+  { id: 'rice', picto: 'cooked-rice', kind: 'produce', activity: 'cereals', unit: 'bag' },
   { id: 'millet', picto: 'sheaf-of-rice', kind: 'produce', activity: 'cereals', unit: 'bag' },
-  { id: 'sorghum', picto: 'sheaf-of-rice', kind: 'produce', activity: 'cereals', unit: 'bag' },
-  { id: 'fonio', picto: 'sheaf-of-rice', kind: 'produce', activity: 'cereals', unit: 'bag' },
+  { id: 'sorghum', picto: 'sheaf-of-rice', kind: 'produce', activity: 'cereals', unit: 'bag', tint: 'bg-earth' },
+  { id: 'fonio', picto: 'herb', kind: 'produce', activity: 'cereals', unit: 'bag' },
   { id: 'beans', picto: 'beans', kind: 'produce', activity: 'cereals', unit: 'bag' },
-  { id: 'cowpea', picto: 'beans', kind: 'produce', activity: 'cereals', unit: 'bag' },
+  { id: 'cowpea', picto: 'pea-pod', kind: 'produce', activity: 'cereals', unit: 'bag' },
   { id: 'peanuts', picto: 'peanuts', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
-  { id: 'sesame', picto: 'sunflower', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
+  { id: 'sesame', picto: 'sunflower', kind: 'produce', activity: 'cash_crops', unit: 'bag', tint: 'bg-indigo' },
   { id: 'sunflower', picto: 'sunflower', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
   { id: 'coffee', picto: 'hot-beverage', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
   { id: 'cocoa', picto: 'chocolate-bar', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
   { id: 'cashew', picto: 'chestnut', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
-  { id: 'shea', picto: 'chestnut', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
+  { id: 'shea', picto: 'jar', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
   { id: 'cotton', picto: 'yarn', kind: 'produce', activity: 'cash_crops', unit: 'bag' },
   { id: 'palm-oil', picto: 'olive', kind: 'produce', activity: 'cash_crops', unit: 'l' },
   { id: 'tomato', picto: 'tomato', kind: 'produce', activity: 'vegetables', unit: 'basket' },
@@ -30,19 +32,19 @@ export const CATALOG: CatalogItem[] = [
   { id: 'garlic', picto: 'garlic', kind: 'produce', activity: 'vegetables', unit: 'kg' },
   { id: 'chili', picto: 'hot-pepper', kind: 'produce', activity: 'vegetables', unit: 'kg' },
   { id: 'pepper', picto: 'bell-pepper', kind: 'produce', activity: 'vegetables', unit: 'kg' },
-  { id: 'okra', picto: 'cucumber', kind: 'produce', activity: 'vegetables', unit: 'kg' },
+  { id: 'okra', picto: 'cucumber', kind: 'produce', activity: 'vegetables', unit: 'kg', tint: 'bg-sky' },
   { id: 'cabbage', picto: 'broccoli', kind: 'produce', activity: 'vegetables', unit: 'piece' },
   { id: 'leafy', picto: 'leafy-green', kind: 'produce', activity: 'vegetables', unit: 'bunch' },
   { id: 'carrot', picto: 'carrot', kind: 'produce', activity: 'vegetables', unit: 'kg' },
   { id: 'eggplant', picto: 'eggplant', kind: 'produce', activity: 'vegetables', unit: 'kg' },
   { id: 'cucumber', picto: 'cucumber', kind: 'produce', activity: 'vegetables', unit: 'kg' },
-  { id: 'cassava', picto: 'potato', kind: 'produce', activity: 'tubers', unit: 'bag' },
-  { id: 'yam', picto: 'potato', kind: 'produce', activity: 'tubers', unit: 'bag' },
+  { id: 'cassava', picto: 'ginger-root', kind: 'produce', activity: 'tubers', unit: 'bag' },
+  { id: 'yam', picto: 'potato', kind: 'produce', activity: 'tubers', unit: 'bag', tint: 'bg-earth' },
   { id: 'sweet-potato', picto: 'roasted-sweet-potato', kind: 'produce', activity: 'tubers', unit: 'bag' },
   { id: 'potato', picto: 'potato', kind: 'produce', activity: 'tubers', unit: 'bag' },
   { id: 'mango', picto: 'mango', kind: 'produce', activity: 'fruits', unit: 'basket' },
   { id: 'banana', picto: 'banana', kind: 'produce', activity: 'fruits', unit: 'bunch' },
-  { id: 'plantain', picto: 'banana', kind: 'produce', activity: 'fruits', unit: 'bunch' },
+  { id: 'plantain', picto: 'banana', kind: 'produce', activity: 'fruits', unit: 'bunch', tint: 'bg-indigo' },
   { id: 'pineapple', picto: 'pineapple', kind: 'produce', activity: 'fruits', unit: 'piece' },
   { id: 'avocado', picto: 'avocado', kind: 'produce', activity: 'fruits', unit: 'basket' },
   { id: 'orange', picto: 'tangerine', kind: 'produce', activity: 'fruits', unit: 'basket' },
@@ -54,10 +56,10 @@ export const CATALOG: CatalogItem[] = [
   { id: 'cheese', picto: 'cheese-wedge', kind: 'produce', activity: 'cattle', unit: 'kg' },
   { id: 'honey', picto: 'honey-pot', kind: 'produce', activity: 'bees', unit: 'l' },
   { id: 'hen', picto: 'chicken', kind: 'animal', activity: 'poultry', unit: 'head' },
-  { id: 'broiler', picto: 'chicken', kind: 'animal', activity: 'poultry', unit: 'head' },
+  { id: 'broiler', picto: 'poultry-leg', kind: 'animal', activity: 'poultry', unit: 'head' },
   { id: 'rooster', picto: 'rooster', kind: 'animal', activity: 'poultry', unit: 'head' },
   { id: 'chick', picto: 'baby-chick', kind: 'animal', activity: 'poultry', unit: 'head' },
-  { id: 'guinea-fowl', picto: 'turkey', kind: 'animal', activity: 'poultry', unit: 'head' },
+  { id: 'guinea-fowl', picto: 'bird', kind: 'animal', activity: 'poultry', unit: 'head' },
   { id: 'turkey', picto: 'turkey', kind: 'animal', activity: 'poultry', unit: 'head' },
   { id: 'duck', picto: 'duck', kind: 'animal', activity: 'poultry', unit: 'head' },
   { id: 'cow', picto: 'cow-face', kind: 'animal', activity: 'cattle', unit: 'head' },

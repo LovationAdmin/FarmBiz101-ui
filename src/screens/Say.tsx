@@ -5,6 +5,7 @@ import { useI18n, type TKey } from '@/i18n';
 import { parseEntry } from '@/lib/parse';
 import { useSession } from '@/lib/session';
 import { useDictation } from '@/lib/listen';
+import { useOnline } from '@/lib/hooks';
 import { Picto } from '@/components/Picto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { DraftPreview } from '@/components/DraftPreview';
@@ -17,6 +18,7 @@ export default function Say() {
   const [error, setError] = useState('');
   const parsed = useMemo(() => (text.trim() ? parseEntry(text, farm?.activities ?? []) : null), [text, farm]);
 
+  const online = useOnline();
   const { available, listening, toggle: listen } = useDictation(lang, setText, () => setError(t('say.micError')));
 
   return (
@@ -24,7 +26,9 @@ export default function Say() {
       <ScreenHeader motif="adinkra" title={t('say.title')} />
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <p className="text-[15px] text-muted">{t('say.hint')}</p>
-        {available ? (
+        {available && !online ? (
+          <p className="flex items-center gap-3 rounded-2xl bg-harvest-soft p-3 text-[15px]"><Picto name="cloud" size={32} />{t('say.micOffline')}</p>
+        ) : available ? (
           <button type="button" onClick={listen} aria-pressed={listening}
             className={`mx-auto grid h-36 w-36 place-items-center rounded-full transition-[transform,box-shadow] duration-200 ease-out active:scale-[0.97]
               ${listening ? 'bg-expense-soft ring-8 ring-expense/20' : 'border border-line/[0.08] bg-surface'}`}>

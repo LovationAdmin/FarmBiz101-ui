@@ -78,7 +78,7 @@ export default function PublicShop() {
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-bold">{providerName(a.provider)}</p>
               <p className="num break-all text-[15px]">{a.account}</p>
-              {a.name && <p className="text-[13px] text-muted">{a.name}</p>}
+              {a.name && <p className="text-[14px] text-muted">{a.name}</p>}
             </div>
             {link ? (
               <a href={link} className="btn min-h-[44px] bg-brand px-3 text-[14px] text-white">{t('pub.payWith', { name: providerName(a.provider) })}</a>
@@ -139,8 +139,8 @@ export default function PublicShop() {
                         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-soft"><Picto name={i.picto as PictoName} size={44} /></span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[17px] font-semibold">{i.name}</p>
-                          <p className="num text-[16px] text-income">{m(i.price)} <span className="text-[13px] font-semibold text-muted">{t('pub.per', { unit: unit(i.unit) })}</span></p>
-                          <p className="text-[13px] text-muted">{t('pub.left', { n: i.available, unit: unit(i.unit) })}</p>
+                          <p className="num text-[16px] text-income">{m(i.price)} <span className="text-[14px] font-semibold text-muted">{t('pub.per', { unit: unit(i.unit) })}</span></p>
+                          <p className="text-[14px] text-muted">{t('pub.left', { n: i.available, unit: unit(i.unit) })}</p>
                         </div>
                         <div className="flex shrink-0 flex-col items-center gap-1">
                           <button type="button" onClick={() => setQty(i.product_id, q + 1, i.available)} disabled={q >= i.available}
@@ -178,7 +178,7 @@ export default function PublicShop() {
                   </form>
                 )}
                 {howToPay}
-                <p className="pb-4 text-center text-[13px] text-muted">{t('pub.poweredBy')}</p>
+                <p className="pb-4 text-center text-[14px] text-muted">{t('pub.poweredBy')}</p>
               </>
             )}
           </>

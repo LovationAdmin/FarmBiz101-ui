@@ -47,5 +47,7 @@ export const actLabel = (id: string) => `act.${id}` as TKey;
 
 // Colours of the cloth, one per choice in a grid, so neighbours never match.
 // Maize is light, so its words are dark; the others carry white words.
-export const SWATCHES = ['bg-maize text-ink', 'bg-earth', 'bg-sky', 'bg-coral', 'bg-indigo', 'bg-brand-2'] as const;
+// Green and red mean money in and out, so the cloth colours of the cases
+// never use them.
+export const SWATCHES = ['bg-maize text-ink', 'bg-earth', 'bg-sky', 'bg-indigo', 'bg-night'] as const;
 export const swatch = (i: number) => SWATCHES[i % SWATCHES.length];

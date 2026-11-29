@@ -45,14 +45,14 @@ export default function Weather() {
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="num block text-[18px]">{d.t_max}° <span className="text-[14px] text-muted">{d.t_min}°</span></span>
-                  <span className={`num block text-[13px] ${d.rain_mm >= 1 ? 'text-sky' : 'text-faint'}`}>{d.rain_mm >= 1 ? `${Math.round(d.rain_mm)} mm` : t('wx.noRain')}</span>
+                  <span className={`num block text-[14px] ${d.rain_mm >= 1 ? 'text-sky' : 'text-faint'}`}>{d.rain_mm >= 1 ? `${Math.round(d.rain_mm)} mm` : t('wx.noRain')}</span>
                 </span>
                 <SpeakButton text={said} />
               </li>
             );
           })}
         </ul>
-        {f?.source && <p className="text-[13px] text-faint">{t('wx.source', { source: f.source, time: updated })}</p>}
+        {f?.source && <p className="text-[14px] text-faint">{t('wx.source', { source: f.source, time: updated })}</p>}
       </main>
     </div>
   );

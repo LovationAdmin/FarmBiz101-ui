@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CalendarClock, Check, HandCoins } from 'lucide-react';
+
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { catLabel, categoryOf } from '@/lib/categories';
@@ -70,7 +70,7 @@ export default function Debts() {
                 </span>
                 <span className="shrink-0 text-right">
                   <span className={`num block text-[17px] ${income ? 'text-income' : 'text-expense'}`}>{m(left)}</span>
-                  {left < tx.amount && <span className="num block text-[13px] text-faint">/ {m(tx.amount)}</span>}
+                  {left < tx.amount && <span className="num block text-[14px] text-faint">/ {m(tx.amount)}</span>}
                 </span>
               </button>
               {tx.installments.length > 0 && (
@@ -78,7 +78,7 @@ export default function Debts() {
                   <div className="h-1.5 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-income" style={{ width: `${progress}%` }} /></div>
                   {next && (
                     <p className={`mt-2 flex items-center gap-1.5 text-[14px] ${late ? 'font-medium text-expense' : 'text-muted'}`}>
-                      <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
+                      <Picto name="spiral-calendar" size={18} />
                       {late ? `${t('inst.overdue')} · ` : ''}{m(next.amount)} · {t('inst.due', { date: date(next.dueOn) })}
                     </p>
                   )}
@@ -99,15 +99,15 @@ export default function Debts() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className="btn-ghost min-h-[44px] flex-1 whitespace-nowrap px-3 text-[15px]"
                     onClick={() => { setPaying(tx.id); setAmount(String(next?.amount ?? left)); }}>
-                    <HandCoins className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('inst.received')}
+                    <Picto name="dollar-banknote" size={24} />{t('inst.received')}
                   </button>
                   <button type="button" className="btn-quiet min-h-[44px] whitespace-nowrap px-3 text-[15px]" onClick={() => pay(tx, left)}>
-                    <Check className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('debts.markPaid')}
+                    <Picto name="check-mark-button" size={24} />{t('debts.markPaid')}
                   </button>
                   {income && (
                     <button type="button" className="btn-ghost min-h-[44px] whitespace-nowrap px-3 text-[15px]"
                       onClick={() => shareText(t('inst.remindText', { name: tx.party || '', amount: m(left), what: t(catLabel(c.id)).toLowerCase() }))}>
-                      <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('inst.remind')}
+                      <Picto name="bell" size={24} />{t('inst.remind')}
                     </button>
                   )}
                 </div>

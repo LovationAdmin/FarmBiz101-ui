@@ -85,7 +85,7 @@ export default function Home() {
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-4">
         <section className="flex flex-col gap-3" aria-label={t('home.addIncome')}>
           <div className="grid grid-cols-2 gap-3">
-            <Link to="/add/income" onClick={() => say(t('home.addIncome'))} className="swatch min-h-[156px] bg-brand-2 text-[18px] font-extrabold">
+            <Link to="/add/income" onClick={() => say(t('home.addIncome'))} className="swatch min-h-[156px] bg-brand text-[18px] font-extrabold">
               <span className="disc relative h-[84px] w-[84px]">
                 <Picto name="money-bag" size={60} />
                 <span className="absolute -right-1 -top-1 grid h-8 w-8 place-items-center rounded-full bg-night text-[22px] font-extrabold leading-none text-white" aria-hidden="true">+</span>

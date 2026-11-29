@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { MessageCircle, Phone, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n';
 import { db, type Member } from '@/lib/db';
 import { currencySymbol, formatMoney, parseAmount } from '@/lib/money';
-import { initials, whatsappTo } from '@/lib/projects';
+import { whatsappTo } from '@/lib/projects';
 import { findCountry, guessCountry, toE164 } from '@/lib/countries';
 import { useSession } from '@/lib/session';
 import { deleteMember, newId, saveMember } from '@/lib/sync';
@@ -32,7 +32,7 @@ export default function Team() {
             ) : (
               <li key={m.id} className="flex min-h-[72px] items-center gap-3 py-2 pl-4 pr-1">
                 <button type="button" onClick={() => setEditing(m)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-[16px] font-extrabold text-white ${m.role === 'manager' ? 'bg-indigo' : 'bg-sky'}`}>{initials(m.name)}</span>
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${m.role === 'manager' ? 'bg-harvest-soft' : 'bg-sunken'}`} aria-hidden="true"><Picto name={m.role === 'manager' ? 'farmer' : 'man-farmer'} size={34} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[17px] font-bold">{m.name}</span>
                     <span className="block truncate text-[14px] text-muted">
@@ -42,8 +42,8 @@ export default function Team() {
                 </button>
                 {m.phone && (
                   <>
-                    <a href={`tel:${m.phone.replace(/\s/g, '')}`} aria-label={t('orders.call')} className="grid h-11 w-11 place-items-center rounded-full text-muted active:bg-sunken"><Phone className="h-5 w-5" strokeWidth={2} /></a>
-                    <button type="button" aria-label="WhatsApp" onClick={() => whatsappTo(m.phone, '')} className="grid h-11 w-11 place-items-center rounded-full text-brand active:bg-sunken"><MessageCircle className="h-5 w-5" strokeWidth={2} /></button>
+                    <a href={`tel:${m.phone.replace(/\s/g, '')}`} aria-label={t('orders.call')} className="grid h-11 w-11 place-items-center rounded-full text-muted active:bg-sunken"><Picto name="telephone-receiver" size={26} /></a>
+                    <button type="button" aria-label="WhatsApp" onClick={() => whatsappTo(m.phone, '')} className="grid h-11 w-11 place-items-center rounded-full text-brand active:bg-sunken"><Picto name="speech-balloon" size={26} /></button>
                   </>
                 )}
               </li>

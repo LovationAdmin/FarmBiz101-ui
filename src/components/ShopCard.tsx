@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Receipt } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
@@ -39,9 +39,9 @@ export function ShopCard({ itemsForSale }: { itemsForSale: number }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <Link to="/orders" className="card flex min-h-[56px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
-        <Receipt className="icon" /><span className="flex-1 text-[16px] font-medium">{t('orders.title')}</span><ChevronRight className="icon" />
-      </Link>
+      {s?.open && <Link to="/orders" className="card flex min-h-[56px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
+        <Picto name="receipt" size={28} /><span className="flex-1 text-[16px] font-medium">{t('orders.title')}</span><ChevronRight className="icon" />
+      </Link>}
       <p className="text-[15px] text-muted">{t('shop.help')}</p>
       {!online || !s ? (
         <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[14px]">{t('shop.needNetwork')}</p>

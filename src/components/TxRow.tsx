@@ -17,7 +17,7 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
     <Link to={`/edit/${tx.id}`} className="flex min-h-[68px] items-center gap-3 px-4 py-3 transition-colors duration-150 active:bg-sunken">
       <span className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full ${income ? 'bg-income-soft' : 'bg-expense-soft'}`}>
         <Picto name={cat.picto} size={32} />
-        <span className={`absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-[13px] font-bold leading-none text-white ring-2 ring-surface ${income ? 'bg-income' : 'bg-expense'}`} aria-hidden="true">
+        <span className={`absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-[14px] font-bold leading-none text-white ring-2 ring-surface ${income ? 'bg-income' : 'bg-expense'}`} aria-hidden="true">
           {income ? '+' : '−'}
         </span>
       </span>
@@ -25,7 +25,7 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
         <span className="block text-[16px] font-bold leading-snug">{t(catLabel(cat.id))}</span>
         {meta && <span className="block truncate text-[14px] text-faint">{meta}</span>}
         {tx.open === 1 && (
-          <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-harvest-soft py-0.5 pl-1 pr-2.5 text-[13px] font-bold text-ink">
+          <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-harvest-soft py-0.5 pl-1 pr-2.5 text-[14px] font-bold text-ink">
             <Picto name="hourglass-not-done" size={18} />{t('pay.unpaid')}
           </span>
         )}

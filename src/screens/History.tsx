@@ -131,7 +131,7 @@ function Breakdown({ title, txs, kind, total, currency }: { title: string; txs: 
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2 text-[15px]">
                   <span className="min-w-0 flex-1 truncate font-medium">{t(catLabel(c.id))}</span>
-                  <span className="num text-[13px] text-faint">{Math.max(1, Math.round((sum / total) * 100))}%</span>
+                  <span className="num text-[14px] text-faint">{Math.max(1, Math.round((sum / total) * 100))}%</span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-sunken">
@@ -172,7 +172,7 @@ function ByActivity({ txs, currency }: { txs: Tx[]; currency: string }) {
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Picto name={picto} size={28} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[16px] font-medium">{a ? t(actLabel(a)) : t('entry.wholeFarm')}</p>
-                <p className="truncate text-[13px] text-muted">
+                <p className="truncate text-[14px] text-muted">
                   <span className="text-income">+{formatMoney(v.income, currency, locale)}</span> · <span className="text-expense">−{formatMoney(v.expense, currency, locale)}</span>
                 </p>
               </div>

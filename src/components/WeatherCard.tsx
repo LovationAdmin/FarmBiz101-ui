@@ -60,10 +60,10 @@ export function WeatherCard() {
       <div className="grid grid-cols-4 gap-1 text-center">
         {next.slice(0, 4).map((d) => (
           <div key={d.date} className="flex flex-col items-center gap-0.5 rounded-2xl bg-sunken/70 py-2">
-            <span className="text-[12px] font-bold capitalize text-muted">{short(d.date)}</span>
+            <span className="text-[14px] font-bold capitalize text-muted">{short(d.date)}</span>
             <Picto name={SKY_PICTO[d.sky]} size={28} label={t(skyLabel(d.sky))} />
-            <span className="num text-[13px]">{d.t_max}°</span>
-            <span className={`num text-[11px] ${d.rain_mm >= 1 ? 'text-sky' : 'text-faint'}`}>{d.rain_mm >= 1 ? `${Math.round(d.rain_mm)} mm` : '—'}</span>
+            <span className="num text-[14px]">{d.t_max}°</span>
+            <span className={`num text-[14px] ${d.rain_mm >= 1 ? 'text-sky' : 'text-faint'}`}>{d.rain_mm >= 1 ? `${Math.round(d.rain_mm)} mm` : '—'}</span>
           </div>
         ))}
       </div>
