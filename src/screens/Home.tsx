@@ -11,6 +11,7 @@ import { getOrders } from '@/lib/shop';
 import { isOverdue, leftToPay } from '@/lib/installments';
 import { useVoiceHelp } from '@/lib/speak';
 import { useHomePagne } from '@/lib/pagne';
+import { useSetup } from '@/lib/setup';
 import { Logo } from '@/components/Logo';
 import { MonthFigure } from '@/components/MonthFigure';
 import { Picto } from '@/components/Picto';
@@ -26,6 +27,7 @@ export default function Home() {
   const { farm } = useSession();
   const say = useVoiceHelp();
   const pagne = useHomePagne();
+  const setup = useSetup(farm?.id);
   const hidden = useHideAmounts();
   const month = thisMonth();
   const txs = useMonthTxs(farm?.id, month);
@@ -102,6 +104,17 @@ export default function Home() {
             <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
           </Link>
         </section>
+
+        {!setup?.done && farm && (
+          <Link to="/setup" className="flex min-h-[76px] items-center gap-3 rounded-3xl border-2 border-marigold bg-harvest-soft px-4 transition-transform duration-150 ease-out active:scale-[0.98]">
+            <Picto name="clipboard" size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-extrabold">{t('setup.cardTitle')}</span>
+              <span className="block text-[14px] text-muted">{t('setup.cardHelp')}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.25} />
+          </Link>
+        )}
 
         <WeatherCard />
 
