@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { actLabel } from '@/lib/categories';
 import { db, type CropProject, type Task } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
-import { activityPicto, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, useProjectMoney } from '@/lib/projects';
+import { activityPicto, harvestForecast, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, useProjectMoney } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { Picto } from '@/components/Picto';
 
@@ -66,6 +66,7 @@ function ProjectCard({ p, tasks }: { p: CropProject; tasks: Task[] }) {
   const money = useProjectMoney(p);
   const cur = farm?.currency ?? 'XOF';
   const next = openTasks(tasks)[0];
+  const forecast = harvestForecast(p);
   const step = STAGES.indexOf(p.stage);
   const spent = money?.expense ?? 0;
   const net = (money?.income ?? 0) - spent;
@@ -90,6 +91,9 @@ function ProjectCard({ p, tasks }: { p: CropProject; tasks: Task[] }) {
           <span className="text-muted">{t('proj.spent')} <span className="num text-ink">{formatMoney(spent, cur, locale)}</span>{p.budget ? <span className="text-faint"> / {formatMoney(p.budget, cur, locale)}</span> : null}</span>
           {(money?.income ?? 0) > 0 && <span className={`num ${net < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(net, cur, locale, { sign: true })}</span>}
         </div>
+        {forecast?.revenue != null && p.stage !== 'done' && (
+          <p className="flex items-center gap-2 text-[14px] text-muted"><Picto name="basket" size={18} />{t('harvest.short')} <span className="num text-income">≈ {formatMoney(forecast.revenue, cur, locale)}</span></p>
+        )}
         {next && (
           <p className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-[14px] font-bold ${isLateTask(next) ? 'bg-expense-soft text-expense' : 'bg-sunken'}`}>
             <Picto name={(next.picto || 'memo') as never} size={20} />

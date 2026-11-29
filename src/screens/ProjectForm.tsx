@@ -53,6 +53,7 @@ export default function ProjectForm() {
       id: pid, farmId: farm.id, name: name.trim(), activity, stage: existing?.stage ?? 'prepare',
       area: area ? parseAmount(area) : null, areaUnit, startedOn, harvestOn: harvestOn || null, endedOn: existing?.endedOn ?? null,
       budget: budget ? parseAmount(budget) : null, note: existing?.note ?? '',
+      expectedYield: existing?.expectedYield ?? null, yieldUnit: existing?.yieldUnit ?? 'bag', expectedPrice: existing?.expectedPrice ?? null,
     });
     navigate(`/projects/${pid}`, { replace: true });
   }

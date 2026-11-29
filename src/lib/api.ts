@@ -73,7 +73,7 @@ export type ServerMove = {
 export type ServerProject = {
   id: string; name: string; activity: string; stage: 'prepare' | 'sow' | 'grow' | 'harvest' | 'sell' | 'done';
   area: number | null; area_unit: 'ha' | 'm2' | 'acre'; started_on: string; harvest_on: string | null; ended_on: string | null;
-  budget: number | null; note: string; updated_at: string;
+  budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; updated_at: string;
 };
 export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; updated_at: string };
 export type ServerTask = {

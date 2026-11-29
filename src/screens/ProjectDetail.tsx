@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { UNITS } from '@/lib/units';
+import { currencySymbol } from '@/lib/money';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronDown, MessageCircle, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,7 +10,7 @@ import { actLabel } from '@/lib/categories';
 import { db, type CropProject, type Member, type Task } from '@/lib/db';
 import { today } from '@/lib/dates';
 import { formatMoney, parseAmount } from '@/lib/money';
-import { activityPicto, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
+import { activityPicto, harvestForecast, lastPrice, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { rainOn, useForecast } from '@/lib/weather';
 import { shareText } from '@/lib/share';
@@ -125,6 +127,8 @@ export default function ProjectDetail() {
           </button>
           {panel === 'work' && <WorkDay project={p} team={team} onDone={() => setPanel(null)} />}
         </section>
+
+        <HarvestCard p={p} income={income} expense={expense} />
 
         <section aria-labelledby="ptasks" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -318,5 +322,86 @@ function WorkDay({ project, team, onDone }: { project: CropProject; team: Member
       </div>
       <button type="button" className="btn-primary" disabled={total <= 0} onClick={save}>{t('entry.save')}{total > 0 ? ` · ${formatMoney(total, cur, locale)}` : ''}</button>
     </div>
+  );
+}
+
+// What the harvest should bring: area × expected yield × expected price.
+function HarvestCard({ p, income, expense }: { p: CropProject; income: number; expense: number }) {
+  const { t, locale } = useI18n();
+  const { farm } = useSession();
+  const cur = farm?.currency ?? 'XOF';
+  const m = (n: number) => formatMoney(n, cur, locale);
+  const [editing, setEditing] = useState(!p.expectedYield);
+  const [yieldText, setYield] = useState(p.expectedYield != null ? String(p.expectedYield) : '');
+  const [unit, setUnit] = useState(p.yieldUnit || 'bag');
+  const [price, setPrice] = useState(p.expectedPrice != null ? String(p.expectedPrice) : '');
+  const [suggested, setSuggested] = useState<number | null>(null);
+  useEffect(() => { lastPrice(p.farmId, p.activity, unit).then(setSuggested); }, [p.farmId, p.activity, unit]);
+  const f = harvestForecast(p);
+  const unitName = (u: string) => t(`unit.${u}` as TKey);
+  const areaName = t(`area.${p.areaUnit}` as TKey);
+
+  async function save() {
+    const { createdAt: _c, dirty: _d, deleted: _x, rev: _r, ...rest } = p;
+    await saveProject({ ...rest, expectedYield: yieldText ? parseAmount(yieldText) : null, yieldUnit: unit, expectedPrice: price ? parseAmount(price) : null });
+    setEditing(false);
+    toast.success(t('harvest.saved'));
+  }
+
+  return (
+    <section aria-labelledby="pharvestf" className="card flex flex-col gap-4 p-4">
+      <div className="flex items-center gap-3">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="basket" size={32} /></span>
+        <h2 id="pharvestf" className="section-title flex-1">{t('harvest.title')}</h2>
+        {!editing && p.area ? <button type="button" onClick={() => setEditing(true)} className="chip min-h-[40px] px-3 text-[14px]">{t('entry.change')}</button> : null}
+      </div>
+      {!p.area ? (
+        <p className="text-[15px] text-muted">{t('harvest.needArea')} <Link to={`/projects/${p.id}/edit`} className="font-bold text-brand underline">{t('proj.edit')}</Link></p>
+      ) : editing ? (
+        <div className="flex flex-col gap-4">
+          <div>
+            <label htmlFor="hyield" className="label">{t('harvest.yield', { area: areaName })}</label>
+            <input id="hyield" inputMode="decimal" className="field num text-[18px]" placeholder="0" value={yieldText} onChange={(e) => setYield(e.target.value.replace(/[^\d\s.,]/g, ''))} />
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('stock.unit')}>
+              {UNITS.filter((u) => u !== 'l').map((u) => (
+                <button key={u} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{unitName(u)}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label htmlFor="hprice" className="label">{t('harvest.price', { unit: unitName(unit) })}</label>
+            <div className="flex items-baseline gap-2 rounded-2xl border-2 border-line/[0.1] bg-surface px-4 focus-within:border-brand">
+              <input id="hprice" inputMode="decimal" className="num min-w-0 flex-1 bg-transparent py-3.5 text-[18px] focus:outline-none" placeholder="0" value={price}
+                onChange={(e) => setPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
+              <span className="font-medium text-muted">{currencySymbol(cur, locale)}</span>
+            </div>
+            {suggested != null && String(suggested) !== price && (
+              <button type="button" className="chip mt-2 min-h-[40px] px-3 text-[14px]" onClick={() => setPrice(String(suggested))}>
+                {t('harvest.lastPrice', { price: m(suggested) })}
+              </button>
+            )}
+          </div>
+          <button type="button" className="btn-primary" disabled={!yieldText} onClick={save}>{t('entry.save')}</button>
+        </div>
+      ) : f ? (
+        <div className="flex flex-col gap-2">
+          <p className="num text-[26px] leading-tight">≈ {f.quantity.toLocaleString(locale)} {unitName(p.yieldUnit)}</p>
+          <p className="text-[14px] text-muted">{t('harvest.how', { area: p.area.toLocaleString(locale), areaUnit: areaName, yield: (p.expectedYield ?? 0).toLocaleString(locale), unit: unitName(p.yieldUnit) })}</p>
+          {f.revenue != null && (
+            <>
+              <div className="flex items-baseline justify-between gap-3 rounded-2xl bg-income-soft p-3">
+                <span className="min-w-0 text-[15px] font-bold">{t('harvest.revenue')}</span>
+                <span className="num shrink-0 whitespace-nowrap text-[20px] text-income">≈ {m(f.revenue)}</span>
+              </div>
+              {income > 0 && <p className="text-[14px] text-muted">{t('harvest.sold', { sold: m(income), left: m(Math.max(0, f.revenue - income)) })}</p>}
+              <p className="flex items-baseline justify-between text-[15px] font-bold">{t('harvest.result')}
+                <span className={`num text-[20px] ${Math.max(f.revenue, income) - expense < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(Math.max(f.revenue, income) - expense, cur, locale, { sign: true })}</span>
+              </p>
+              <p className="text-[13px] text-faint">{t('harvest.note')}</p>
+            </>
+          )}
+        </div>
+      ) : null}
+    </section>
   );
 }

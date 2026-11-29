@@ -67,3 +67,19 @@ export function whatsappTo(phone: string, text: string) {
   }
   return false;
 }
+
+// The harvest the farmer expects, and what it should bring.
+export function harvestForecast(p: CropProject) {
+  if (!p.area || !p.expectedYield) return null;
+  const quantity = Math.round(p.area * p.expectedYield * 10) / 10;
+  const revenue = p.expectedPrice ? Math.round(quantity * p.expectedPrice) : null;
+  return { quantity, revenue };
+}
+
+// The farmer's own last selling price for this production and unit.
+export async function lastPrice(farmId: string, activity: string, unit: string) {
+  const rows = await db.txs.where('[farmId+month]').between([farmId, ''], [farmId, '9999-99'], true, true)
+    .filter((x) => !x.deleted && x.kind === 'income' && x.activity === activity && x.unit === unit && !!x.unitPrice).toArray();
+  rows.sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt - a.createdAt);
+  return rows[0]?.unitPrice ?? null;
+}

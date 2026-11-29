@@ -73,6 +73,10 @@ export type CropProject = Synced & {
   endedOn: string | null;
   budget: number | null;
   note: string;
+  // Harvest forecast: quantity per area unit, and price per quantity unit.
+  expectedYield: number | null;
+  yieldUnit: string;
+  expectedPrice: number | null;
 };
 
 // Someone who works on the farm, with or without the app.
@@ -138,6 +142,8 @@ class FarmDB extends Dexie {
       team: 'id, farmId, [farmId+dirty]',
       tasks: 'id, farmId, projectId, [farmId+dirty]',
     });
+    this.version(6).upgrade((tr) =>
+      tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.expectedYield ??= null; p.yieldUnit ??= 'bag'; p.expectedPrice ??= null; }));
   }
 }
 

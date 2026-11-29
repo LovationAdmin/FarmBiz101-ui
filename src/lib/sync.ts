@@ -257,6 +257,7 @@ async function pushProjects(fid: string) {
   await pushTable(db.projects, fid, 'crop-projects', (p) => ({
     name: p.name, activity: p.activity, stage: p.stage, area: p.area, area_unit: p.areaUnit, started_on: p.startedOn,
     harvest_on: p.harvestOn, ended_on: p.endedOn, budget: p.budget, note: p.note,
+    expected_yield: p.expectedYield, yield_unit: p.yieldUnit, expected_price: p.expectedPrice,
   }));
   await pushTable(db.tasks, fid, 'tasks', (t) => ({
     project_id: t.projectId, title: t.title, picto: t.picto, due_on: t.dueOn, member_id: t.memberId, done_on: t.doneOn,
@@ -288,6 +289,7 @@ async function pullProjects(fid: string) {
   await pullTable(db.projects, fid, projects, (r) => ({
     name: r.name, activity: r.activity, stage: r.stage, area: r.area, areaUnit: r.area_unit, startedOn: r.started_on,
     harvestOn: r.harvest_on, endedOn: r.ended_on, budget: r.budget, note: r.note,
+    expectedYield: r.expected_yield, yieldUnit: r.yield_unit || 'bag', expectedPrice: r.expected_price,
   }));
   await pullTable(db.tasks, fid, tasks, (r) => ({
     projectId: r.project_id, title: r.title, picto: r.picto, dueOn: r.due_on, memberId: r.member_id, doneOn: r.done_on,

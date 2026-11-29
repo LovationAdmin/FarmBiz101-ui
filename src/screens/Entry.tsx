@@ -17,7 +17,8 @@ import { useStock } from '@/lib/hooks';
 import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 
-export const UNITS = ['bag', 'kg', 't', 'l', 'piece', 'head', 'tray', 'bunch', 'basket'] as const;
+import { UNITS } from '@/lib/units';
+export { UNITS };
 
 const PAYMENTS: { id: PaymentMethod | 'unpaid'; picto: PictoName; key: TKey }[] = [
   { id: 'cash', picto: 'dollar-banknote', key: 'pay.cash' },
