@@ -2,6 +2,7 @@ import type { TKey } from '@/i18n';
 import { categoryOf, ACTIVITIES, type Kind } from './categories';
 import type { Task, Tx } from './db';
 import { isOverdue, leftToPay } from './installments';
+import { totals } from './hooks';
 import type { PictoName } from './pictos';
 
 // Tips computed on the phone from the farm's own figures: they need no
@@ -38,9 +39,10 @@ export function computeInsights(args: { txs: Tx[]; open: Tx[]; stock: Stock; mon
   // 1. This month against the last one.
   const cur = live.filter((x) => x.month === month);
   const prev = live.filter((x) => x.month === prevMonth);
-  const netCur = sum(cur, 'income') - sum(cur, 'expense');
+  // Cash in hand, as on Home: credit not yet received does not count.
+  const netCur = totals(cur).net;
   if (prev.length) {
-    const netPrev = sum(prev, 'income') - sum(prev, 'expense');
+    const netPrev = totals(prev).net;
     const diff = netCur - netPrev;
     out.push({
       id: 'trend', picto: diff >= 0 ? 'chart-increasing' : 'chart-decreasing', tone: diff >= 0 ? 'good' : 'warn',

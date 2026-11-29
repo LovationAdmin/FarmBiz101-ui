@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type Tx } from './db';
 import { computeOnHand } from './stock';
+import { leftToPay } from './installments';
 import { subscribeSync, syncState } from './sync';
 
 export function useOnline() {
@@ -38,10 +39,18 @@ export function useMonthTxs(farmId: string | undefined, month: string) {
   );
 }
 
+// Money that really came in or went out. A credit sale counts only for what
+// was received; the rest is « not yet received » (pendingIn), and the same
+// for purchases on credit (pendingOut). « What is left » is cash in hand.
 export function totals(txs: Tx[]) {
-  let income = 0, expense = 0;
-  for (const t of txs) t.kind === 'income' ? (income += t.amount) : (expense += t.amount);
-  return { income, expense, net: Math.round((income - expense) * 100) / 100 };
+  let income = 0, expense = 0, pendingIn = 0, pendingOut = 0;
+  for (const t of txs) {
+    const left = t.open ? leftToPay(t) : 0;
+    if (t.kind === 'income') { income += t.amount - left; pendingIn += left; }
+    else { expense += t.amount - left; pendingOut += left; }
+  }
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return { income: r(income), expense: r(expense), net: r(income - expense), pendingIn: r(pendingIn), pendingOut: r(pendingOut) };
 }
 
 // Credit sales and purchases not paid yet, from every month.
