@@ -43,7 +43,7 @@ export default function Onboarding() {
   return (
     <div className="min-h-[100dvh]">
       <header className="safe-top">
-        <div className="wax-strip -mx-4" aria-hidden="true" />
+        <div className="pagne-strip pagne-bogolan -mx-4" aria-hidden="true" />
         <div className="mx-auto flex max-w-xl flex-col items-center gap-2 px-5 pt-4 text-center">
           <Logo className="h-12" />
           <Picto name="man-farmer" size={64} />

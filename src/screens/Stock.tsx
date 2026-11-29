@@ -20,7 +20,7 @@ export default function Stock() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
-        <div className="wax-strip" aria-hidden="true" />
+        <div className="pagne-strip pagne-peul-indigo" aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center justify-between gap-3 px-4 pt-2">
           <h1 className="min-w-0 truncate text-[26px] font-extrabold tracking-[-0.02em]">{t('stock.title')}</h1>
           <Link to="/stock/new" className="btn-primary min-h-[44px] shrink-0 whitespace-nowrap px-4 text-[15px]"><Plus className="h-5 w-5" strokeWidth={2.5} />{t('common.add')}</Link>

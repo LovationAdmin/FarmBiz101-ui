@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Light only: FarmBiz is used outdoors, in full sun.
-   World: the wax print (pagne) of the market, on warm cloth. Saturated
+   World: the woven and dyed cloths of the market, on warm cloth. Saturated
    colour fields carry the choices; 3D drawings sit on light discs. */
 :root {
   --bg: 251 247 238;
@@ -55,14 +55,15 @@ button, a, [role='button'], label.chip {
 
 .num { font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.01em; }
 
-/* The signature: a wax-print band, drawn in CSS (no image to download). */
-.wax {
-  background:
-    radial-gradient(circle at 50% 50%, rgb(var(--marigold)) 0 8px, transparent 9px) 0 0 / 34px 34px,
-    radial-gradient(circle at 50% 50%, transparent 0 13px, rgb(var(--brand-2)) 14px 16px, transparent 17px) 0 0 / 34px 34px,
-    conic-gradient(from 45deg, rgb(var(--indigo)) 0 25%, rgb(42 58 140) 0 50%, rgb(var(--indigo)) 0 75%, rgb(42 58 140) 0) 0 0 / 34px 34px;
-}
-.wax-strip { @apply wax h-2 w-full; }
+/* The signature: real photographs of West African cloths (public/pagnes,
+   credits in public/pagnes/CREDITS.md and on the Farm screen). */
+.pagne-kente { background: url('/pagnes/kente.webp') center / cover; }
+.pagne-kente-ewe { background: url('/pagnes/kente-ewe.webp') center / cover; }
+.pagne-bogolan { background: url('/pagnes/bogolan.webp') center / cover; }
+.pagne-adinkra { background: url('/pagnes/adinkra.webp') center / cover; }
+.pagne-peul { background: url('/pagnes/peul.webp') center / cover; }
+.pagne-peul-indigo { background: url('/pagnes/peul-indigo.webp') center / cover; }
+.pagne-strip { height: 20px; width: 100%; }
 
 @layer components {
   .card { @apply rounded-3xl bg-surface shadow-card; }

@@ -97,7 +97,7 @@ export default function PublicShop() {
   return (
     <div className="min-h-[100dvh] pb-40">
       <header className="safe-top">
-        <div className="wax-strip -mx-4" aria-hidden="true" />
+        <div className="pagne-strip pagne-kente -mx-4" aria-hidden="true" />
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 pt-3">
           <Logo className="h-8" />
           <LangSelect />

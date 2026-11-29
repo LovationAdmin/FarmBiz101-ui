@@ -11,7 +11,7 @@ export default function Shop() {
   const stock = useStock(farm?.id) ?? [];
   return (
     <div className="min-h-[100dvh] pb-10">
-      <ScreenHeader title={t('shop.title')} back="/stock" />
+      <ScreenHeader motif="kente-ewe" title={t('shop.title')} back="/stock" />
       <main className="mx-auto max-w-xl px-4 pt-2">
         <ShopCard itemsForSale={stock.filter((p) => p.forSale && p.price && p.onHand > 0).length} />
       </main>

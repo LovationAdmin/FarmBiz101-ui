@@ -207,7 +207,7 @@ export default function Entry() {
   return (
     <form onSubmit={submit} className="flex min-h-[100dvh] flex-col bg-bg" noValidate>
       <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
-        <div className="wax-strip" aria-hidden="true" />
+        <div className={`pagne-strip ${income ? 'pagne-kente' : 'pagne-bogolan'}`} aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
           <button type="button" onClick={() => (step > 1 && !existing ? setStep((step - 1) as 1 | 2) : navigate(-1))}
             className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken"

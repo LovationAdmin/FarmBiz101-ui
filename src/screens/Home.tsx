@@ -10,6 +10,7 @@ import { setHideAmounts, useHideAmounts } from '@/lib/lock';
 import { getOrders } from '@/lib/shop';
 import { isOverdue, leftToPay } from '@/lib/installments';
 import { useVoiceHelp } from '@/lib/speak';
+import { useHomePagne } from '@/lib/pagne';
 import { Logo } from '@/components/Logo';
 import { MonthFigure } from '@/components/MonthFigure';
 import { Picto } from '@/components/Picto';
@@ -23,6 +24,7 @@ export default function Home() {
   const { t, locale } = useI18n();
   const { farm } = useSession();
   const say = useVoiceHelp();
+  const pagne = useHomePagne();
   const hidden = useHideAmounts();
   const month = thisMonth();
   const txs = useMonthTxs(farm?.id, month);
@@ -53,7 +55,7 @@ export default function Home() {
 
   return (
     <div className="pb-[96px]">
-      <header className="wax safe-top">
+      <header className={`pagne-${pagne} safe-top`}>
         <div className="mx-auto max-w-xl px-4 pt-3">
           <div className="flex items-center justify-between">
             <span className="rounded-2xl bg-bg px-3 py-1.5"><Logo className="h-7" /></span>

@@ -50,7 +50,7 @@ export default function Say() {
 
   return (
     <div className="min-h-[100dvh] pb-10">
-      <ScreenHeader title={t('say.title')} />
+      <ScreenHeader motif="adinkra" title={t('say.title')} />
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <p className="text-[15px] text-muted">{t('say.hint')}</p>
         {SR ? (

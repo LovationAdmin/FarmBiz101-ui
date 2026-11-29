@@ -111,7 +111,7 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-[100dvh] pb-10">
-      <ScreenHeader title={p.name} back="/stock" actions={
+      <ScreenHeader motif="peul-indigo" title={p.name} back="/stock" actions={
         <Link to={`/stock/${p.id}/edit`} className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken" aria-label={t('stock.edit')}>
           <Pencil className="h-5 w-5" strokeWidth={1.75} />
         </Link>} />

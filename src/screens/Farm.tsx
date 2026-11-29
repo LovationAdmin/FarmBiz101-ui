@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { BellRing, ChevronDown, Download, Languages, LockKeyhole, LogOut, UserRound, Volume2, Wallet, type LucideIcon } from 'lucide-react';
+import { BellRing, ChevronDown, Download, Languages, LockKeyhole, LogOut, Palette, UserRound, Volume2, Wallet, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { api, type Farm as FarmT, type User } from '@/lib/api';
@@ -13,6 +13,7 @@ import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
+import { PAGNES, pagneLabel, setHomePagne, useHomePagneChoice } from '@/lib/pagne';
 import { canSpeak, setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -29,6 +30,7 @@ export default function Farm() {
   const [busy, setBusy] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const pagneChoice = useHomePagneChoice();
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent); };
@@ -68,7 +70,7 @@ export default function Farm() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
-        <div className="wax-strip" aria-hidden="true" />
+        <div className="pagne-strip pagne-peul" aria-hidden="true" />
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 pt-4">
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-maize"><Picto name="man-farmer" size={46} /></span>
           <div className="min-w-0">
@@ -110,6 +112,23 @@ export default function Farm() {
           {canSpeak() && <Row open={openId} onToggle={setOpenId} id="voice" icon={Volume2} title={t('voice.title')} value={voice ? t('common.yes') : t('common.off')}><VoiceChoice value={voice} onChange={setVoiceHelp} /></Row>}
           <Row open={openId} onToggle={setOpenId} id="remind" icon={BellRing} title={t('remind.title')}><ReminderCard /></Row>
           <Row open={openId} onToggle={setOpenId} id="pin" icon={LockKeyhole} title={t('pin.title')}><PinCard /></Row>
+          <Row open={openId} onToggle={setOpenId} id="pagne" icon={Palette} title={t('pagne.title')} value={pagneChoice === 'daily' ? t('pagne.daily') : t(pagneLabel(pagneChoice))}>
+            <p className="mb-3 text-[15px] text-muted">{t('pagne.help')}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" aria-pressed={pagneChoice === 'daily'} onClick={() => setHomePagne('daily')}
+                className="flex flex-col overflow-hidden rounded-2xl bg-surface text-left shadow-card ring-inset transition-transform duration-150 active:scale-[0.97] aria-pressed:ring-[3px] aria-pressed:ring-night">
+                <span className="grid h-16 grid-cols-3">{PAGNES.slice(0, 3).map((p) => <span key={p} className={`pagne-${p}`} />)}</span>
+                <span className="px-3 py-2 text-[14px] font-bold">{t('pagne.daily')}</span>
+              </button>
+              {PAGNES.map((p) => (
+                <button key={p} type="button" aria-pressed={pagneChoice === p} onClick={() => setHomePagne(p)}
+                  className="flex flex-col overflow-hidden rounded-2xl bg-surface text-left shadow-card ring-inset transition-transform duration-150 active:scale-[0.97] aria-pressed:ring-[3px] aria-pressed:ring-night">
+                  <span className={`h-16 pagne-${p}`} />
+                  <span className="px-3 py-2 text-[14px] font-bold">{t(pagneLabel(p))}</span>
+                </button>
+              ))}
+            </div>
+          </Row>
           <li className="flex min-h-[60px] items-center gap-3 px-4">
             <Languages className="icon" />
             <span className="min-w-0 flex-1 text-[16px] font-medium">{t('lang.label')}</span>
@@ -131,6 +150,10 @@ export default function Farm() {
         <button type="button" onClick={logout} className="btn-quiet w-full text-expense">
           <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('farm.logout')}
         </button>
+        <p className="pb-2 text-center text-[12px] leading-relaxed text-faint">
+          {t('pagne.credits')} : Warmglow (CC0), BluesyPete (CC BY-SA 3.0), R. S. Rattray, Wikipedia Loves Art (CC BY 2.5), The Met (CC0) ·{' '}
+          <a href="/pagnes/CREDITS.md" target="_blank" rel="noopener" className="underline">Wikimedia Commons</a>
+        </p>
       </main>
     </div>
   );

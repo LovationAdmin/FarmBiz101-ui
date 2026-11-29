@@ -117,7 +117,7 @@ export default function Debts() {
 
   return (
     <div className="min-h-[100dvh] pb-10">
-      <ScreenHeader title={t('debts.title')} actions={<SpeakButton text={`${t('debts.owedToMe')} ${m(sum(owed))}. ${t('debts.iOwe')} ${m(sum(owe))}.`} />} />
+      <ScreenHeader motif="kente-ewe" title={t('debts.title')} actions={<SpeakButton text={`${t('debts.owedToMe')} ${m(sum(owed))}. ${t('debts.iOwe')} ${m(sum(owe))}.`} />} />
       <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-2">
         {open && open.length === 0 && <p className="pt-8 text-center text-[16px] text-muted">{t('debts.none')}</p>}
         {owed.length > 0 && section(t('debts.owedToMe'), owed, true)}
