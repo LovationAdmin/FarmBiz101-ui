@@ -87,6 +87,7 @@ export type Member = Synced & {
   phone: string;
   role: 'manager' | 'worker';
   dailyPay: number | null;
+  appAccess: 0 | 1; // may sign in and see the farm's work
 };
 
 export type Task = Synced & {
@@ -144,6 +145,8 @@ class FarmDB extends Dexie {
     });
     this.version(6).upgrade((tr) =>
       tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.expectedYield ??= null; p.yieldUnit ??= 'bag'; p.expectedPrice ??= null; }));
+    this.version(7).upgrade((tr) =>
+      tr.table('team').toCollection().modify((m: Partial<Member>) => { m.appAccess ??= 0; }));
   }
 }
 

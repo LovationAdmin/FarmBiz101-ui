@@ -253,7 +253,7 @@ export const deleteTask = (id: string) => deleteRow(db.tasks, id);
 
 async function pushProjects(fid: string) {
   // People and projects first: tasks point to them.
-  await pushTable(db.team, fid, 'team', (m) => ({ name: m.name, phone: m.phone, role: m.role, daily_pay: m.dailyPay }));
+  await pushTable(db.team, fid, 'team', (m) => ({ name: m.name, phone: m.phone, role: m.role, daily_pay: m.dailyPay, app_access: !!m.appAccess }));
   await pushTable(db.projects, fid, 'crop-projects', (p) => ({
     name: p.name, activity: p.activity, stage: p.stage, area: p.area, area_unit: p.areaUnit, started_on: p.startedOn,
     harvest_on: p.harvestOn, ended_on: p.endedOn, budget: p.budget, note: p.note,
@@ -285,7 +285,7 @@ async function pullProjects(fid: string) {
     api<ServerMember[]>('GET', `/farms/${fid}/team`),
     api<ServerTask[]>('GET', `/farms/${fid}/tasks`),
   ]);
-  await pullTable(db.team, fid, team, (r) => ({ name: r.name, phone: r.phone, role: r.role, dailyPay: r.daily_pay }));
+  await pullTable(db.team, fid, team, (r) => ({ name: r.name, phone: r.phone, role: r.role, dailyPay: r.daily_pay, appAccess: (r.app_access ? 1 : 0) as 0 | 1 }));
   await pullTable(db.projects, fid, projects, (r) => ({
     name: r.name, activity: r.activity, stage: r.stage, area: r.area, areaUnit: r.area_unit, startedOn: r.started_on,
     harvestOn: r.harvest_on, endedOn: r.ended_on, budget: r.budget, note: r.note,

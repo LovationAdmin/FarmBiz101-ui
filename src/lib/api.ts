@@ -75,7 +75,7 @@ export type ServerProject = {
   area: number | null; area_unit: 'ha' | 'm2' | 'acre'; started_on: string; harvest_on: string | null; ended_on: string | null;
   budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; updated_at: string;
 };
-export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; updated_at: string };
+export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; app_access: boolean; updated_at: string };
 export type ServerTask = {
   id: string; project_id: string; title: string; picto: string; due_on: string | null; member_id: string | null; done_on: string | null; updated_at: string;
 };

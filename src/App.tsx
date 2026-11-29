@@ -27,6 +27,7 @@ const ProjectEdit = lazy(() => import('@/screens/ProjectForm'));
 const ProjectView = lazy(() => import('@/screens/ProjectDetail'));
 const Team = lazy(() => import('@/screens/Team'));
 const Weather = lazy(() => import('@/screens/Weather'));
+const Work = lazy(() => import('@/screens/Work'));
 
 function Tabs() {
   return (
@@ -38,7 +39,7 @@ function Tabs() {
 }
 
 export default function App() {
-  const { signedIn, farm } = useSession();
+  const { signedIn, farm, work } = useSession();
   const locked = useLocked();
   const { pathname } = useLocation();
   // The shop link is public: buyers have no account.
@@ -47,6 +48,8 @@ export default function App() {
   }
   if (!signedIn) return <Login />;
   if (locked) return <LockScreen />;
+  // A team member opens the farm's work, not the owner's screens.
+  if (work) return <Suspense fallback={null}><Work /></Suspense>;
   if (!farm) return <Suspense fallback={null}><Onboarding /></Suspense>;
   return (
     <Suspense fallback={null}>

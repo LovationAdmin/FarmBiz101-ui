@@ -9,10 +9,12 @@ import { Picto } from '@/components/Picto';
 import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { setVoiceHelp } from '@/lib/speak';
+import { useTeams } from '@/lib/work';
 
 export default function Onboarding() {
   const { t } = useI18n();
-  const { user, setUser, setFarm } = useSession();
+  const { user, setUser, setFarm, setWork } = useSession();
+  const teams = useTeams();
   const country = findCountry(user?.country) ?? guessCountry();
   const [name, setName] = useState(user?.name ?? '');
   const [farmName, setFarmName] = useState('');
@@ -52,6 +54,21 @@ export default function Onboarding() {
         </div>
       </header>
       <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-5">
+        {teams.length > 0 && (
+          <section className="flex flex-col gap-2" aria-label={t('work.teamsTitle')}>
+            {teams.map((x) => (
+              <button key={x.farm_id} type="button" onClick={() => setWork({ farmId: x.farm_id, farmName: x.farm_name, role: x.role })}
+                className="card flex min-h-[72px] items-center gap-3 px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]">
+                <Picto name="busts-in-silhouette" size={36} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold">{t('work.joinTitle', { farm: x.farm_name })}</span>
+                  <span className="block text-[14px] text-muted">{t('work.joinHelp', { owner: x.owner || x.farm_name })}</span>
+                </span>
+              </button>
+            ))}
+            <p className="pt-2 text-center text-[14px] text-muted">{t('work.orOwnFarm')}</p>
+          </section>
+        )}
         <VoiceChoice value={voice} onChange={setVoice} />
         <div>
           <label className="label" htmlFor="name">{t('onb.name')}</label>

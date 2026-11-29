@@ -14,6 +14,7 @@ import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
 import { locateFarm } from '@/lib/weather';
+import { useTeams } from '@/lib/work';
 import { PAGNES, pagneLabel, setHomePagne, useHomePagneChoice } from '@/lib/pagne';
 import { canSpeak, setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
@@ -33,6 +34,8 @@ export default function Farm() {
   const [openId, setOpenId] = useState<string | null>(null);
   const pagneChoice = useHomePagneChoice();
   const [locating, setLocating] = useState(false);
+  const teams = useTeams();
+  const { setWork } = useSession();
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent); };
@@ -150,6 +153,23 @@ export default function Farm() {
             <LangSelect />
           </li>
         </ul>
+
+        {teams.length > 0 && (
+          <ul className="list" aria-label={t('work.teamsTitle')}>
+            {teams.map((x) => (
+              <li key={x.farm_id}>
+                <button type="button" onClick={() => setWork({ farmId: x.farm_id, farmName: x.farm_name, role: x.role })}
+                  className="flex min-h-[64px] w-full items-center gap-3 px-4 text-left active:bg-sunken">
+                  <Picto name="busts-in-silhouette" size={28} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-bold">{x.farm_name}</span>
+                    <span className="block text-[14px] text-muted">{t('work.iWorkThere')}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {install && (
           <button type="button" className="card flex min-h-[64px] items-center gap-3 px-4 text-left transition-colors duration-150 active:bg-sunken"

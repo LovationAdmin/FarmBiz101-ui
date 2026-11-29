@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n';
 import { db, type Member } from '@/lib/db';
 import { currencySymbol, formatMoney, parseAmount } from '@/lib/money';
 import { initials, whatsappTo } from '@/lib/projects';
+import { findCountry, guessCountry, toE164 } from '@/lib/countries';
 import { useSession } from '@/lib/session';
 import { deleteMember, newId, saveMember } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
@@ -35,7 +36,7 @@ export default function Team() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[17px] font-bold">{m.name}</span>
                     <span className="block truncate text-[14px] text-muted">
-                      {t(m.role === 'manager' ? 'team.manager' : 'team.worker')}{m.dailyPay ? ` · ${t('team.perDay', { amount: formatMoney(m.dailyPay, cur, locale) })}` : ''}
+                      {t(m.role === 'manager' ? 'team.manager' : 'team.worker')}{m.appAccess ? ` · ${t('team.hasApp')}` : ''}{m.dailyPay ? ` · ${t('team.perDay', { amount: formatMoney(m.dailyPay, cur, locale) })}` : ''}
                     </span>
                   </span>
                 </button>
@@ -72,9 +73,18 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
   const [phone, setPhone] = useState(member?.phone ?? '');
   const [role, setRole] = useState<Member['role']>(member?.role ?? 'worker');
   const [pay, setPay] = useState(member?.dailyPay != null ? String(member.dailyPay) : '');
+  const [access, setAccess] = useState(!!member?.appAccess);
+  const [error, setError] = useState('');
+  const { user } = useSession();
   async function save() {
     if (!farm || !name.trim()) return;
-    await saveMember({ id: member?.id ?? newId(), farmId: farm.id, name: name.trim(), phone: phone.replace(/[^\d+ ]/g, '').slice(0, 20), role, dailyPay: pay ? parseAmount(pay) : null });
+    let tel = phone.replace(/[^\d+ ]/g, '').trim();
+    // App access goes with the exact number the person signs in with.
+    if (access) {
+      if (tel.replace(/\D/g, '').length < 8) { setError(t('team.accessNeedsPhone')); return; }
+      tel = toE164(findCountry(user?.country) ?? guessCountry(), tel);
+    }
+    await saveMember({ id: member?.id ?? newId(), farmId: farm.id, name: name.trim(), phone: tel.slice(0, 20), role, dailyPay: pay ? parseAmount(pay) : null, appAccess: access ? 1 : 0 });
     onDone();
   }
   async function remove() {
@@ -103,6 +113,15 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
           <span className="font-medium text-muted">{currencySymbol(farm?.currency ?? 'XOF', locale)}</span>
         </div>
       </div>
+      <fieldset>
+        <legend className="label">{t('team.access')}</legend>
+        <p className="-mt-1 mb-2 text-[14px] text-muted">{t(role === 'manager' ? 'team.accessHelpManager' : 'team.accessHelpWorker')}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="tile min-h-[72px]" aria-pressed={access} onClick={() => { setAccess(true); setError(''); }}><Picto name="mobile-phone" size={28} />{t('team.accessOn')}</button>
+          <button type="button" className="tile min-h-[72px]" aria-pressed={!access} onClick={() => { setAccess(false); setError(''); }}><Picto name="locked" size={28} />{t('team.accessOff')}</button>
+        </div>
+      </fieldset>
+      {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
       <div className="flex gap-2">
         {member && <button type="button" onClick={remove} aria-label={t('entry.delete')} className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-2xl bg-expense-soft text-expense"><Trash2 className="h-5 w-5" /></button>}
         <button type="button" className="btn-ghost flex-1" onClick={onDone}>{t('common.cancel')}</button>
