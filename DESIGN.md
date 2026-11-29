@@ -40,7 +40,9 @@ Bricolage Grotesque Variable (`@fontsource-variable`, sous-ensemble latin 41 Ko,
 
 - **Accueil** : photo de pagne pleine largeur, carte « Il vous reste » posée dessus, deux grandes cases (vert « J'ai gagné », rouge « J'ai dépensé »), « Dire ou coller un SMS », une seule alerte encadrée, 3 dernières opérations.
 - **Saisie** en 3 étapes : *Pour quoi ?* (grille 2 colonnes de cases tissu), *Combien ?* (gros montant), *Vérifier* (date, paiement, échéancier encadré marigold, le reste replié).
-- **Historique** : carte du mois, onglets en pilule, liste par jour. **Stock**, **Ma ferme**, **Crédits** : listes blanches avec dessins 3D.
+- **Historique** : carte du mois, onglets en pilule, liste par jour.
+- **Projets** (onglet) : une carte par saison (dessin de la production, étape, frise d'avancement, dépensé sur budget, prochaine tâche, en rouge si en retard) ; lien « Mon équipe ». Fiche projet : étapes en 6 boutons dessinés (2 colonnes), l'argent du projet (gagné, dépensé, résultat, budget), tâches avec case ronde à cocher et envoi WhatsApp à la personne, tâches proposées en dessins, « Noter des journées de travail » qui crée les dépenses de main-d'œuvre. L'argent d'un projet = les opérations de sa production entre ses dates.
+- **Mon équipe** : initiales sur pastille (ciel pour ouvrier, indigo pour chef d'équipe), paie par jour, appel et WhatsApp ; personne n'a besoin de l'application. **Stock**, **Ma ferme**, **Crédits** : listes blanches avec dessins 3D.
 
 ## États
 

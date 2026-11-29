@@ -69,3 +69,12 @@ export type ServerProduct = {
 export type ServerMove = {
   id: string; product_id: string; type: 'in' | 'loss' | 'use' | 'count'; quantity: number; occurred_on: string; note: string; updated_at: string;
 };
+export type ServerProject = {
+  id: string; name: string; activity: string; stage: 'prepare' | 'sow' | 'grow' | 'harvest' | 'sell' | 'done';
+  area: number | null; area_unit: 'ha' | 'm2' | 'acre'; started_on: string; harvest_on: string | null; ended_on: string | null;
+  budget: number | null; note: string; updated_at: string;
+};
+export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; updated_at: string };
+export type ServerTask = {
+  id: string; project_id: string; title: string; picto: string; due_on: string | null; member_id: string | null; done_on: string | null; updated_at: string;
+};

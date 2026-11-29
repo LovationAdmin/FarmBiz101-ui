@@ -105,6 +105,9 @@ export const PICTO_NAMES = [
   'sparkles',
   'inbox-tray',
   'light-bulb',
+  'herb',
+  'busts-in-silhouette',
+  'hourglass-done',
   'robot',
   'outbox-tray',
 ] as const;

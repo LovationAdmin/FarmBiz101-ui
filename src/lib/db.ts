@@ -58,10 +58,51 @@ export type StockMove = Synced & {
   note: string;
 };
 
+// A crop project: one season of one production. Its money is not stored:
+// it is the ledger entries of the same activity between its dates.
+export type CropProject = Synced & {
+  id: string;
+  farmId: string;
+  name: string;
+  activity: string;
+  stage: 'prepare' | 'sow' | 'grow' | 'harvest' | 'sell' | 'done';
+  area: number | null;
+  areaUnit: 'ha' | 'm2' | 'acre';
+  startedOn: string;
+  harvestOn: string | null;
+  endedOn: string | null;
+  budget: number | null;
+  note: string;
+};
+
+// Someone who works on the farm, with or without the app.
+export type Member = Synced & {
+  id: string;
+  farmId: string;
+  name: string;
+  phone: string;
+  role: 'manager' | 'worker';
+  dailyPay: number | null;
+};
+
+export type Task = Synced & {
+  id: string;
+  farmId: string;
+  projectId: string;
+  title: string;
+  picto: string;
+  dueOn: string | null;
+  memberId: string | null;
+  doneOn: string | null;
+};
+
 class FarmDB extends Dexie {
   txs!: Table<Tx, string>;
   products!: Table<Product, string>;
   moves!: Table<StockMove, string>;
+  projects!: Table<CropProject, string>;
+  team!: Table<Member, string>;
+  tasks!: Table<Task, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
   constructor() {
     super('farmbiz');
@@ -92,6 +133,11 @@ class FarmDB extends Dexie {
       .upgrade((tr) => tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.productId ??= ''; }));
     this.version(4).upgrade((tr) =>
       tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.provider ??= ''; t.installments ??= []; }));
+    this.version(5).stores({
+      projects: 'id, farmId, [farmId+dirty]',
+      team: 'id, farmId, [farmId+dirty]',
+      tasks: 'id, farmId, projectId, [farmId+dirty]',
+    });
   }
 }
 

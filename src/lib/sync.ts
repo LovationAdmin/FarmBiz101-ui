@@ -1,5 +1,5 @@
-import { api, ApiError, type ServerMove, type ServerProduct, type ServerTx } from './api';
-import { db, type Product, type StockMove, type Tx } from './db';
+import { api, ApiError, type ServerMember, type ServerMove, type ServerProduct, type ServerProject, type ServerTask, type ServerTx } from './api';
+import { db, type CropProject, type Member, type Product, type StockMove, type Task, type Tx } from './db';
 import { isoMonth } from './dates';
 
 type Listener = () => void;
@@ -222,6 +222,78 @@ async function pullStock(fid: string) {
   });
 }
 
+// ---- crop projects, team, tasks: same offline rules as the stock.
+type Row = { id: string; farmId: string; createdAt: number; dirty: 0 | 1; rev: number; deleted: 0 | 1 };
+type Fresh2<T> = Omit<T, 'createdAt' | 'dirty' | 'deleted' | 'rev'>;
+
+async function saveRow<T extends Row>(table: import('dexie').Table<T, string>, input: Fresh2<T>) {
+  const prev = await table.get(input.id);
+  await table.put({ ...input, createdAt: prev?.createdAt ?? Date.now(), dirty: 1, deleted: 0, rev: (prev?.rev ?? 0) + 1 } as T);
+  scheduleSync();
+}
+async function deleteRow<T extends Row>(table: import('dexie').Table<T, string>, id: string) {
+  const prev = await table.get(id);
+  if (!prev) return;
+  await table.update(id, { deleted: 1, dirty: 1, rev: prev.rev + 1 } as never);
+  scheduleSync();
+}
+export const saveProject = (p: Fresh2<CropProject>) => saveRow(db.projects, p);
+export const saveMember = (m: Fresh2<Member>) => saveRow(db.team, m);
+export const saveTask = (t: Fresh2<Task>) => saveRow(db.tasks, t);
+export async function deleteProject(id: string) {
+  // Its tasks go with it, here as on the server.
+  for (const t of await db.tasks.where('projectId').equals(id).toArray()) await db.tasks.delete(t.id);
+  await deleteRow(db.projects, id);
+}
+export const deleteMember = async (id: string) => {
+  for (const t of await db.tasks.filter((x) => x.memberId === id).toArray()) await db.tasks.update(t.id, { memberId: null });
+  await deleteRow(db.team, id);
+};
+export const deleteTask = (id: string) => deleteRow(db.tasks, id);
+
+async function pushProjects(fid: string) {
+  // People and projects first: tasks point to them.
+  await pushTable(db.team, fid, 'team', (m) => ({ name: m.name, phone: m.phone, role: m.role, daily_pay: m.dailyPay }));
+  await pushTable(db.projects, fid, 'crop-projects', (p) => ({
+    name: p.name, activity: p.activity, stage: p.stage, area: p.area, area_unit: p.areaUnit, started_on: p.startedOn,
+    harvest_on: p.harvestOn, ended_on: p.endedOn, budget: p.budget, note: p.note,
+  }));
+  await pushTable(db.tasks, fid, 'tasks', (t) => ({
+    project_id: t.projectId, title: t.title, picto: t.picto, due_on: t.dueOn, member_id: t.memberId, done_on: t.doneOn,
+  }));
+}
+
+async function pullTable<T extends Row, S extends { id: string; updated_at: string }>(
+  table: import('dexie').Table<T, string>, fid: string, rows: S[], map: (r: S) => Omit<T, keyof Row>,
+) {
+  await db.transaction('rw', table, async () => {
+    const local = new Map((await table.where('farmId').equals(fid).toArray()).map((x) => [x.id, x]));
+    for (const r of rows) {
+      const l = local.get(r.id);
+      local.delete(r.id);
+      if (l?.dirty) continue;
+      await table.put({ ...map(r), id: r.id, farmId: fid, createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()), dirty: 0, deleted: 0, rev: l?.rev ?? 0 } as T);
+    }
+    for (const l of local.values()) if (!l.dirty) await table.delete(l.id);
+  });
+}
+
+async function pullProjects(fid: string) {
+  const [projects, team, tasks] = await Promise.all([
+    api<ServerProject[]>('GET', `/farms/${fid}/crop-projects`),
+    api<ServerMember[]>('GET', `/farms/${fid}/team`),
+    api<ServerTask[]>('GET', `/farms/${fid}/tasks`),
+  ]);
+  await pullTable(db.team, fid, team, (r) => ({ name: r.name, phone: r.phone, role: r.role, dailyPay: r.daily_pay }));
+  await pullTable(db.projects, fid, projects, (r) => ({
+    name: r.name, activity: r.activity, stage: r.stage, area: r.area, areaUnit: r.area_unit, startedOn: r.started_on,
+    harvestOn: r.harvest_on, endedOn: r.ended_on, budget: r.budget, note: r.note,
+  }));
+  await pullTable(db.tasks, fid, tasks, (r) => ({
+    projectId: r.project_id, title: r.title, picto: r.picto, dueOn: r.due_on, memberId: r.member_id, doneOn: r.done_on,
+  }));
+}
+
 // Credit entries not settled yet, from every month.
 export async function pullOpen(fid: string) {
   const rows = await api<ServerTx[]>('GET', `/farms/${fid}/transactions?open=1`);
@@ -247,6 +319,7 @@ export async function syncNow(months: string[] = []) {
   emit();
   try {
     await pushStock(fid);
+    await pushProjects(fid);
     await push(fid);
     const current = isoMonth(new Date());
     for (const m of new Set([current, ...months])) {
@@ -255,6 +328,7 @@ export async function syncNow(months: string[] = []) {
     }
     await pullOpen(fid);
     await pullStock(fid);
+    await pullProjects(fid);
     lastError = null;
   } catch (e) {
     lastError = (e as ApiError).code ?? 'generic';
