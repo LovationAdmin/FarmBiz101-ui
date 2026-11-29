@@ -36,8 +36,7 @@ export function PaymentAccountsCard() {
 
   const kind = PROVIDERS.find((p) => p.id === provider)?.account;
   return (
-    <section className="card flex flex-col gap-3 p-4">
-      <h2 className="label"><Picto name="dollar-banknote" size={26} />{t('accounts.title')}</h2>
+    <section className="flex flex-col gap-3">
       <p className="-mt-2 text-[14px] text-muted">{t('accounts.help')}</p>
       {list.length > 0 && (
         <ul className="flex flex-col gap-2">
@@ -72,7 +71,7 @@ export function PaymentAccountsCard() {
           </button>
         </>
       ) : (
-        <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[14px]"><Picto name="cloud" size={22} />{t('shop.needNetwork')}</p>
+        <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[14px]">{t('shop.needNetwork')}</p>
       )}
     </section>
   );

@@ -20,6 +20,7 @@ const Orders = lazy(() => import('@/screens/Orders'));
 const Stock = lazy(() => import('@/screens/Stock'));
 const ProductForm = lazy(() => import('@/screens/ProductForm'));
 const ProductDetail = lazy(() => import('@/screens/ProductDetail'));
+const Shop = lazy(() => import('@/screens/Shop'));
 
 function Tabs() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
       <Route path="say" element={<Say />} />
       <Route path="sms" element={<Sms />} />
       <Route path="orders" element={<Orders />} />
+      <Route path="shop" element={<Shop />} />
       <Route path="stock/new" element={<ProductForm />} />
       <Route path="stock/:id" element={<ProductDetail />} />
       <Route path="stock/:id/edit" element={<ProductForm />} />

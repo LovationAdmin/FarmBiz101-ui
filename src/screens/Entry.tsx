@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Trash2, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Dexie from 'dexie';
 import { useI18n, type TKey } from '@/i18n';
@@ -66,6 +66,9 @@ export default function Entry() {
   const stock = useStock(farm?.id);
   const product = stock?.find((p) => p.id === productId);
   const [error, setError] = useState<{ field: 'amount' | 'party' | 'qty'; msg: string } | null>(null);
+  // Three steps, one question each: what for, how much, then check and save.
+  const [step, setStep] = useState<1 | 2 | 3>(id ? 3 : draft?.category && draft?.amount ? 3 : draft?.category ? 2 : 1);
+  const [more, setMore] = useState(false);
   const amountRef = useRef<HTMLInputElement>(null);
   const partyRef = useRef<HTMLInputElement>(null);
   const cur = farm?.currency ?? 'XOF';
@@ -118,9 +121,31 @@ export default function Entry() {
   const value = parseAmount(amount);
   const title = existing ? t(income ? 'entry.editIncome' : 'entry.editExpense') : t(income ? 'entry.income' : 'entry.expense');
 
+  // Checks of the amount step, shared by « Next » and « Save ».
+  function amountOk() {
+    if (!(value > 0)) {
+      setError({ field: 'amount', msg: t('entry.amountRequired') });
+      say(t('entry.amountRequired'));
+      amountRef.current?.focus();
+      return false;
+    }
+    if (product && income && showQty && qty > 0) {
+      const available = product.onHand + (existing?.productId === product.id && existing.quantity ? existing.quantity : 0);
+      if (qty > available + 1e-9) {
+        const msg = t('stock.notEnough', { n: available, unit: t(`unit.${product.unit}` as TKey) });
+        setError({ field: 'qty', msg });
+        say(msg);
+        return false;
+      }
+    }
+    return true;
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!farm) return;
+    if (step < 3) { if (step === 2 && amountOk()) setStep(3); return; }
+    if (!amountOk()) { setStep(2); return; }
     if (!(value > 0)) {
       setError({ field: 'amount', msg: t('entry.amountRequired') });
       say(t('entry.amountRequired'));
@@ -174,226 +199,250 @@ export default function Entry() {
     navigate(-1);
   }
 
+  const catPicto = cats.find((c) => c.id === category)?.picto ?? cats[0].picto;
+  const showParty = payment === 'unpaid';
+
   return (
     <form onSubmit={submit} className="flex min-h-[100dvh] flex-col bg-bg" noValidate>
-      <header className={`safe-top ${income ? 'bg-income-soft' : 'bg-expense-soft'}`}>
-        <div className="mx-auto flex max-w-xl items-center gap-2 px-2 py-2">
-          <button type="button" onClick={() => navigate(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.close')}>
-            <X className="h-6 w-6" />
+      <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
+        <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
+          <button type="button" onClick={() => (step > 1 && !existing ? setStep((step - 1) as 1 | 2) : navigate(-1))}
+            className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken"
+            aria-label={step > 1 && !existing ? t('common.back') : t('common.close')}>
+            {step > 1 && !existing ? <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={1.75} /> : <X className="h-[22px] w-[22px]" strokeWidth={1.75} />}
           </button>
-          <Picto name={income ? 'money-bag' : 'money-with-wings'} size={36} className="ml-1" />
-          <h1 className={`flex-1 text-[20px] font-extrabold leading-tight ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className={`truncate text-[19px] font-semibold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
+            {!existing && (
+              <p className="flex items-center gap-1.5 text-[13px] text-faint">
+                {[1, 2, 3].map((n) => <span key={n} className={`h-1.5 w-5 rounded-full ${n <= step ? (income ? 'bg-income' : 'bg-expense') : 'bg-sunken'}`} />)}
+                <span className="ml-1">{t('entry.step', { n: step })}</span>
+              </p>
+            )}
+          </div>
           <SpeakButton text={`${title}. ${t(catLabel(category || cats[0].id))}${value > 0 ? '. ' + formatMoney(value, cur, locale) : ''}`} />
           {existing && (
-            <button type="button" onClick={remove} className="grid h-12 w-12 place-items-center rounded-full bg-surface text-expense shadow-card active:scale-95" aria-label={t('entry.delete')}>
-              <Trash2 className="h-[22px] w-[22px]" />
+            <button type="button" onClick={remove} className="grid h-11 w-11 place-items-center rounded-full text-expense transition-colors duration-150 active:bg-sunken" aria-label={t('entry.delete')}>
+              <Trash2 className="h-5 w-5" strokeWidth={1.75} />
             </button>
           )}
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-6 pt-5">
-        {product && (
-          <div className="card flex items-center gap-3 bg-brand-soft p-3">
-            <Picto name={product.picto as PictoName} size={40} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[16px] font-extrabold">{product.name}</p>
-              <p className="text-[14px] text-muted">{t('stock.inStock')} : <span className="num">{product.onHand}</span> {t(`unit.${product.unit}` as TKey)}</p>
-            </div>
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-6 pt-4">
+        {product && step > 1 && (
+          <div className="flex items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3">
+            <Picto name={product.picto as PictoName} size={32} />
+            <p className="min-w-0 flex-1 text-[15px]"><span className="font-medium">{product.name}</span> · {t('stock.inStock')} <span className="num">{product.onHand}</span> {t(`unit.${product.unit}` as TKey)}</p>
           </div>
         )}
-        <div>
-          <label htmlFor="amount" className="label"><Picto name="money-bag" size={24} />{t('entry.amount')}</label>
-          <div className={`flex items-baseline gap-2 rounded-2xl border-2 bg-surface px-4 py-2 shadow-card ${error?.field === 'amount' ? 'border-expense' : 'border-line focus-within:border-brand-2'}`}>
-            <input
-              ref={amountRef} id="amount" autoFocus={!id && !draft}
-              inputMode="decimal" enterKeyHint="done" autoComplete="off"
-              className={`num min-w-0 flex-1 bg-transparent text-[40px] leading-tight focus:outline-none text-${accent}`}
-              placeholder="0"
-              value={amount}
-              onChange={(e) => { setAmount(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }}
-              aria-invalid={error?.field === 'amount'} aria-describedby={error?.field === 'amount' ? 'amount-err' : undefined}
-            />
-            <span className="text-[22px] font-bold text-muted">{currencySymbol(cur, locale)}</span>
-          </div>
-          {error?.field === 'amount' && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-semibold text-expense">{error.msg}</p>}
 
-          {showQty ? (
-            <div className="card mt-3 grid grid-cols-2 gap-3 p-3">
-              <div>
-                <label htmlFor="qty" className="mb-1 block text-[14px] font-bold">{t('entry.quantity')}</label>
-                <input id="qty" inputMode="decimal" className="field num py-2.5 text-[20px]" value={quantity} placeholder="0"
-                  onChange={(e) => { setQuantity(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }} />
-              </div>
-              <div>
-                <label htmlFor="uprice" className="mb-1 block text-[14px] font-bold">{t('entry.unitPrice')}</label>
-                <input id="uprice" inputMode="decimal" className="field num py-2.5 text-[20px]" value={unitPrice} placeholder="0"
-                  onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
-              </div>
-              {error?.field === 'qty' && <p role="alert" className="col-span-2 text-[15px] font-semibold text-expense">{error.msg}</p>}
-              <div className="col-span-2 flex flex-wrap gap-1.5" role="group" aria-label={t('entry.quantity')}>
-                {UNITS.map((u) => (
-                  <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}
-                    className="chip min-h-[40px] px-3 text-[14px]">{t(`unit.${u}` as TKey)}</button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setShowQty(true)} className="chip mt-3">
-              <Picto name="basket" size={22} />{t('entry.addQuantity')}
-            </button>
-          )}
-        </div>
-
-        <fieldset>
-          <legend className="label">{t('entry.category')}</legend>
-          <div className="grid grid-cols-3 gap-2.5">
-            {cats.map(({ id: cid, picto }) => {
-              const on = category === cid;
-              return (
-                <button
-                  key={cid} type="button" aria-pressed={on}
-                  onClick={() => { setCategory(cid); say(t(catLabel(cid))); }}
-                  className={`tile min-h-[104px] ${on ? (income ? '!border-income !bg-income-soft' : '!border-expense !bg-expense-soft') : ''}`}
-                >
-                  <Picto name={picto} size={46} />
+        {step === 1 && (
+          <fieldset>
+            <legend className="mb-4 text-[24px] font-semibold">{t('entry.category')}</legend>
+            <div className="grid grid-cols-3 gap-3">
+              {cats.map(({ id: cid, picto }) => (
+                <button key={cid} type="button" aria-pressed={category === cid} className="tile min-h-[112px]"
+                  onClick={() => { setCategory(cid); say(t(catLabel(cid))); setStep(2); }}>
+                  <Picto name={picto} size={48} />
                   <span className="line-clamp-2 hyphens-auto">{t(catLabel(cid))}</span>
-                  {on && (
-                    <span className={`absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-[14px] font-black text-white ${income ? 'bg-income' : 'bg-expense'}`} aria-hidden="true">✓</span>
-                  )}
                 </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        {acts.length > 0 && (
-          <fieldset>
-            <legend className="label"><Picto name="seedling" size={24} />{t('entry.activity')}</legend>
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-              {[{ id: '', picto: 'house' as PictoName }, ...acts].map((a) => {
-                const label = a.id ? t(actLabel(a.id)) : t('entry.wholeFarm');
-                return (
-                  <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id}
-                    onClick={() => { setActivity(a.id); say(label); }}
-                    className="tile min-h-[84px] min-w-[84px] shrink-0 px-2">
-                    <Picto name={a.picto} size={34} />
-                    <span className="line-clamp-2">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <fieldset>
-          <legend className="label"><Picto name="dollar-banknote" size={24} />{t('entry.payment')}</legend>
-          <div className="grid grid-cols-4 gap-2">
-            {PAYMENTS.map((p) => (
-              <button key={p.id} type="button" aria-pressed={payment === p.id}
-                onClick={() => { setPayment(p.id); setError(null); say(t(p.key)); }}
-                className={`tile min-h-[88px] px-1 text-[12px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!border-harvest !bg-harvest-soft' : ''}`}>
-                <Picto name={p.picto} size={32} />
-                <span className="leading-tight [overflow-wrap:anywhere]">{t(p.key)}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        {payment === 'mobile_money' && providers.length > 0 && (
-          <fieldset>
-            <legend className="label"><Picto name="mobile-phone" size={24} />{t('pay.which')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {providers.map((p) => (
-                <button key={p.id} type="button" className="chip" aria-pressed={provider === p.id} onClick={() => { setProvider(p.id); say(p.name); }}>{p.name}</button>
               ))}
             </div>
           </fieldset>
         )}
 
-        {payment === 'unpaid' && (
-          <fieldset className="card flex flex-col gap-3 bg-harvest-soft/60 p-3">
-            <legend className="sr-only">{t('inst.title')}</legend>
-            <p className="flex items-center gap-2 text-[16px] font-extrabold"><Picto name="spiral-calendar" size={24} />{t('inst.title')}</p>
-            {keptInstallments.length > 0 && instCount === 1 && instEvery !== 'harvest' && (
-              <p className="text-[14px] text-muted">{t('inst.plan', { n: keptInstallments.length, amount: formatMoney(keptInstallments[0].amount, cur, locale) })}</p>
-            )}
-            <div className="flex flex-wrap gap-1.5">
-              {[1, 2, 3, 4, 6].map((n) => (
-                <button key={n} type="button" className="chip min-h-[44px] px-3" aria-pressed={instEvery !== 'harvest' && instCount === n}
-                  onClick={() => { setInstCount(n); if (instEvery === 'harvest') setInstEvery('month'); }}>
-                  {n === 1 ? t('inst.none') : t('inst.count', { n })}
-                </button>
-              ))}
-              <button type="button" className="chip min-h-[44px] px-3" aria-pressed={instEvery === 'harvest'} onClick={() => { setInstEvery('harvest'); setInstCount(1); }}>
-                <Picto name="ear-of-corn" size={20} />{t('inst.harvest')}
-              </button>
+        {step === 2 && (
+          <>
+            <button type="button" onClick={() => setStep(1)} className="flex items-center gap-3 self-start rounded-full py-1 pl-1 pr-4 transition-colors duration-150 active:bg-sunken">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Picto name={catPicto} size={30} /></span>
+              <span className="text-[16px] font-medium">{t(catLabel(category || cats[0].id))}</span>
+              <span className="text-[14px] text-brand">{t('entry.change')}</span>
+            </button>
+            <div>
+              <label htmlFor="amount" className="mb-3 block text-[24px] font-semibold">{t('entry.amount')}</label>
+              <div className={`flex items-baseline gap-2 rounded-2xl border bg-surface px-4 py-3 transition-colors duration-150 ${error?.field === 'amount' ? 'border-expense' : 'border-line/[0.14] focus-within:border-brand'}`}>
+                <input ref={amountRef} id="amount" autoFocus inputMode="decimal" enterKeyHint="next" autoComplete="off"
+                  className={`num min-w-0 flex-1 bg-transparent text-[40px] leading-tight focus:outline-none text-${accent}`}
+                  placeholder="0" value={amount}
+                  onChange={(e) => { setAmount(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }}
+                  aria-invalid={error?.field === 'amount'} aria-describedby={error?.field === 'amount' ? 'amount-err' : undefined} />
+                <span className="text-[20px] font-medium text-muted">{currencySymbol(cur, locale)}</span>
+              </div>
+              {error?.field === 'amount' && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-medium text-expense">{error.msg}</p>}
             </div>
-            {instCount > 1 && instEvery !== 'harvest' && (
-              <>
-                <div className="flex items-center gap-2 text-[15px] font-semibold">
-                  {t('inst.every')}
-                  {(['week', 'month'] as const).map((e) => (
-                    <button key={e} type="button" className="chip min-h-[40px] px-3" aria-pressed={instEvery === e} onClick={() => setInstEvery(e)}>{t(`inst.${e}` as TKey)}</button>
+            {showQty ? (
+              <div className="flex flex-col gap-3 rounded-2xl border border-line/[0.08] bg-surface p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="qty" className="label">{t('entry.quantity')}</label>
+                    <input id="qty" inputMode="decimal" className="field num text-[18px]" value={quantity} placeholder="0"
+                      onChange={(e) => { setQuantity(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }} />
+                  </div>
+                  <div>
+                    <label htmlFor="uprice" className="label">{t('entry.unitPrice')}</label>
+                    <input id="uprice" inputMode="decimal" className="field num text-[18px]" value={unitPrice} placeholder="0"
+                      onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
+                  </div>
+                </div>
+                {error?.field === 'qty' && <p role="alert" className="text-[15px] font-medium text-expense">{error.msg}</p>}
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t('entry.quantity')}>
+                  {UNITS.map((u) => (
+                    <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className="chip min-h-[40px] px-3 text-[14px]">{t(`unit.${u}` as TKey)}</button>
                   ))}
                 </div>
-                <label className="flex items-center gap-2 text-[15px]">
-                  <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand))]" checked={firstNow} onChange={(e) => setFirstNow(e.target.checked)} />
-                  {t('inst.firstNow')}
-                </label>
-                {value > 0 && (
-                  <p className="num text-[15px]">{t('inst.plan', { n: instCount, amount: formatMoney(value / instCount, cur, locale) })}</p>
-                )}
-              </>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setShowQty(true)} className="chip self-start">
+                <Picto name="basket" size={20} />{t('entry.addQuantity')}
+              </button>
             )}
-            {instEvery === 'harvest' && (
-              <label className="flex flex-col gap-1 text-[15px] font-semibold">
-                {t('inst.harvestDate')}
-                <input type="date" min={today()} className="field" value={harvestDate} onChange={(e) => setHarvestDate(e.target.value)} />
-              </label>
-            )}
-          </fieldset>
+          </>
         )}
 
-        <div>
-          <label htmlFor="party" className="label"><Picto name="bust-in-silhouette" size={24} />{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
-          <input ref={partyRef} id="party" className={`field ${error?.field === 'party' ? '!border-expense' : ''}`} placeholder={t('entry.partyPh')}
-            value={party} onChange={(e) => { setParty(e.target.value); setError(null); }} maxLength={100} autoComplete="off" />
-          {error?.field === 'party' && <p role="alert" className="mt-2 text-[15px] font-semibold text-expense">{error.msg}</p>}
-        </div>
+        {step === 3 && (
+          <>
+            <button type="button" onClick={() => setStep(2)} className="flex items-center gap-4 rounded-2xl border border-line/[0.08] bg-surface p-4 text-left transition-colors duration-150 active:bg-sunken">
+              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sunken">
+                <Picto name={catPicto} size={36} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] text-muted">{t(catLabel(category || cats[0].id))}{showQty && qty > 0 ? ` · ${qty} ${t(`unit.${unit}` as TKey)}` : ''}</span>
+                <span className={`num block truncate text-[26px] leading-tight text-${accent}`}>{formatMoney(value > 0 ? value : 0, cur, locale)}</span>
+              </span>
+              <Pencil className="icon shrink-0" aria-label={t('entry.change')} />
+            </button>
 
-        <fieldset>
-          <legend className="label"><Picto name="spiral-calendar" size={24} />{t('entry.date')}</legend>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="chip" aria-pressed={day === today()} onClick={() => setDay(today())}>{t('entry.today')}</button>
-            <button type="button" className="chip" aria-pressed={day === yesterday()} onClick={() => setDay(yesterday())}>{t('entry.yesterday')}</button>
-            <label className="chip relative" aria-pressed={day !== today() && day !== yesterday()}>
-              <Picto name="calendar" size={20} />
-              {day !== today() && day !== yesterday()
-                ? new Date(day + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' })
-                : t('entry.otherDay')}
-              <input
-                type="date" max={today()} value={day} aria-label={t('entry.otherDay')}
-                onChange={(e) => e.target.value && setDay(e.target.value)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-              />
-            </label>
+            <fieldset>
+              <legend className="label">{t('entry.date')}</legend>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="chip" aria-pressed={day === today()} onClick={() => setDay(today())}>{t('entry.today')}</button>
+                <button type="button" className="chip" aria-pressed={day === yesterday()} onClick={() => setDay(yesterday())}>{t('entry.yesterday')}</button>
+                <label className="chip relative" aria-pressed={day !== today() && day !== yesterday()}>
+                  {day !== today() && day !== yesterday() ? new Date(day + 'T12:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : t('entry.otherDay')}
+                  <input type="date" max={today()} value={day} aria-label={t('entry.otherDay')} onChange={(e) => e.target.value && setDay(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="label">{t('entry.payment')}</legend>
+              <div className="grid grid-cols-4 gap-2">
+                {PAYMENTS.map((p) => (
+                  <button key={p.id} type="button" aria-pressed={payment === p.id}
+                    onClick={() => { setPayment(p.id); setError(null); say(t(p.key)); }}
+                    className={`tile min-h-[88px] px-1 text-[12px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!border-harvest !bg-harvest-soft' : ''}`}>
+                    <Picto name={p.picto} size={30} />
+                    <span className="leading-tight [overflow-wrap:anywhere]">{t(p.key)}</span>
+                  </button>
+                ))}
+              </div>
+              {payment === 'mobile_money' && providers.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('pay.which')}>
+                  {providers.map((p) => (
+                    <button key={p.id} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={provider === p.id} onClick={() => { setProvider(p.id); say(p.name); }}>{p.name}</button>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+
+            {showParty && (
+              <div className="flex flex-col gap-4 rounded-2xl bg-harvest-soft/60 p-4">
+                <div>
+                  <label htmlFor="party" className="label">{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
+                  <input ref={partyRef} id="party" className={`field ${error?.field === 'party' ? '!border-expense' : ''}`} placeholder={t('entry.partyPh')}
+                    value={party} onChange={(e) => { setParty(e.target.value); setError(null); }} maxLength={100} autoComplete="off" />
+                  {error?.field === 'party' && <p role="alert" className="mt-2 text-[15px] font-medium text-expense">{error.msg}</p>}
+                </div>
+                <div>
+                  <p className="label">{t('inst.title')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 6].map((n) => (
+                      <button key={n} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery !== 'harvest' && instCount === n}
+                        onClick={() => { setInstCount(n); if (instEvery === 'harvest') setInstEvery('month'); }}>
+                        {n === 1 ? t('inst.none') : t('inst.count', { n })}
+                      </button>
+                    ))}
+                    <button type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery === 'harvest'} onClick={() => { setInstEvery('harvest'); setInstCount(1); }}>{t('inst.harvest')}</button>
+                  </div>
+                  {instCount > 1 && instEvery !== 'harvest' && (
+                    <div className="mt-3 flex flex-col gap-3">
+                      <div className="flex items-center gap-2 text-[15px]">
+                        {t('inst.every')}
+                        {(['week', 'month'] as const).map((e) => (
+                          <button key={e} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery === e} onClick={() => setInstEvery(e)}>{t(`inst.${e}` as TKey)}</button>
+                        ))}
+                      </div>
+                      <label className="flex items-center gap-2 text-[15px]">
+                        <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand))]" checked={firstNow} onChange={(e) => setFirstNow(e.target.checked)} />
+                        {t('inst.firstNow')}
+                      </label>
+                      {value > 0 && <p className="num text-[15px] text-muted">{t('inst.plan', { n: instCount, amount: formatMoney(value / instCount, cur, locale) })}</p>}
+                    </div>
+                  )}
+                  {instEvery === 'harvest' && (
+                    <label className="mt-3 flex flex-col gap-1 text-[15px]">
+                      {t('inst.harvestDate')}
+                      <input type="date" min={today()} className="field" value={harvestDate} onChange={(e) => setHarvestDate(e.target.value)} />
+                    </label>
+                  )}
+                  {keptInstallments.length > 0 && instCount === 1 && instEvery !== 'harvest' && (
+                    <p className="mt-2 text-[14px] text-muted">{t('inst.plan', { n: keptInstallments.length, amount: formatMoney(keptInstallments[0].amount, cur, locale) })}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <button type="button" onClick={() => setMore(!more)} aria-expanded={more}
+                className="flex min-h-[48px] w-full items-center justify-between rounded-xl text-[15px] font-medium text-muted transition-colors duration-150 active:bg-sunken">
+                {t('entry.more')}
+                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ease-out ${more ? 'rotate-180' : ''}`} strokeWidth={1.75} />
+              </button>
+              {more && (
+                <div className="mt-2 flex flex-col gap-5">
+                  {acts.length > 0 && (
+                    <fieldset>
+                      <legend className="label">{t('entry.activity')}</legend>
+                      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                        {[{ id: '', picto: 'house' as PictoName }, ...acts].map((a) => {
+                          const label = a.id ? t(actLabel(a.id)) : t('entry.wholeFarm');
+                          return (
+                            <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id} onClick={() => { setActivity(a.id); say(label); }} className="tile min-h-[84px] min-w-[84px] shrink-0 px-2 text-[13px]">
+                              <Picto name={a.picto} size={30} />
+                              <span className="line-clamp-2">{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  )}
+                  {!showParty && (
+                    <div>
+                      <label htmlFor="party" className="label">{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
+                      <input id="party" className="field" placeholder={t('entry.partyPh')} value={party} onChange={(e) => setParty(e.target.value)} maxLength={100} autoComplete="off" />
+                    </div>
+                  )}
+                  <div>
+                    <label htmlFor="note" className="label">{t('entry.note')}</label>
+                    <input id="note" className="field" placeholder={t('entry.notePh')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {step > 1 && (
+        <div className="safe-bottom sticky bottom-0 bg-bg/95 backdrop-blur">
+          <div className="mx-auto max-w-xl px-4 py-3">
+            <button className={`btn w-full min-h-[56px] text-white ${income ? 'bg-income active:bg-income/90' : 'bg-expense active:bg-expense/90'}`}>
+              {step === 2 ? t('entry.next') : `${t('entry.save')}${value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}`}
+            </button>
           </div>
-        </fieldset>
-
-        <div>
-          <label htmlFor="note" className="label"><Picto name="pencil" size={22} />{t('entry.note')}</label>
-          <input id="note" className="field" placeholder={t('entry.notePh')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
         </div>
-      </div>
-
-      <div className="safe-bottom sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto max-w-xl px-4 py-3">
-          <button className={`btn w-full min-h-[58px] text-[18px] text-white shadow-lift ${income ? 'bg-income' : 'bg-expense'}`}>
-            {t('entry.save')}{value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}
-          </button>
-        </div>
-      </div>
+      )}
     </form>
   );
 }

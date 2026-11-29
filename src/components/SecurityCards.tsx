@@ -26,9 +26,8 @@ export function ReminderCard() {
     }
   }
   return (
-    <section className="card p-4">
-      <h2 className="label"><Picto name="alarm-clock" size={26} />{t('remind.title')}</h2>
-      <p className="-mt-1 mb-3 text-[14px] text-muted">{t('remind.help')}</p>
+    <section>
+      <p className="mb-3 text-[15px] text-muted">{t('remind.help')}</p>
       <div className="grid grid-cols-5 gap-2">
         <button type="button" disabled={busy} className="tile min-h-[72px] px-1 text-[12px]" aria-pressed={hour === null} onClick={() => choose(null)}>
           <Picto name="muted-speaker" size={26} />{t('remind.off')}
@@ -50,9 +49,8 @@ export function PinCard() {
   const [first, setFirst] = useState('');
   const [error, setError] = useState('');
   return (
-    <section className="card p-4">
-      <h2 className="label"><Picto name="locked" size={26} />{t('pin.title')}</h2>
-      <p className="-mt-1 mb-3 text-[14px] text-muted">{t('pin.help')}</p>
+    <section>
+      <p className="mb-3 text-[15px] text-muted">{t('pin.help')}</p>
       {step === 'idle' ? (
         on ? (
           <div className="flex items-center justify-between gap-3">

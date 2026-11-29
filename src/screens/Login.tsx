@@ -78,7 +78,7 @@ export default function Login() {
         ) : (
           <form onSubmit={sendCode} className="card flex flex-col gap-5 p-5" noValidate>
             <div>
-              <label className="label" htmlFor="country"><Picto name="globe-with-meridians" size={24} />{t('login.country')}</label>
+              <label className="label" htmlFor="country">{t('login.country')}</label>
               <select id="country" className="field" value={country.code} onChange={(e) => pickCountry(e.target.value)}>
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>{flag(c.code)} {c.name} (+{c.dial})</option>
@@ -86,7 +86,7 @@ export default function Login() {
               </select>
             </div>
             <div>
-              <label className="label" htmlFor="phone"><Picto name="mobile-phone" size={24} />{t('login.phone')}</label>
+              <label className="label" htmlFor="phone">{t('login.phone')}</label>
               <div className="flex items-stretch overflow-hidden rounded-2xl border-2 border-line bg-surface focus-within:border-brand-2">
                 <span className="num grid place-items-center bg-sunken px-3 text-[19px] text-muted">+{country.dial}</span>
                 <input
@@ -164,7 +164,7 @@ function Code({ phone, country, devCode, onBack, onResend }: {
       <div className="flex items-center gap-3">
         <Picto name="speech-balloon" size={48} />
         <div>
-          <h1 className="text-[21px] font-extrabold leading-tight">{t('code.title')}</h1>
+          <h1 className="text-[21px] font-semibold leading-tight">{t('code.title')}</h1>
           <p className="mt-1 text-[15px] text-muted">{t('code.sentTo', { phone })}</p>
         </div>
       </div>

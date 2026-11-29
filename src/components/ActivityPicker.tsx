@@ -13,7 +13,7 @@ export function ActivityPicker({ value, onChange }: { value: string[]; onChange:
           <button key={id} type="button" className="tile min-h-[96px]" aria-pressed={on} onClick={() => toggle(id)}>
             <Picto name={picto} size={42} />
             <span className="line-clamp-2">{t(actLabel(id))}</span>
-            {on && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-brand-2 text-[14px] font-black text-white" aria-hidden="true">✓</span>}
+            {on && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-brand-2 text-[14px] font-bold text-white" aria-hidden="true">✓</span>}
           </button>
         );
       })}

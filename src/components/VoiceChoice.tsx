@@ -8,8 +8,8 @@ export function VoiceChoice({ value, onChange }: { value: boolean; onChange: (on
   if (!canSpeak()) return null;
   return (
     <fieldset>
-      <legend className="label"><Picto name="speaker-high-volume" size={24} />{t('voice.title')}</legend>
-      <p className="-mt-1 mb-2 text-[14px] text-muted">{t('voice.help')}</p>
+      <legend className="sr-only">{t('voice.title')}</legend>
+      <p className="mb-3 text-[15px] text-muted">{t('voice.help')}</p>
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" className="tile min-h-[92px] text-[15px]" aria-pressed={value}
           onClick={() => { onChange(true); speak(t('voice.help'), lang); }}>

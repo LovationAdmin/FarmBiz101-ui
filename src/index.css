@@ -5,22 +5,25 @@
 /* Light only: FarmBiz is used outdoors, in full sun. Colours from the
    original logo: pale green ground, logo greens, red for money going out. */
 :root {
-  --bg: 244 250 241;
+  /* Warm paper ramp: the farm's account book. Colour lives in the drawings,
+     the two money actions and the month bar, not in the chrome. */
+  --bg: 247 244 238;
   --surface: 255 255 255;
-  --sunken: 235 243 232;
-  --ink: 25 37 27;
-  --muted: 82 98 85;
-  --line: 218 229 214;
+  --sunken: 240 235 226;
+  --ink: 31 27 22;
+  --muted: 94 85 74;
+  --faint: 123 114 102;
+  --line: 31 27 22;
   --brand: 46 125 50;
   --brand-2: 76 175 80;
   --brand-ink: 255 255 255;
-  --brand-soft: 225 243 220;
-  --income: 39 120 45;
-  --income-soft: 225 243 220;
-  --expense: 198 40 40;
-  --expense-soft: 253 233 231;
-  --harvest: 255 193 7;
-  --harvest-soft: 255 244 207;
+  --brand-soft: 230 239 227;
+  --income: 39 110 44;
+  --income-soft: 230 239 227;
+  --expense: 179 38 30;
+  --expense-soft: 248 230 226;
+  --harvest: 161 98 7;
+  --harvest-soft: 248 236 214;
   color-scheme: light;
 }
 
@@ -44,38 +47,41 @@ button, a, [role='button'], label.chip {
 }
 :focus-visible { outline: 3px solid rgb(var(--harvest)); outline-offset: 2px; border-radius: 12px; }
 
-.num { font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0; }
 
 @layer components {
-  .card { @apply rounded-2xl bg-surface shadow-card; }
+  .card { @apply rounded-2xl border border-line/[0.08] bg-surface; }
   .btn {
-    @apply inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-bold
-      transition-[transform,background-color,box-shadow,opacity] duration-100 ease-out active:scale-[0.97] disabled:opacity-50;
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-5 text-[17px] font-semibold
+      transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40;
   }
-  .btn-primary { @apply btn bg-brand text-brand-ink shadow-lift active:bg-brand/90; }
-  .btn-ghost { @apply btn bg-transparent text-ink shadow-none active:bg-sunken; }
+  .btn-primary { @apply btn bg-brand text-brand-ink active:bg-brand/90; }
+  .btn-ghost { @apply btn bg-transparent text-ink active:bg-sunken; }
+  .btn-quiet { @apply btn border border-line/[0.1] bg-surface text-ink active:bg-sunken; }
   .field {
-    @apply block w-full rounded-2xl border-2 border-line bg-surface px-4 py-3.5 text-ink placeholder:text-muted/70
-      focus:border-brand-2 focus:outline-none;
+    @apply block w-full rounded-xl border border-line/[0.14] bg-surface px-4 py-3.5 text-ink placeholder:text-faint
+      transition-colors duration-150 focus:border-brand focus:outline-none;
   }
-  .label { @apply mb-2 flex items-center gap-2 text-[16px] font-bold text-ink; }
+  .label { @apply mb-2 block text-[15px] font-medium text-muted; }
   .chip {
-    @apply inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-surface px-4 text-[15px] font-semibold
-      transition-colors duration-100 active:scale-[0.97];
+    @apply inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-line/[0.12] bg-surface px-4 text-[15px] font-medium
+      transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.97];
   }
-  .chip[aria-pressed='true'] { @apply border-brand-2 bg-brand-soft; }
-  /* Big picture tile: the drawing says what it is, the word helps who reads. */
+  .chip[aria-pressed='true'] { @apply border-brand bg-brand-soft text-ink; }
+  /* A picture to choose: the drawing says what it is, the word helps who reads. */
   .tile {
-    @apply relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-transparent bg-surface px-1.5 py-3 text-center
-      text-[13px] font-semibold leading-tight shadow-card transition-transform duration-100 active:scale-[0.96];
+    @apply relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-line/[0.08] bg-surface px-2 py-3 text-center
+      text-[14px] font-medium leading-tight transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.96];
   }
-  .tile[aria-pressed='true'] { @apply border-brand-2 bg-brand-soft; }
+  .tile[aria-pressed='true'] { @apply border-brand bg-brand-soft; }
+  .icon { @apply h-[18px] w-[18px] shrink-0 text-faint; }
+  .section-title { @apply text-[17px] font-semibold text-ink; }
+  .list { @apply divide-y divide-line/[0.07] overflow-hidden rounded-2xl border border-line/[0.08] bg-surface; }
 }
 
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-.hero-gradient { background: linear-gradient(135deg, #2E7D32 0%, #3E9B43 55%, #5DB760 100%); }
 
 /* « Hide amounts »: figures are blurred, the layout does not move. */
 .hide-amounts .num { filter: blur(9px); }

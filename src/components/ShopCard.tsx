@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronRight, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
@@ -37,15 +38,13 @@ export function ShopCard({ itemsForSale }: { itemsForSale: number }) {
   }
 
   return (
-    <section className="card flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-2">
-        <Picto name="convenience-store" size={32} />
-        <h2 className="flex-1 text-[18px] font-extrabold">{t('shop.title')}</h2>
-        <Link to="/orders" className="chip min-h-[40px] px-3 text-[14px]"><Picto name="receipt" size={20} />{t('orders.title')}</Link>
-      </div>
-      <p className="text-[14px] text-muted">{t('shop.help')}</p>
+    <section className="flex flex-col gap-4">
+      <Link to="/orders" className="card flex min-h-[56px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
+        <Receipt className="icon" /><span className="flex-1 text-[16px] font-medium">{t('orders.title')}</span><ChevronRight className="icon" />
+      </Link>
+      <p className="text-[15px] text-muted">{t('shop.help')}</p>
       {!online || !s ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[14px]"><Picto name="cloud" size={22} />{t('shop.needNetwork')}</p>
+        <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[14px]">{t('shop.needNetwork')}</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2">
@@ -68,7 +67,7 @@ export function ShopCard({ itemsForSale }: { itemsForSale: number }) {
                   onClick={async () => { try { await navigator.clipboard.writeText(shopUrl(s.slug)); toast.success(t('shop.copied')); } catch { /* the link stays visible */ } }}>
                   <Picto name="link" size={22} />{t('shop.copy')}
                 </button>
-                <a href={`/b/${s.slug}`} target="_blank" rel="noopener" className="btn-ghost bg-sunken text-[15px]"><Picto name="eye" size={22} />{t('shop.see')}</a>
+                <a href={`/b/${s.slug}`} target="_blank" rel="noopener" className="btn-ghost bg-sunken text-[15px]">{t('shop.see')}</a>
               </div>
               <label className="flex items-center justify-between gap-3 text-[15px] font-semibold">
                 <span className="flex items-center gap-2"><Picto name="telephone-receiver" size={22} />{t('shop.showPhone')}</span>

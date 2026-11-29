@@ -1,25 +1,26 @@
+import { CalendarDays, Home, Package, Tractor, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '@/i18n';
-import { Picto, type PictoName } from './Picto';
 import { useVoiceHelp } from '@/lib/speak';
 
 export function BottomNav() {
   const { t } = useI18n();
   const say = useVoiceHelp();
-  const items: { to: string; picto: PictoName; label: string }[] = [
-    { to: '/', picto: 'house', label: t('nav.home') },
-    { to: '/stock', picto: 'package', label: t('nav.stock') },
-    { to: '/history', picto: 'spiral-calendar', label: t('nav.history') },
-    { to: '/farm', picto: 'man-farmer', label: t('nav.farm') },
+  const items: { to: string; icon: LucideIcon; label: string }[] = [
+    { to: '/', icon: Home, label: t('nav.home') },
+    { to: '/stock', icon: Package, label: t('nav.stock') },
+    { to: '/history', icon: CalendarDays, label: t('nav.history') },
+    { to: '/farm', icon: Tractor, label: t('nav.farm') },
   ];
   return (
-    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur">
+    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-line/[0.08] bg-bg/95 backdrop-blur">
       <ul className="mx-auto flex max-w-xl">
-        {items.map(({ to, picto, label }) => (
+        {items.map(({ to, icon: Icon, label }) => (
           <li key={to} className="flex-1">
-            <NavLink to={to} end={to === '/'} onClick={() => say(label)} className="group flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[13px] font-bold text-muted aria-[current=page]:text-brand">
-              <span className="grid h-9 w-14 place-items-center rounded-full transition-colors group-aria-[current=page]:bg-brand-soft">
-                <Picto name={picto} size={26} className="opacity-60 grayscale-[60%] group-aria-[current=page]:opacity-100 group-aria-[current=page]:grayscale-0" />
+            <NavLink to={to} end={to === '/'} onClick={() => say(label)}
+              className="group flex min-h-[64px] flex-col items-center justify-center gap-1 text-[13px] font-medium text-faint transition-colors duration-150 aria-[current=page]:text-brand">
+              <span className="grid h-8 w-14 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]:bg-brand-soft">
+                <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
               </span>
               {label}
             </NavLink>

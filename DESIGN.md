@@ -1,52 +1,43 @@
 # Design
 
-Direction : **moderne, vert et en images**. L'application reprend le vert et l'esprit Material de la première app mobile (Expo) et le logo d'origine. Chaque action, catégorie et rubrique porte un **dessin en couleur**, pour qu'un agriculteur qui ne lit pas comprenne l'écran ; les gros montants peuvent être **lus à voix haute**.
+Direction : **le cahier de comptes de la ferme et le marché du matin**. Posé, direct, chaleureux. Fond papier chaud, vert du logo pour les actions, ambre de récolte pour ce qui attend. **Une idée par écran.** Les dessins en couleur (Fluent Emoji Flat) sont réservés aux **choix** — catégories, productions, moyens de paiement, produits — pour qu'un agriculteur qui ne lit pas choisisse à l'image ; partout ailleurs, des icônes au trait simples (lucide, 18 px, trait 1,75) dans la couleur du texte. Les montants peuvent être **lus à voix haute**.
+
+Signature : le dessin avec sa pastille **+** verte ou **−** rouge (« J'ai gagné », « J'ai dépensé », chaque ligne d'opération).
 
 ## Couleurs (`src/index.css`, tokens RGB sur `:root`)
 
-Thème clair uniquement : l'app sert dehors, en plein soleil.
+Thème clair uniquement : l'app sert dehors, en plein soleil. Pas de dégradé, pas d'ombre colorée.
 
-| Rôle | Token | Valeur | Usage |
-|---|---|---|---|
-| Fond | `bg` | `#F4FAF1` | Vert très pâle, celui du fond du logo |
-| Cartes | `surface` + ombre `shadow-card` | `#FFFFFF` | Tout bloc de contenu, rayon 20 px |
-| Marque | `brand`, `brand-2`, `brand-soft` | `#2E7D32`, `#4CAF50`, `#E1F3DC` | Boutons principaux, sélection, carte « Il vous reste » (dégradé `.hero-gradient`) |
-| Gagné | `income`, `income-soft` | `#27782D`, `#E1F3DC` | Tout ce qui entre |
-| Dépensé | `expense`, `expense-soft` | `#C62828`, `#FDE9E7` | Tout ce qui sort (rouge Material, compris partout comme « argent qui part ») |
-| Attention | `harvest`, `harvest-soft` | `#FFC107`, `#FFF4CF` | Hors ligne, opérations à envoyer, mode test, focus |
-| Texte | `ink`, `muted`, `line`, `sunken` | | |
+| Rôle | Token | Usage |
+|---|---|---|
+| Fond, surfaces | `bg` papier chaud, `surface` blanc, `sunken` | Cartes blanches à filet `border-line/[0.08]`, rayon 16 px |
+| Texte | `ink`, `muted`, `faint` | Trois rôles seulement |
+| Marque | `brand`, `brand-soft` | Bouton principal, sélection, liens |
+| Gagné / Dépensé | `income(-soft)`, `expense(-soft)` | Uniquement pour l'argent qui entre ou sort |
+| Attention | `harvest(-soft)` | Pas encore payé, stock bas, hors ligne |
 
 ## Images
 
-- **Dessins** : Fluent Emoji Flat (Microsoft, licence MIT), un style plat et coloré unique pour toute l'app. Seuls les dessins utilisés sont embarqués : `npm run pictos` régénère `src/lib/pictos.gen.ts` depuis la liste de `scripts/pictos.mjs`. Composant `components/Picto.tsx`.
-- Chaque catégorie a son dessin (`lib/categories.ts`) : maïs pour la vente de récolte, vache, œuf, tracteur, poignée de main, sac d'argent ; pousse, seau d'engrais, coccinelle, foin, seringue, ouvrier, pompe à essence, outils, camion, goutte d'eau, terrain, billets qui s'envolent.
-- « J'ai gagné » = sac d'argent avec un **+** vert ; « J'ai dépensé » = billets qui s'envolent avec un **−** rouge. Le même **+ / −** marque chaque ligne d'opération.
-- Logo : le mot-symbole d'origine (`src/assets/logo-farmbiz.webp`, 14 Ko, détouré de `FarmBiz/assets/logo.jpg`). Icône d'app : l'épi du logo, dégradé vert sur fond vert pâle.
-- Lucide reste seulement pour les flèches et la croix de fermeture.
+- **Dessins** : Fluent Emoji Flat (MIT), embarqués via `npm run pictos` → `src/lib/pictos.gen.ts`, composant `Picto`. Uniquement dans les tuiles de choix, les avatars de lignes et les deux grands boutons de l'accueil.
+- Logo : mot-symbole d'origine (`src/assets/logo-farmbiz.webp`).
 
 ## Typographie
 
-Police système (Roboto sur Android) : rien à télécharger. Montants en gras 800, chiffres tabulaires (`.num`). Les gros montants prennent la taille qui les garde sur une ligne (`fitSize`, `lib/money.ts`). Champs en 16 px minimum.
+Police système. Poids 400 / 500, 600 pour les titres et montants (`.num`, chiffres tabulaires). Pas de majuscules espacées, pas de 800–900. Champs en 16 px minimum.
 
-## Composants
+## Écrans
 
-- **Carte « Il vous reste »** (accueil) : dégradé vert, mois, solde en grand, gagné / dépensé, bouton haut-parleur.
-- **Deux grandes tuiles d'action** sous le solde, toujours visibles sans défiler.
-- **Tuiles d'image** (`.tile`) : dessin de 42 à 46 px et libellé court, coche quand elles sont choisies ; pour les catégories et les productions (`ActivityPicker`).
-- **Ligne d'opération** (`TxRow`) : dessin de la catégorie dans une pastille colorée avec + ou −, montant signé, sablier tant qu'elle n'est pas envoyée.
-- **Boutons** `.btn-primary` (ombre verte), `.btn-ghost` ; 54 px minimum ; retour au toucher par `:active`.
-- **Navigation du bas** : maison, calendrier, agriculteur ; l'onglet actif est en couleur sur une pastille verte, les autres atténués.
-- **Écouter** (`SpeakButton`, `lib/speak.ts`) : lit le solde ou la saisie en cours dans la langue choisie (synthèse vocale du téléphone, masqué si absente).
-
-- **Dites-le / SMS** : un aperçu en étiquettes dessinées (« J'ai compris ») de ce qui a été compris, à écouter, puis la saisie pré-remplie à vérifier ; jamais d'enregistrement sans ce contrôle.
-- **Crédits** : carte jaune pâle sur l'accueil (on me doit / je dois), écran listant chaque personne avec un bouton « Payé ».
-- **Code secret** : grand pavé numérique rond, quatre points ; montants floutés par le bouton œil / singe qui se cache les yeux.
-
-- **Stock** : grille de cartes produit (grand dessin, quantité, valeur), anneau jaune quand le stock est bas ; fiche avec quatre grandes actions en dessins et l'historique daté ; ajout d'un produit en touchant son dessin.
+- **Accueil** : le mois, « Il vous reste » en grand (`MonthFigure`, une barre gagné / dépensé), deux grands boutons dessinés, un lien « Dire ou coller un SMS », **une seule** alerte à la fois (retards > commandes > on me doit > stock bas), les 3 dernières opérations.
+- **Saisie** (`Entry`) en 3 étapes : *Pour quoi ?* (grille de dessins, un toucher passe à la suite) → *Combien ?* (gros montant, quantité × prix en option) → *Vérifier* (date, paiement, échéancier si « Pas encore payé », le reste replié sous « Plus de détails »). En modification, on arrive directement à l'étape 3.
+- **Historique** : mois avec flèches et partage WhatsApp dans l'en-tête, `MonthFigure`, onglets Opérations / Par type / Par production.
+- **Stock** : liste par type (dessin, nom, quantité, « Stock bas » en ambre) ; la boutique sur son propre écran `/shop`.
+- **Ma ferme** : liste de réglages ; une rubrique s'ouvre à la fois.
+- **Crédits** : liste par personne, barre de progression fine, « Versement reçu », « Payé », rappel par cloche.
+- En-têtes secondaires : `ScreenHeader` (flèche, titre, une ou deux actions discrètes).
 
 ## États
 
-- Synchronisation : coche « À jour », nuage « Hors ligne », sablier « n à envoyer » (fond jaune pâle).
+- Synchronisation (`SyncBadge`) : point coloré et texte « À jour », « Hors ligne », « n à envoyer ».
 - Erreurs : bandeau rouge pâle avec la cause et quoi faire, dans la langue choisie.
 - Notifications (Sonner) en haut, 2 s, courtes.
 

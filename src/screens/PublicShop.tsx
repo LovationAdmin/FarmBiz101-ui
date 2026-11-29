@@ -69,7 +69,7 @@ export default function PublicShop() {
 
   const howToPay = shop && shop !== 'missing' && shop.payment_accounts?.length > 0 && (
     <section className="card flex flex-col gap-2 p-4">
-      <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><Picto name="dollar-banknote" size={26} />{t('pub.howToPay')}</h2>
+      <h2 className="flex items-center gap-2 text-[17px] font-semibold"><Picto name="dollar-banknote" size={26} />{t('pub.howToPay')}</h2>
       {shop.payment_accounts.map((a, i) => {
         const link = payLink(a.provider, a.account, total, shop.name);
         return (
@@ -108,10 +108,10 @@ export default function PublicShop() {
         )}
         {shop && shop !== 'missing' && (
           <>
-            <section className="hero-gradient flex items-center gap-3 rounded-3xl p-5 text-white shadow-lift">
+            <section className="hero-gradient flex items-center gap-3 rounded-3xl p-5 text-white">
               <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/90"><Picto name="man-farmer" size={44} /></span>
               <div className="min-w-0">
-                <h1 className="text-[22px] font-extrabold leading-tight">{shop.name}</h1>
+                <h1 className="text-[22px] font-semibold leading-tight">{shop.name}</h1>
                 {shop.message && <p className="mt-1 text-[15px] text-white/90">{shop.message}</p>}
               </div>
             </section>
@@ -120,7 +120,7 @@ export default function PublicShop() {
               <>
               <section className="card flex flex-col items-center gap-3 p-6 text-center">
                 <Picto name="check-mark-button" size={64} />
-                <h2 className="text-[22px] font-extrabold">{t('pub.sent')}</h2>
+                <h2 className="text-[22px] font-semibold">{t('pub.sent')}</h2>
                 <p className="text-[16px] text-muted">{t('pub.sentHelp', { farm: shop.name })}</p>
                 {waLink && <a href={waLink} className="btn w-full bg-[#25D366] text-white"><Picto name="speech-balloon" size={24} />{t('pub.whatsapp')}</a>}
               </section>
@@ -137,7 +137,7 @@ export default function PublicShop() {
                       <li key={i.product_id} className={`card flex items-center gap-3 p-3 ${q ? 'ring-2 ring-brand-2' : ''}`}>
                         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-soft"><Picto name={i.picto as PictoName} size={44} /></span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[17px] font-extrabold">{i.name}</p>
+                          <p className="truncate text-[17px] font-semibold">{i.name}</p>
                           <p className="num text-[16px] text-income">{m(i.price)} <span className="text-[13px] font-semibold text-muted">{t('pub.per', { unit: unit(i.unit) })}</span></p>
                           <p className="text-[13px] text-muted">{t('pub.left', { n: i.available, unit: unit(i.unit) })}</p>
                         </div>

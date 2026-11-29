@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
+import { ChevronRight, Plus, Store } from 'lucide-react';
 import { useI18n, type TKey } from '@/i18n';
 import { useStock } from '@/lib/hooks';
 import { formatMoney } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { Picto, type PictoName } from '@/components/Picto';
-import { ShopCard } from '@/components/ShopCard';
 
 export const isLow = (p: { onHand: number; lowStock: number | null }) => p.lowStock != null && p.onHand <= p.lowStock;
 
@@ -20,39 +20,48 @@ export default function Stock() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
-        <div className="mx-auto flex max-w-xl items-center gap-2 px-4 pt-4">
-          <Picto name="package" size={34} />
-          <h1 className="text-[24px] font-extrabold">{t('stock.title')}</h1>
+        <div className="mx-auto flex min-h-[60px] max-w-xl items-center justify-between px-4 pt-2">
+          <h1 className="text-[24px] font-semibold">{t('stock.title')}</h1>
+          <Link to="/stock/new" className="btn-primary min-h-[44px] px-4 text-[15px]"><Plus className="h-[18px] w-[18px]" strokeWidth={2} />{t('stock.add')}</Link>
         </div>
       </header>
-      <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 pt-4">
+      <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-4">
         {stock && stock.length === 0 && (
-          <div className="card flex items-start gap-3 p-4">
-            <Picto name="basket" size={44} />
-            <p className="text-[15px] leading-relaxed text-muted">{t('stock.empty')}</p>
+          <div className="flex flex-col items-center gap-4 pt-8 text-center">
+            <Picto name="basket" size={72} />
+            <p className="max-w-[32ch] text-[16px] leading-relaxed text-muted">{t('stock.empty')}</p>
           </div>
         )}
         {groups.map((g) => (
-          <section key={g.kind}>
-            <h2 className="mb-2 px-1 text-[16px] font-extrabold text-muted">{t(`stock.kind.${g.kind}` as TKey)}</h2>
-            <ul className="grid grid-cols-2 gap-3">
+          <section key={g.kind} aria-labelledby={`k-${g.kind}`}>
+            <h2 id={`k-${g.kind}`} className="section-title mb-3">{t(`stock.kind.${g.kind}` as TKey)}</h2>
+            <ul className="list">
               {g.items.map((p) => (
                 <li key={p.id}>
-                  <Link to={`/stock/${p.id}`} className={`card relative flex min-h-[148px] flex-col items-center justify-center gap-1 p-3 text-center active:scale-[0.97] ${isLow(p) ? 'ring-2 ring-harvest' : ''}`}>
-                    {isLow(p) && <span className="absolute left-2 top-2 rounded-full bg-harvest-soft px-2 py-0.5 text-[11px] font-extrabold">{t('stock.low')}</span>}
-                    {p.dirty === 1 && <span className="absolute right-2 top-2"><Picto name="cloud" size={16} /></span>}
-                    <Picto name={p.picto as PictoName} size={52} />
-                    <span className="line-clamp-1 text-[15px] font-bold">{p.name}</span>
-                    <span className="num text-[22px] leading-tight">{p.onHand} <span className="text-[14px] font-bold text-muted">{t(`unit.${p.unit}` as TKey)}</span></span>
-                    {p.price != null && p.onHand > 0 && <span className="num text-[13px] text-income">{formatMoney(p.onHand * p.price, cur, locale)}</span>}
+                  <Link to={`/stock/${p.id}`} className="flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors duration-150 active:bg-sunken">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sunken"><Picto name={p.picto as PictoName} size={32} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[16px] font-medium">{p.name}</span>
+                      <span className="block truncate text-[14px] text-muted">
+                        {isLow(p) ? <span className="font-medium text-harvest">{t('stock.low')}</span> : p.price != null && p.onHand > 0 ? <span className="num">{formatMoney(p.onHand * p.price, cur, locale)}</span> : '\u00a0'}
+                      </span>
+                    </span>
+                    <span className="num shrink-0 text-[20px]">{p.onHand} <span className="text-[14px] font-normal text-muted">{t(`unit.${p.unit}` as TKey)}</span></span>
+                    {p.dirty === 1 && <span className="h-2 w-2 shrink-0 rounded-full bg-harvest" aria-label={t('sync.pending', { n: 1 })} />}
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
         ))}
-        <Link to="/stock/new" className="btn-primary w-full"><Picto name="plus" size={24} />{t('stock.add')}</Link>
-        <ShopCard itemsForSale={(stock ?? []).filter((p) => p.forSale && p.price && p.onHand > 0).length} />
+        <Link to="/shop" className="card flex min-h-[64px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
+          <Store className="icon" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-medium">{t('shop.title')}</span>
+            <span className="block truncate text-[14px] text-muted">{t('shop.help')}</span>
+          </span>
+          <ChevronRight className="icon" />
+        </Link>
       </main>
     </div>
   );

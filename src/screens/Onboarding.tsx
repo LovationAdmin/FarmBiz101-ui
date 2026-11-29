@@ -46,26 +46,26 @@ export default function Onboarding() {
         <div className="mx-auto flex max-w-xl flex-col items-center gap-2 px-5 pt-4 text-center">
           <Logo className="h-12" />
           <Picto name="man-farmer" size={64} />
-          <h1 className="text-[24px] font-extrabold leading-tight">{t('onb.title')}</h1>
+          <h1 className="text-[24px] font-semibold leading-tight">{t('onb.title')}</h1>
           <p className="text-[16px] text-muted">{t('onb.subtitle')}</p>
         </div>
       </header>
       <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-5">
         <VoiceChoice value={voice} onChange={setVoice} />
         <div>
-          <label className="label" htmlFor="name"><Picto name="waving-hand" size={24} />{t('onb.name')}</label>
+          <label className="label" htmlFor="name">{t('onb.name')}</label>
           <input id="name" className="field text-[18px]" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </div>
         <div>
-          <label className="label" htmlFor="farm"><Picto name="house" size={24} />{t('onb.farm')}</label>
+          <label className="label" htmlFor="farm">{t('onb.farm')}</label>
           <input id="farm" className="field text-[18px]" required placeholder={t('onb.farmPh')} value={farmName} onChange={(e) => setFarmName(e.target.value)} maxLength={120} />
         </div>
         <fieldset>
-          <legend className="label"><Picto name="seedling" size={24} />{t('onb.activities')}</legend>
+          <legend className="label">{t('onb.activities')}</legend>
           <ActivityPicker value={activities} onChange={setActivities} />
         </fieldset>
         <div>
-          <label className="label" htmlFor="currency"><Picto name="money-bag" size={24} />{t('onb.currency')}</label>
+          <label className="label" htmlFor="currency">{t('onb.currency')}</label>
           <select id="currency" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
@@ -13,6 +13,7 @@ import { useVoiceHelp } from '@/lib/speak';
 import { purchaseCategory, saleCategory } from '@/lib/stock';
 import { deleteMove, deleteProduct, newId, saveMove } from '@/lib/sync';
 import { Picto, type PictoName } from '@/components/Picto';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SpeakButton } from '@/components/SpeakButton';
 import { isLow } from './Stock';
 
@@ -110,26 +111,19 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-[100dvh] pb-10">
-      <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-2">
-          <button onClick={() => navigate('/stock')} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.back')}>
-            <ArrowLeft className="h-6 w-6" />
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-[20px] font-extrabold">{p.name}</h1>
-          <Link to={`/stock/${p.id}/edit`} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('stock.edit')}>
-            <Pencil className="h-5 w-5" />
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-2">
+      <ScreenHeader title={p.name} back="/stock" actions={
+        <Link to={`/stock/${p.id}/edit`} className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken" aria-label={t('stock.edit')}>
+          <Pencil className="h-5 w-5" strokeWidth={1.75} />
+        </Link>} />
+      <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <section className={`card flex items-center gap-4 p-4 ${isLow(p) ? 'bg-harvest-soft' : ''}`}>
           <Picto name={p.picto as PictoName} size={72} />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-muted">{t('stock.inStock')}{isLow(p) ? ` · ${t('stock.low')}` : ''}</p>
+            <p className="text-[15px] text-muted">{t('stock.inStock')}{isLow(p) ? ` · ${t('stock.low')}` : ''}</p>
             <p className="num text-[40px] leading-tight">{p.onHand} <span className="text-[18px] text-muted">{unit}</span></p>
             {p.price != null && <p className="num text-[15px] text-income">{t('stock.value')} : {formatMoney(Math.max(0, p.onHand) * p.price, cur, locale)}</p>}
           </div>
-          <SpeakButton text={`${p.name}. ${t('stock.inStock')} ${p.onHand} ${unit}`} className="!bg-sunken" />
+          <SpeakButton text={`${p.name}. ${t('stock.inStock')} ${p.onHand} ${unit}`} />
         </section>
 
         <div className="grid grid-cols-4 gap-2">
@@ -143,7 +137,7 @@ export default function ProductDetail() {
 
         {action && (
           <section className="card flex flex-col gap-4 p-4" aria-live="polite">
-            <h2 className="flex items-center gap-2 text-[18px] font-extrabold"><Picto name={action.picto} size={28} />{t(action.key)}</h2>
+            <h2 className="text-[18px] font-semibold">{t(action.key)}</h2>
             <div>
               <label htmlFor="mqty" className="label">{t('stock.howMany')} ({unit})</label>
               {action.move === 'count' && <p className="-mt-1 mb-2 text-[14px] text-muted">{t('stock.countHelp')}</p>}
@@ -162,16 +156,16 @@ export default function ProductDetail() {
           </section>
         )}
 
-        <section className="card p-4">
-          <h2 className="mb-3 flex items-center gap-2 text-[17px] font-extrabold"><Picto name="spiral-calendar" size={26} />{t('stock.history')}</h2>
+        <section>
+          <h2 className="section-title mb-3">{t('stock.history')}</h2>
           {history && history.length === 0 && <p className="text-[15px] text-muted">{t('stock.noHistory')}</p>}
-          <ul className="flex flex-col gap-2">
+          <ul className={history?.length ? 'list' : ''}>
             {history?.map((h) => {
               const body = (
                 <>
                   <Picto name={h.picto} size={28} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{h.label}</span>
+                    <span className="block truncate text-[15px] font-medium">{h.label}</span>
                     <span className="block text-[13px] text-muted">{dayLabel(h.day, locale, t)}</span>
                   </span>
                   <span className={`num shrink-0 text-[18px] ${h.tone}`}>{h.delta}</span>
@@ -180,12 +174,12 @@ export default function ProductDetail() {
               return (
                 <li key={h.key}>
                   {h.to ? (
-                    <Link to={h.to} className="flex items-center gap-3 rounded-2xl p-2 active:bg-sunken">{body}</Link>
+                    <Link to={h.to} className="flex min-h-[60px] items-center gap-3 px-4 py-2 transition-colors duration-150 active:bg-sunken">{body}</Link>
                   ) : (
-                    <div className="flex items-center gap-3 rounded-2xl p-2">
+                    <div className="flex min-h-[60px] items-center gap-3 py-2 pl-4 pr-2">
                       {body}
-                      <button type="button" onClick={() => deleteMove(h.moveId!)} className="grid h-9 w-9 place-items-center rounded-full text-muted active:bg-sunken" aria-label={t('entry.delete')}>
-                        <Picto name="wastebasket" size={20} />
+                      <button type="button" onClick={() => deleteMove(h.moveId!)} className="grid h-11 w-11 place-items-center rounded-full text-faint transition-colors duration-150 active:bg-sunken" aria-label={t('entry.delete')}>
+                        <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
                       </button>
                     </div>
                   )}
@@ -195,9 +189,9 @@ export default function ProductDetail() {
           </ul>
         </section>
 
-        <button type="button" className="btn-ghost text-[15px] text-expense"
+        <button type="button" className="btn-quiet text-[15px] text-expense"
           onClick={async () => { if (confirm(t('stock.deleteConfirm'))) { await deleteProduct(p.id); navigate('/stock', { replace: true }); } }}>
-          <Picto name="wastebasket" size={22} />{t('stock.delete')}
+          <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('stock.delete')}
         </button>
       </main>
     </div>

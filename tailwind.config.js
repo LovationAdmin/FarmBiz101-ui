@@ -13,6 +13,7 @@ export default {
         sunken: token('sunken'),
         ink: token('ink'),
         muted: token('muted'),
+        faint: token('faint'),
         line: token('line'),
         brand: token('brand'),
         'brand-2': token('brand-2'),
@@ -27,8 +28,9 @@ export default {
       },
       borderRadius: { xl: '14px', '2xl': '20px', '3xl': '28px' },
       boxShadow: {
-        card: '0 1px 2px rgb(27 38 29 / 0.06), 0 6px 16px rgb(27 38 29 / 0.07)',
-        lift: '0 2px 4px rgb(27 38 29 / 0.08), 0 12px 28px rgb(46 125 50 / 0.22)',
+        // Quiet and neutral: depth from hairlines, a soft shadow only on what floats.
+        card: '0 1px 2px rgb(31 27 22 / 0.04)',
+        lift: '0 1px 2px rgb(31 27 22 / 0.06), 0 4px 12px rgb(31 27 22 / 0.06)',
       },
       fontFamily: {
         sans: ['Roboto', 'system-ui', '-apple-system', 'Segoe UI', 'Noto Sans', 'sans-serif'],

@@ -13,7 +13,7 @@ export function PinPad({ title, error, onDone }: { title: string; error?: string
   }
   return (
     <div className="flex flex-col items-center gap-5">
-      <p className="text-[19px] font-extrabold">{title}</p>
+      <p className="text-[19px] font-semibold">{title}</p>
       <div className="flex gap-4" aria-label={`${pin.length} / 4`}>
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className={`h-5 w-5 rounded-full border-2 border-brand ${i < pin.length ? 'bg-brand' : ''}`} />

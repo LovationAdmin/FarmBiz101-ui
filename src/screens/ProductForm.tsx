@@ -75,7 +75,7 @@ export default function ProductForm() {
         <button type="button" onClick={() => (picto && !id ? setPicto('') : navigate(-1))} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.back')}>
           <ArrowLeft className="h-6 w-6" />
         </button>
-        <h1 className="flex-1 text-[20px] font-extrabold">{picto ? name || t('stock.add') : t('stock.pick')}</h1>
+        <h1 className="flex-1 text-[20px] font-semibold">{picto ? name || t('stock.add') : t('stock.pick')}</h1>
       </div>
     </header>
   );
@@ -87,7 +87,7 @@ export default function ProductForm() {
         <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 pt-2">
           {(['produce', 'animal', 'input'] as const).map((k) => (
             <section key={k}>
-              <h2 className="mb-2 px-1 text-[16px] font-extrabold text-muted">{t(`stock.kind.${k}` as TKey)}</h2>
+              <h2 className="mb-2 px-1 text-[16px] font-semibold text-muted">{t(`stock.kind.${k}` as TKey)}</h2>
               <div className="grid grid-cols-3 gap-2.5">
                 {CATALOG.filter((c) => c.kind === k).map((c) => (
                   <button key={c.picto} type="button" className="tile min-h-[96px]" onClick={() => pick(c.picto)}>
@@ -115,7 +115,7 @@ export default function ProductForm() {
           </div>
         </div>
         <fieldset>
-          <legend className="label"><Picto name="basket" size={24} />{t('stock.unit')}</legend>
+          <legend className="label">{t('stock.unit')}</legend>
           <div className="flex flex-wrap gap-1.5">
             {UNITS.map((u) => (
               <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className="chip min-h-[44px] px-3 text-[15px]">{t(`unit.${u}` as TKey)}</button>
@@ -124,23 +124,23 @@ export default function ProductForm() {
         </fieldset>
         {!id && (
           <div>
-            <label htmlFor="startq" className="label"><Picto name="package" size={24} />{t('stock.startQty')}</label>
+            <label htmlFor="startq" className="label">{t('stock.startQty')}</label>
             <input id="startq" inputMode="decimal" className="field num text-[22px]" placeholder="0" value={startQty} onChange={(e) => setStartQty(e.target.value.replace(/[^\d\s.,]/g, ''))} />
           </div>
         )}
         {kind !== 'input' && (
           <div>
-            <label htmlFor="pprice" className="label"><Picto name="dollar-banknote" size={24} />{t('stock.price')}</label>
+            <label htmlFor="pprice" className="label">{t('stock.price')}</label>
             <input id="pprice" inputMode="decimal" className="field num text-[22px]" placeholder="0" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
           </div>
         )}
         <div>
-          <label htmlFor="plow" className="label"><Picto name="warning" size={24} />{t('stock.lowStock')}</label>
+          <label htmlFor="plow" className="label">{t('stock.lowStock')}</label>
           <input id="plow" inputMode="decimal" className="field num text-[20px]" placeholder="—" value={low} onChange={(e) => setLow(e.target.value.replace(/[^\d\s.,]/g, ''))} />
         </div>
         {kind !== 'input' && (
           <fieldset>
-            <legend className="label"><Picto name="convenience-store" size={24} />{t('stock.forSale')}</legend>
+            <legend className="label">{t('stock.forSale')}</legend>
             <div className="grid grid-cols-2 gap-2.5">
               <button type="button" className="tile min-h-[72px] text-[15px]" aria-pressed={forSale} onClick={() => setForSale(true)}><Picto name="check-mark-button" size={28} />{t('common.yes')}</button>
               <button type="button" className="tile min-h-[72px] text-[15px]" aria-pressed={!forSale} onClick={() => setForSale(false)}><Picto name="cross-mark" size={28} />{t('common.no')}</button>

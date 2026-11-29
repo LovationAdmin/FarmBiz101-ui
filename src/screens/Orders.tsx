@@ -51,7 +51,7 @@ export default function Orders() {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <Picto name="receipt" size={30} />
-          <h1 className="flex-1 text-[20px] font-extrabold">{t('orders.title')}</h1>
+          <h1 className="flex-1 text-[20px] font-semibold">{t('orders.title')}</h1>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-2">
@@ -64,10 +64,10 @@ export default function Orders() {
             <div className="flex items-start gap-3">
               <Picto name="bust-in-silhouette" size={32} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[17px] font-extrabold">{o.buyer_name}</p>
+                <p className="truncate text-[17px] font-semibold">{o.buyer_name}</p>
                 <p className="text-[13px] text-muted">{new Date(o.created_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[12px] font-extrabold ${TONE[o.status]}`}>{t(`orders.status.${o.status}` as TKey)}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${TONE[o.status]}`}>{t(`orders.status.${o.status}` as TKey)}</span>
             </div>
             <ul className="flex flex-col gap-1.5">
               {o.items.map((i, k) => (
@@ -80,19 +80,19 @@ export default function Orders() {
             </ul>
             {o.note && <p className="rounded-2xl bg-sunken p-2.5 text-[14px]">{o.note}</p>}
             <div className="flex items-center justify-between border-t border-line pt-2">
-              <a href={`tel:${o.buyer_phone}`} className="chip min-h-[44px] px-3 text-[14px]"><Picto name="telephone-receiver" size={20} />{t('orders.call')}</a>
+              <a href={`tel:${o.buyer_phone}`} className="chip min-h-[44px] px-3 text-[14px]">{t('orders.call')}</a>
               <span className="num text-[20px] text-income">{formatMoney(o.total, cur, locale)}</span>
             </div>
             {o.status === 'new' && (
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="btn-ghost bg-sunken" onClick={() => move(o, 'rejected')}><Picto name="cross-mark" size={22} />{t('orders.reject')}</button>
-                <button type="button" className="btn-primary" onClick={() => move(o, 'accepted')}><Picto name="check-mark-button" size={22} />{t('orders.accept')}</button>
+                <button type="button" className="btn-ghost bg-sunken" onClick={() => move(o, 'rejected')}>{t('orders.reject')}</button>
+                <button type="button" className="btn-primary" onClick={() => move(o, 'accepted')}>{t('orders.accept')}</button>
               </div>
             )}
             {o.status === 'accepted' && delivering !== o.id && (
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" className="btn-ghost bg-sunken" onClick={() => move(o, 'cancelled')}>{t('orders.cancel')}</button>
-                <button type="button" className="btn-primary" onClick={() => setDelivering(o.id)}><Picto name="delivery-truck" size={22} />{t('orders.deliver')}</button>
+                <button type="button" className="btn-primary" onClick={() => setDelivering(o.id)}>{t('orders.deliver')}</button>
               </div>
             )}
             {delivering === o.id && (

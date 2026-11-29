@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Download } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { BellRing, ChevronDown, Download, Languages, LockKeyhole, LogOut, UserRound, Volume2, Wallet, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { api, type Farm as FarmT, type User } from '@/lib/api';
@@ -13,7 +13,7 @@ import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
-import { setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
+import { canSpeak, setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
@@ -28,6 +28,7 @@ export default function Farm() {
   const voice = useVoiceHelpEnabled();
   const [busy, setBusy] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent); };
@@ -67,62 +68,88 @@ export default function Farm() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
-        <div className="mx-auto max-w-xl px-4 pt-4">
-          <div className="card flex items-center gap-3 p-4">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-soft"><Picto name="man-farmer" size={44} /></span>
-            <div className="min-w-0">
-              <h1 className="line-clamp-2 break-words text-[20px] font-extrabold leading-tight">{farm?.name ?? t('farm.title')}</h1>
-              <p className="num mt-1 flex items-center gap-1.5 text-[15px] text-muted"><Picto name="mobile-phone" size={18} />{user?.phone}</p>
-            </div>
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-4 pt-4">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-soft"><Picto name="man-farmer" size={38} /></span>
+          <div className="min-w-0">
+            <h1 className="line-clamp-2 break-words text-[22px] font-semibold leading-tight">{farm?.name ?? t('farm.title')}</h1>
+            <p className="num mt-0.5 text-[15px] text-muted">{user?.phone}</p>
           </div>
         </div>
       </header>
 
-      <form onSubmit={save} className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-5">
-        <div>
-          <label className="label" htmlFor="pname"><Picto name="waving-hand" size={24} />{t('onb.name')}</label>
-          <input id="pname" className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
-        </div>
-        <div>
-          <label className="label" htmlFor="fname"><Picto name="house" size={24} />{t('onb.farm')}</label>
-          <input id="fname" className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} maxLength={120} required />
-        </div>
-        <fieldset>
-          <legend className="label"><Picto name="seedling" size={24} />{t('onb.activities')}</legend>
-          <ActivityPicker value={activities} onChange={setActivities} />
-        </fieldset>
-        <div>
-          <label className="label" htmlFor="fcur"><Picto name="money-bag" size={24} />{t('onb.currency')}</label>
-          <select id="fcur" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
-        <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
+      <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-6">
+        <ul className="list">
+          <Row open={openId} onToggle={setOpenId} id="profile" icon={UserRound} title={t('farm.section.profile')} value={currency}>
+            <form onSubmit={save} className="flex flex-col gap-5">
+              <div>
+                <label className="label" htmlFor="pname">{t('onb.name')}</label>
+                <input id="pname" className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+              </div>
+              <div>
+                <label className="label" htmlFor="fname">{t('onb.farm')}</label>
+                <input id="fname" className="field" value={farmName} onChange={(e) => setFarmName(e.target.value)} maxLength={120} required />
+              </div>
+              <fieldset>
+                <legend className="label">{t('onb.activities')}</legend>
+                <ActivityPicker value={activities} onChange={setActivities} />
+              </fieldset>
+              <div>
+                <label className="label" htmlFor="fcur">{t('onb.currency')}</label>
+                <select id="fcur" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                  {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
+            </form>
+          </Row>
+          <Row open={openId} onToggle={setOpenId} id="accounts" icon={Wallet} title={t('accounts.title')}><PaymentAccountsCard /></Row>
+        </ul>
 
-        <div className="card p-4"><VoiceChoice value={voice} onChange={setVoiceHelp} /></div>
-        <PaymentAccountsCard />
-        <ReminderCard />
-        <PinCard />
-
-        <div className="card flex items-center justify-between gap-3 p-4">
-          <span className="flex items-center gap-2 text-[16px] font-bold"><Picto name="globe-with-meridians" size={26} />{t('lang.label')}</span>
-          <LangSelect />
-        </div>
+        <ul className="list">
+          {canSpeak() && <Row open={openId} onToggle={setOpenId} id="voice" icon={Volume2} title={t('voice.title')} value={voice ? t('common.yes') : t('common.off')}><VoiceChoice value={voice} onChange={setVoiceHelp} /></Row>}
+          <Row open={openId} onToggle={setOpenId} id="remind" icon={BellRing} title={t('remind.title')}><ReminderCard /></Row>
+          <Row open={openId} onToggle={setOpenId} id="pin" icon={LockKeyhole} title={t('pin.title')}><PinCard /></Row>
+          <li className="flex min-h-[60px] items-center gap-3 px-4">
+            <Languages className="icon" />
+            <span className="min-w-0 flex-1 text-[16px] font-medium">{t('lang.label')}</span>
+            <LangSelect />
+          </li>
+        </ul>
 
         {install && (
-          <section className="card bg-brand-soft p-4">
-            <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><Picto name="mobile-phone" size={28} />{t('farm.install')}</h2>
-            <p className="mt-1 text-[15px] text-muted">{t('farm.installHelp')}</p>
-            <button type="button" className="btn-primary mt-3 w-full" onClick={async () => { await install.prompt(); setInstall(null); }}>
-              <Download className="h-5 w-5" aria-hidden="true" />{t('farm.install')}
-            </button>
-          </section>
+          <button type="button" className="card flex min-h-[64px] items-center gap-3 px-4 text-left transition-colors duration-150 active:bg-sunken"
+            onClick={async () => { await install.prompt(); setInstall(null); }}>
+            <Download className="icon" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-medium">{t('farm.install')}</span>
+              <span className="block text-[14px] text-muted">{t('farm.installHelp')}</span>
+            </span>
+          </button>
         )}
 
-        <button type="button" onClick={logout} className="btn-ghost w-full text-expense">
-          <Picto name="door" size={26} />{t('farm.logout')}
+        <button type="button" onClick={logout} className="btn-quiet w-full text-expense">
+          <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('farm.logout')}
         </button>
-      </form>
+      </main>
     </div>
+  );
+}
+
+// One settings row; only one opens at a time so the screen stays short.
+function Row({ id, icon: Icon, title, value, open, onToggle, children }: {
+  id: string; icon: LucideIcon; title: string; value?: string; open: string | null; onToggle: (id: string | null) => void; children: ReactNode;
+}) {
+  const isOpen = open === id;
+  return (
+    <li>
+      <button type="button" aria-expanded={isOpen} aria-controls={`s-${id}`} onClick={() => onToggle(isOpen ? null : id)}
+        className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left transition-colors duration-150 active:bg-sunken">
+        <Icon className="icon" />
+        <span className="min-w-0 flex-1 text-[16px] font-medium">{title}</span>
+        {value && <span className="max-w-[40%] truncate text-[15px] text-muted">{value}</span>}
+        <ChevronDown className={`icon transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {isOpen && <div id={`s-${id}`} className="px-4 pb-5 pt-1">{children}</div>}
+    </li>
   );
 }
