@@ -477,6 +477,7 @@ const pt: Dict = {
   'work.teamsTitle': 'Roças onde trabalho',
   'work.joinTitle': 'Você trabalha em “{farm}”',
   'work.joinHelp': 'Abrir suas tarefas, dadas por {owner}',
+  'work.createOwn': 'Criar a minha própria fazenda',
   'work.orOwnFarm': 'Ou crie sua própria roça:',
   'work.iWorkThere': 'Trabalho lá: ver minhas tarefas',
   'work.projects': 'Projetos da roça',

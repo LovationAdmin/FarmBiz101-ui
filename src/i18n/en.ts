@@ -477,6 +477,7 @@ const en: Dict = {
   'work.teamsTitle': 'Farms where I work',
   'work.joinTitle': 'You work at “{farm}”',
   'work.joinHelp': 'Open your tasks, given by {owner}',
+  'work.createOwn': 'Create my own farm',
   'work.orOwnFarm': 'Or create your own farm:',
   'work.iWorkThere': 'I work there: see my tasks',
   'work.projects': 'Farm projects',

@@ -9,6 +9,7 @@ import { useSession } from '@/lib/session';
 import { Logo } from '@/components/Logo';
 import { Picto } from '@/components/Picto';
 import { LangSelect } from '@/components/LangSelect';
+import { SpeakButton } from '@/components/SpeakButton';
 
 const RESEND_AFTER = 60;
 
@@ -57,7 +58,10 @@ export default function Login() {
             <Picto name="ear-of-corn" size={44} />
             <Picto name="mobile-phone" size={52} />
           </div>
-          <p className="max-w-[24ch] text-center text-[19px] font-bold leading-snug">{t('app.tagline')}</p>
+          <div className="flex items-center gap-1">
+            <p className="max-w-[24ch] text-center text-[19px] font-bold leading-snug">{t('app.tagline')}</p>
+            <SpeakButton text={`${t('app.tagline')}. ${t('login.phone')}. ${t('login.phoneHint')}`} />
+          </div>
         </div>
       </header>
 
@@ -164,10 +168,11 @@ function Code({ phone, country, devCode, onBack, onResend }: {
       </button>
       <div className="flex items-center gap-3">
         <Picto name="speech-balloon" size={48} />
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-[21px] font-semibold leading-tight">{t('code.title')}</h1>
           <p className="mt-1 text-[15px] text-muted">{t('code.sentTo', { phone })}</p>
         </div>
+        <SpeakButton text={`${t('code.title')}. ${t('code.sentTo', { phone: phone.replace(/\D/g, '').split('').join(' ') })}`} />
       </div>
       {devCode && <p className="rounded-2xl bg-harvest-soft p-3 text-[15px] font-semibold">{t('code.dev', { code: devCode })}</p>}
       <input

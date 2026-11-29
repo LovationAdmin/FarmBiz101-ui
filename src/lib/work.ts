@@ -48,9 +48,13 @@ async function flush(fid: string) {
 export function useWork(fid: string) {
   const [data, setData] = useState<WorkData | null>(() => read<WorkData | null>(dataKey(fid), null));
   const [error, setError] = useState<number | null>(null);
+  // How many ticks still wait for the network, for the sync badge.
+  const [pending, setPending] = useState(() => read<Pending[]>(queueKey(fid), []).length);
+  const count = () => setPending(read<Pending[]>(queueKey(fid), []).length);
   async function refresh() {
     if (!navigator.onLine) return;
     await flush(fid);
+    count();
     try {
       const d = await api<WorkData>('GET', `/farms/${fid}/work`);
       write(dataKey(fid), d);
@@ -74,7 +78,8 @@ export function useWork(fid: string) {
     const q = read<Pending[]>(queueKey(fid), []);
     q.push({ id: task.id, body: task });
     write(queueKey(fid), q);
-    void flush(fid);
+    count();
+    void flush(fid).then(count);
   }
-  return { data, error, refresh, saveTask };
+  return { data, error, refresh, saveTask, pending };
 }

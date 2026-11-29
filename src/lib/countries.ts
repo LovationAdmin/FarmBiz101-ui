@@ -56,22 +56,31 @@ export function findCountry(code?: string | null) {
 }
 
 // Guess the country from the browser's region (fr-SN, es-MX…) or time zone.
+// The phone's time zone says where it is; its language often does not (a
+// phone in Senegal is commonly set to « French (France) »). So the time
+// zone comes first, then the language's region.
 export function guessCountry(): Country {
-  const tags = navigator.languages ?? [navigator.language];
-  for (const tag of tags) {
-    const region = tag.split('-')[1]?.toUpperCase();
-    const c = findCountry(region);
-    if (c) return c;
-  }
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
   const byTz: Record<string, string> = {
-    'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Bamako': 'ML', 'Africa/Ouagadougou': 'BF',
-    'Africa/Lagos': 'NG', 'Africa/Accra': 'GH', 'Africa/Nairobi': 'KE', 'Africa/Kampala': 'UG',
-    'Africa/Douala': 'CM', 'Africa/Kinshasa': 'CD', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN',
-    'Asia/Manila': 'PH', 'Asia/Jakarta': 'ID', 'America/Mexico_City': 'MX', 'America/Bogota': 'CO',
-    'America/Lima': 'PE', 'America/Sao_Paulo': 'BR', 'Asia/Dhaka': 'BD', 'Asia/Karachi': 'PK',
+    'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Bamako': 'ML', 'Africa/Ouagadougou': 'BF', 'Africa/Porto-Novo': 'BJ',
+    'Africa/Lome': 'TG', 'Africa/Niamey': 'NE', 'Africa/Conakry': 'GN', 'Africa/Lagos': 'NG', 'Africa/Accra': 'GH',
+    'Africa/Nairobi': 'KE', 'Africa/Kampala': 'UG', 'Africa/Dar_es_Salaam': 'TZ', 'Africa/Kigali': 'RW', 'Africa/Addis_Ababa': 'ET',
+    'Africa/Lusaka': 'ZM', 'Africa/Johannesburg': 'ZA', 'Africa/Maputo': 'MZ', 'Africa/Luanda': 'AO', 'Africa/Douala': 'CM',
+    'Africa/Kinshasa': 'CD', 'Africa/Lubumbashi': 'CD', 'Indian/Antananarivo': 'MG', 'Africa/Casablanca': 'MA', 'America/Port-au-Prince': 'HT',
+    'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Dhaka': 'BD', 'Asia/Karachi': 'PK', 'Asia/Kathmandu': 'NP', 'Asia/Manila': 'PH',
+    'Asia/Jakarta': 'ID', 'Asia/Ho_Chi_Minh': 'VN', 'Asia/Saigon': 'VN', 'Asia/Phnom_Penh': 'KH',
+    'America/Mexico_City': 'MX', 'America/Guatemala': 'GT', 'America/Tegucigalpa': 'HN', 'America/Managua': 'NI', 'America/Bogota': 'CO',
+    'America/Lima': 'PE', 'America/La_Paz': 'BO', 'America/Guayaquil': 'EC', 'America/Asuncion': 'PY', 'America/Sao_Paulo': 'BR',
+    'Europe/Paris': 'FR',
   };
-  return findCountry(byTz[tz]) ?? COUNTRIES[0];
+  const byZone = findCountry(byTz[tz]);
+  if (byZone) return byZone;
+  const tags = navigator.languages ?? [navigator.language];
+  for (const tag of tags) {
+    const c = findCountry(tag.split('-')[1]?.toUpperCase());
+    if (c) return c;
+  }
+  return COUNTRIES[0];
 }
 
 // "+221 77…" built from the dial code and what the farmer typed. A number

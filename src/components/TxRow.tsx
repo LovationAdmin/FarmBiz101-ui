@@ -23,9 +23,10 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[16px] font-bold leading-snug">{t(catLabel(cat.id))}</span>
-        {(meta || tx.open === 1) && (
-          <span className="block truncate text-[14px] text-faint">
-            {tx.open === 1 && <span className="text-harvest">{t('pay.unpaid')}{meta ? ' · ' : ''}</span>}{meta}
+        {meta && <span className="block truncate text-[14px] text-faint">{meta}</span>}
+        {tx.open === 1 && (
+          <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-harvest-soft py-0.5 pl-1 pr-2.5 text-[13px] font-bold text-ink">
+            <Picto name="hourglass-not-done" size={18} />{t('pay.unpaid')}
           </span>
         )}
       </span>

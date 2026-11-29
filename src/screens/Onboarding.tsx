@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useI18n } from '@/i18n';
 import { api, type Farm, type User } from '@/lib/api';
 import { CURRENCIES, findCountry, guessCountry } from '@/lib/countries';
@@ -8,7 +8,8 @@ import { Logo } from '@/components/Logo';
 import { Picto } from '@/components/Picto';
 import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
-import { setVoiceHelp } from '@/lib/speak';
+import { setVoiceHelp, useSayOnArrival, useVoiceHelpEnabled, voiceHelpChosen } from '@/lib/speak';
+import { SpeakButton } from '@/components/SpeakButton';
 import { useTeams } from '@/lib/work';
 import { setSetup } from '@/lib/setup';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +24,14 @@ export default function Onboarding() {
   const [farmName, setFarmName] = useState('');
   const [activities, setActivities] = useState<string[]>([]);
   const [currency, setCurrency] = useState(country.currency);
-  const [voice, setVoice] = useState(true);
+  // The choice takes effect at once, so the rest of this screen can be heard.
+  useEffect(() => { if (!voiceHelpChosen()) setVoiceHelp(true); }, []);
+  const voice = useVoiceHelpEnabled();
+  // A team member invited to someone's farm sees that first; creating a
+  // farm of their own stays one tap away.
+  const [ownFarm, setOwnFarm] = useState(false);
+  const showForm = ownFarm || teams.length === 0;
+  useSayOnArrival(`${t('onb.title')}. ${t('onb.subtitle')}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,7 +40,6 @@ export default function Onboarding() {
     e.preventDefault();
     setBusy(true);
     setError('');
-    setVoiceHelp(voice);
     try {
       if (name.trim() && name.trim() !== user?.name) {
         setUser(await api<User>('PATCH', '/auth/me', { name: name.trim() }));
@@ -55,8 +62,13 @@ export default function Onboarding() {
         <div className="mx-auto flex max-w-xl flex-col items-center gap-2 px-5 pt-4 text-center">
           <Logo className="h-12" />
           <Picto name="man-farmer" size={64} />
-          <h1 className="text-[24px] font-semibold leading-tight">{t('onb.title')}</h1>
-          <p className="text-[16px] text-muted">{t('onb.subtitle')}</p>
+          <div className="flex items-start gap-1">
+            <div>
+              <h1 className="text-[24px] font-semibold leading-tight">{t('onb.title')}</h1>
+              <p className="text-[16px] text-muted">{t('onb.subtitle')}</p>
+            </div>
+            <SpeakButton text={`${t('onb.title')}. ${t('onb.subtitle')}`} />
+          </div>
         </div>
       </header>
       <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-5">
@@ -72,10 +84,16 @@ export default function Onboarding() {
                 </span>
               </button>
             ))}
-            <p className="pt-2 text-center text-[14px] text-muted">{t('work.orOwnFarm')}</p>
+            {!ownFarm && (
+              <button type="button" onClick={() => setOwnFarm(true)} className="btn-ghost mt-2 w-full text-[16px] text-brand">
+                <Picto name="house" size={26} />{t('work.createOwn')}
+              </button>
+            )}
+            {ownFarm && <p className="pt-2 text-center text-[14px] text-muted">{t('work.orOwnFarm')}</p>}
           </section>
         )}
-        <VoiceChoice value={voice} onChange={setVoice} />
+        {showForm && <>
+        <VoiceChoice value={voice} onChange={setVoiceHelp} />
         <div>
           <label className="label" htmlFor="name">{t('onb.name')}</label>
           <input id="name" className="field text-[18px]" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
@@ -96,6 +114,7 @@ export default function Onboarding() {
         </div>
         {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
         <button className="btn-primary safe-bottom w-full" disabled={busy || !farmName.trim()}>{t('onb.start')}</button>
+        </>}
       </form>
     </div>
   );
