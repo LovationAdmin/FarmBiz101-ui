@@ -10,11 +10,14 @@ import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { setVoiceHelp } from '@/lib/speak';
 import { useTeams } from '@/lib/work';
+import { setSetup } from '@/lib/setup';
+import { useNavigate } from 'react-router-dom';
 
 export default function Onboarding() {
   const { t } = useI18n();
   const { user, setUser, setFarm, setWork } = useSession();
   const teams = useTeams();
+  const navigate = useNavigate();
   const country = findCountry(user?.country) ?? guessCountry();
   const [name, setName] = useState(user?.name ?? '');
   const [farmName, setFarmName] = useState('');
@@ -35,6 +38,9 @@ export default function Onboarding() {
         setUser(await api<User>('PATCH', '/auth/me', { name: name.trim() }));
       }
       const farm = await api<Farm>('POST', '/farms', { name: farmName.trim(), currency, activities });
+      // Straight on to setting the farm up, step by step.
+      setSetup(farm.id, { step: 0, done: false });
+      navigate('/setup', { replace: true });
       setFarm(farm);
     } catch (err) {
       setError(errorMessage(err, t));

@@ -38,6 +38,8 @@ Bricolage Grotesque Variable (`@fontsource-variable`, sous-ensemble latin 41 Ko,
 
 ## Écrans
 
+- **Mise en place** (`/setup`, juste après l'inscription, reprise depuis la carte marigold de l'accueil tant qu'elle n'est pas finie) : une question par écran, chacune passable, barre de progression marigold : lieu (village + position GPS) → réserves (récoltes, œufs, lait) → animaux → semences et intrants (dessins à toucher, puis « Combien ? » avec −/+) → saison en cours (devient un projet : nom, depuis quand, surface, récolte prévue) → équipe → « Votre ferme est prête ». Les étapes suivent les productions choisies.
+
 - **Accueil** : photo de pagne pleine largeur, carte « Il vous reste » posée dessus, deux grandes cases (vert « J'ai gagné », rouge « J'ai dépensé »), « Dire ou coller un SMS », une seule alerte encadrée, 3 dernières opérations.
 - **Saisie** en 3 étapes : *Pour quoi ?* (grille 2 colonnes de cases tissu), *Combien ?* (gros montant), *Vérifier* (date, paiement, échéancier encadré marigold, le reste replié).
 - **Historique** : carte du mois, onglets en pilule, liste par jour.
