@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Dexie from 'dexie';
 import { useI18n, type TKey } from '@/i18n';
-import { ACTIVITIES, CATEGORIES, actLabel, catLabel, type Kind } from '@/lib/categories';
+import { ACTIVITIES, CATEGORIES, actLabel, catLabel, swatch, type Kind } from '@/lib/categories';
 import { db, type Installment, type PaymentMethod, type Tx } from '@/lib/db';
 import { providersFor } from '@/lib/payments';
 import { planInstallments } from '@/lib/installments';
@@ -69,6 +69,8 @@ export default function Entry() {
   // Three steps, one question each: what for, how much, then check and save.
   const [step, setStep] = useState<1 | 2 | 3>(id ? 3 : draft?.category && draft?.amount ? 3 : draft?.category ? 2 : 1);
   const [more, setMore] = useState(false);
+  // A new entry starts with nothing chosen, so no tile looks already picked.
+  const [picked, setPicked] = useState(Boolean(id || draft?.category));
   const amountRef = useRef<HTMLInputElement>(null);
   const partyRef = useRef<HTMLInputElement>(null);
   const cur = farm?.currency ?? 'XOF';
@@ -205,6 +207,7 @@ export default function Entry() {
   return (
     <form onSubmit={submit} className="flex min-h-[100dvh] flex-col bg-bg" noValidate>
       <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
+        <div className="wax-strip" aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
           <button type="button" onClick={() => (step > 1 && !existing ? setStep((step - 1) as 1 | 2) : navigate(-1))}
             className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken"
@@ -212,10 +215,10 @@ export default function Entry() {
             {step > 1 && !existing ? <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={1.75} /> : <X className="h-[22px] w-[22px]" strokeWidth={1.75} />}
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className={`truncate text-[19px] font-semibold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
+            <h1 className={`truncate text-[21px] font-extrabold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
             {!existing && (
               <p className="flex items-center gap-1.5 text-[13px] text-faint">
-                {[1, 2, 3].map((n) => <span key={n} className={`h-1.5 w-5 rounded-full ${n <= step ? (income ? 'bg-income' : 'bg-expense') : 'bg-sunken'}`} />)}
+                {[1, 2, 3].map((n) => <span key={n} className={`h-2 w-6 rounded-full ${n <= step ? 'bg-marigold' : 'bg-sunken'}`} />)}
                 <span className="ml-1">{t('entry.step', { n: step })}</span>
               </p>
             )}
@@ -239,12 +242,12 @@ export default function Entry() {
 
         {step === 1 && (
           <fieldset>
-            <legend className="mb-4 text-[24px] font-semibold">{t('entry.category')}</legend>
-            <div className="grid grid-cols-3 gap-3">
-              {cats.map(({ id: cid, picto }) => (
-                <button key={cid} type="button" aria-pressed={category === cid} className="tile min-h-[112px]"
-                  onClick={() => { setCategory(cid); say(t(catLabel(cid))); setStep(2); }}>
-                  <Picto name={picto} size={48} />
+            <legend className="mb-4 text-[30px] font-extrabold leading-tight tracking-[-0.02em]">{t('entry.category')}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {cats.map(({ id: cid, picto }, i) => (
+                <button key={cid} type="button" aria-pressed={picked && category === cid} className={`swatch min-h-[136px] ${swatch(i)}`}
+                  onClick={() => { setCategory(cid); setPicked(true); say(t(catLabel(cid))); setStep(2); }}>
+                  <span className="disc h-[68px] w-[68px]"><Picto name={picto} size={48} /></span>
                   <span className="line-clamp-2 hyphens-auto">{t(catLabel(cid))}</span>
                 </button>
               ))}
@@ -255,15 +258,15 @@ export default function Entry() {
         {step === 2 && (
           <>
             <button type="button" onClick={() => setStep(1)} className="flex items-center gap-3 self-start rounded-full py-1 pl-1 pr-4 transition-colors duration-150 active:bg-sunken">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Picto name={catPicto} size={30} /></span>
-              <span className="text-[16px] font-medium">{t(catLabel(category || cats[0].id))}</span>
-              <span className="text-[14px] text-brand">{t('entry.change')}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card"><Picto name={catPicto} size={34} /></span>
+              <span className="text-[16px] font-bold">{t(catLabel(category || cats[0].id))}</span>
+              <span className="text-[14px] font-bold text-brand">{t('entry.change')}</span>
             </button>
             <div>
-              <label htmlFor="amount" className="mb-3 block text-[24px] font-semibold">{t('entry.amount')}</label>
-              <div className={`flex items-baseline gap-2 rounded-2xl border bg-surface px-4 py-3 transition-colors duration-150 ${error?.field === 'amount' ? 'border-expense' : 'border-line/[0.14] focus-within:border-brand'}`}>
+              <label htmlFor="amount" className="mb-3 block text-[30px] font-extrabold tracking-[-0.02em]">{t('entry.amount')}</label>
+              <div className={`flex items-baseline gap-2 rounded-3xl border-2 bg-surface px-5 py-4 transition-colors duration-150 ${error?.field === 'amount' ? 'border-expense' : 'border-line/[0.14] focus-within:border-brand'}`}>
                 <input ref={amountRef} id="amount" autoFocus inputMode="decimal" enterKeyHint="next" autoComplete="off"
-                  className={`num min-w-0 flex-1 bg-transparent text-[40px] leading-tight focus:outline-none text-${accent}`}
+                  className={`num min-w-0 flex-1 bg-transparent text-[44px] leading-tight focus:outline-none text-${accent}`}
                   placeholder="0" value={amount}
                   onChange={(e) => { setAmount(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }}
                   aria-invalid={error?.field === 'amount'} aria-describedby={error?.field === 'amount' ? 'amount-err' : undefined} />
@@ -302,12 +305,12 @@ export default function Entry() {
 
         {step === 3 && (
           <>
-            <button type="button" onClick={() => setStep(2)} className="flex items-center gap-4 rounded-2xl border border-line/[0.08] bg-surface p-4 text-left transition-colors duration-150 active:bg-sunken">
-              <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sunken">
-                <Picto name={catPicto} size={36} />
+            <button type="button" onClick={() => setStep(2)} className="flex items-center gap-4 rounded-3xl bg-surface p-4 text-left shadow-card transition-colors duration-150 active:bg-sunken">
+              <span className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-full ${income ? 'bg-income-soft' : 'bg-expense-soft'}`}>
+                <Picto name={catPicto} size={44} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] text-muted">{t(catLabel(category || cats[0].id))}{showQty && qty > 0 ? ` · ${qty} ${t(`unit.${unit}` as TKey)}` : ''}</span>
+                <span className="block text-[16px] font-bold text-muted">{t(catLabel(category || cats[0].id))}{showQty && qty > 0 ? ` · ${qty} ${t(`unit.${unit}` as TKey)}` : ''}</span>
                 <span className={`num block truncate text-[26px] leading-tight text-${accent}`}>{formatMoney(value > 0 ? value : 0, cur, locale)}</span>
               </span>
               <Pencil className="icon shrink-0" aria-label={t('entry.change')} />
@@ -331,8 +334,8 @@ export default function Entry() {
                 {PAYMENTS.map((p) => (
                   <button key={p.id} type="button" aria-pressed={payment === p.id}
                     onClick={() => { setPayment(p.id); setError(null); say(t(p.key)); }}
-                    className={`tile min-h-[88px] px-1 text-[12px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!border-harvest !bg-harvest-soft' : ''}`}>
-                    <Picto name={p.picto} size={30} />
+                    className={`tile min-h-[96px] px-1 text-[12px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!bg-harvest-soft !ring-marigold' : ''}`}>
+                    <Picto name={p.picto} size={38} />
                     <span className="leading-tight [overflow-wrap:anywhere]">{t(p.key)}</span>
                   </button>
                 ))}
@@ -347,7 +350,7 @@ export default function Entry() {
             </fieldset>
 
             {showParty && (
-              <div className="flex flex-col gap-4 rounded-2xl bg-harvest-soft/60 p-4">
+              <div className="flex flex-col gap-4 rounded-3xl border-2 border-marigold bg-harvest-soft p-4">
                 <div>
                   <label htmlFor="party" className="label">{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
                   <input ref={partyRef} id="party" className={`field ${error?.field === 'party' ? '!border-expense' : ''}`} placeholder={t('entry.partyPh')}
@@ -395,7 +398,7 @@ export default function Entry() {
 
             <div>
               <button type="button" onClick={() => setMore(!more)} aria-expanded={more}
-                className="flex min-h-[48px] w-full items-center justify-between rounded-xl text-[15px] font-medium text-muted transition-colors duration-150 active:bg-sunken">
+                className="flex min-h-[52px] w-full items-center justify-between rounded-2xl bg-surface px-4 text-[16px] font-bold text-ink shadow-card transition-colors duration-150 active:bg-sunken">
                 {t('entry.more')}
                 <ChevronDown className={`h-5 w-5 transition-transform duration-200 ease-out ${more ? 'rotate-180' : ''}`} strokeWidth={1.75} />
               </button>
@@ -437,7 +440,7 @@ export default function Entry() {
       {step > 1 && (
         <div className="safe-bottom sticky bottom-0 bg-bg/95 backdrop-blur">
           <div className="mx-auto max-w-xl px-4 py-3">
-            <button className={`btn w-full min-h-[56px] text-white ${income ? 'bg-income active:bg-income/90' : 'bg-expense active:bg-expense/90'}`}>
+            <button className={`btn w-full min-h-[60px] text-[18px] font-extrabold text-white ${income ? 'bg-income active:bg-income/90' : 'bg-expense active:bg-expense/90'}`}>
               {step === 2 ? t('entry.next') : `${t('entry.save')}${value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}`}
             </button>
           </div>

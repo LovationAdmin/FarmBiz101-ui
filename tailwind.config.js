@@ -4,7 +4,7 @@ const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   // Entry colours are picked from the kind (income / expense) at runtime.
-  safelist: ['text-income', 'text-expense', 'border-income', 'border-expense', 'bg-income-soft', 'bg-expense-soft', 'bg-income', 'bg-expense'],
+  safelist: ['bg-maize text-ink', 'bg-maize', 'bg-earth', 'bg-sky', 'bg-coral', 'bg-indigo', 'bg-brand-2', 'bg-night', 'text-ink', 'text-white', 'text-income', 'text-expense', 'border-income', 'border-expense', 'bg-income-soft', 'bg-expense-soft', 'bg-income', 'bg-expense'],
   theme: {
     extend: {
       colors: {
@@ -25,15 +25,22 @@ export default {
         'expense-soft': token('expense-soft'),
         harvest: token('harvest'),
         'harvest-soft': token('harvest-soft'),
+        marigold: token('marigold'),
+        indigo: token('indigo'),
+        night: token('night'),
+        earth: token('earth'),
+        sky: token('sky'),
+        coral: token('coral'),
+        maize: token('maize'),
       },
-      borderRadius: { xl: '14px', '2xl': '20px', '3xl': '28px' },
+      borderRadius: { xl: '14px', '2xl': '18px', '3xl': '24px' },
       boxShadow: {
         // Quiet and neutral: depth from hairlines, a soft shadow only on what floats.
-        card: '0 1px 2px rgb(31 27 22 / 0.04)',
-        lift: '0 1px 2px rgb(31 27 22 / 0.06), 0 4px 12px rgb(31 27 22 / 0.06)',
+        card: '0 1px 2px rgb(27 27 58 / 0.05), 0 2px 8px rgb(27 27 58 / 0.04)',
+        lift: '0 2px 4px rgb(27 27 58 / 0.06), 0 8px 20px rgb(27 27 58 / 0.08)',
       },
       fontFamily: {
-        sans: ['Roboto', 'system-ui', '-apple-system', 'Segoe UI', 'Noto Sans', 'sans-serif'],
+        sans: ['Bricolage Grotesque Variable', 'Roboto', 'system-ui', '-apple-system', 'Segoe UI', 'Noto Sans', 'sans-serif'],
       },
     },
   },

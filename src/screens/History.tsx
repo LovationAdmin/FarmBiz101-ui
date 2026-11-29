@@ -49,11 +49,12 @@ export default function History() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
+        <div className="wax-strip" aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
           <button onClick={() => setMonth(shiftMonth(month, -1))} className={navBtn} aria-label={t('history.prev')}>
             <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={1.75} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-center text-[19px] font-semibold" aria-live="polite">{monthLabel(month, locale)}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-center text-[19px] font-extrabold" aria-live="polite">{monthLabel(month, locale)}</h1>
           <button onClick={() => setMonth(shiftMonth(month, 1))} disabled={isCurrent} className={navBtn} aria-label={t('history.next')}>
             <ChevronRight className="h-[22px] w-[22px]" strokeWidth={1.75} />
           </button>
@@ -67,8 +68,8 @@ export default function History() {
       </header>
 
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
-        <section className="flex flex-col gap-4">
-          <div className="flex justify-end -mb-2"><SpeakButton text={`${monthLabel(month, locale)}. ${net < 0 ? t('home.lost') : t('home.left')} : ${netText}`} /></div>
+        <section className="card relative p-5">
+          <div className="absolute right-2 top-2"><SpeakButton text={`${monthLabel(month, locale)}. ${net < 0 ? t('home.lost') : t('home.left')} : ${netText}`} /></div>
           <MonthFigure income={income} expense={expense} currency={cur} />
         </section>
 
@@ -79,10 +80,10 @@ export default function History() {
 
         {!!txs?.length && (
           <>
-            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
+            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1 shadow-card">
               {(['list', 'categories', 'activities'] as const).map((k) => (
                 <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}
-                  className={`min-h-[44px] rounded-lg px-1 text-[14px] font-medium transition-colors duration-150 ${tab === k ? 'bg-surface text-ink shadow-card' : 'text-muted'}`}>
+                  className={`min-h-[44px] rounded-full px-1 text-[14px] font-bold transition-colors duration-150 ${tab === k ? 'bg-night text-white' : 'text-muted'}`}>
                   {t(`history.tabs.${k}` as TKey)}
                 </button>
               ))}

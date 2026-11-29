@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Eye, EyeOff, Mic } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { useOpenTxs, useStock, totals, useMonthTxs } from '@/lib/hooks';
@@ -43,69 +43,67 @@ export default function Home() {
   const owed = open.filter((x) => x.kind === 'income').reduce((s, x) => s + leftToPay(x), 0);
   const low = stock.filter((p) => p.lowStock != null && p.onHand <= p.lowStock);
   const notice =
-    late.length ? { to: '/debts', tone: 'bg-expense', text: t('inst.overdueAlert', { n: late.length }) }
-    : newOrders ? { to: '/orders', tone: 'bg-brand', text: t('orders.new', { n: newOrders }) }
-    : owed > 0 ? { to: '/debts', tone: 'bg-harvest', text: `${t('debts.owedToMe')} ${m(owed)}` }
-    : low.length ? { to: '/stock', tone: 'bg-harvest', text: t('stock.lowAlert', { n: low.length }) }
+    late.length ? { to: '/debts', box: 'border-expense bg-expense-soft text-expense', text: t('inst.overdueAlert', { n: late.length }) }
+    : newOrders ? { to: '/orders', box: 'border-brand bg-brand-soft text-brand', text: t('orders.new', { n: newOrders }) }
+    : owed > 0 ? { to: '/debts', box: 'border-marigold bg-harvest-soft text-ink', text: `${t('debts.owedToMe')} ${m(owed)}` }
+    : low.length ? { to: '/stock', box: 'border-marigold bg-harvest-soft text-ink', text: t('stock.lowAlert', { n: low.length }) }
     : null;
 
   const said = `${net < 0 ? t('home.lost') : t('home.left')} : ${m(net)}. ${t('home.earned')} ${m(income)}. ${t('home.spent')} ${m(expense)}.`;
 
   return (
     <div className="pb-[96px]">
-      <header className="safe-top">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-4 pt-3">
-          <Logo className="h-8" />
-          <SyncBadge farmId={farm?.id} />
+      <header className="wax safe-top">
+        <div className="mx-auto max-w-xl px-4 pt-3">
+          <div className="flex items-center justify-between">
+            <span className="rounded-2xl bg-bg px-3 py-1.5"><Logo className="h-7" /></span>
+            <span className="rounded-full bg-bg px-3 py-1.5"><SyncBadge farmId={farm?.id} /></span>
+          </div>
+          <section aria-labelledby="month" className="mt-4 rounded-t-[28px] bg-bg px-5 pb-2 pt-5">
+            <div className="mb-1 flex items-center justify-between">
+              <h1 id="month" className="text-[17px] font-bold text-muted">{monthLabel(month, locale)}</h1>
+              <div className="-mr-2 flex">
+                <button type="button" onClick={() => setHideAmounts(!hidden)} aria-pressed={hidden}
+                  aria-label={hidden ? t('privacy.show') : t('privacy.hide')}
+                  className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken">
+                  {hidden ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
+                </button>
+                <SpeakButton text={said} />
+              </div>
+            </div>
+            <MonthFigure income={income} expense={expense} currency={cur} />
+          </section>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-6">
-        <section aria-labelledby="month">
-          <div className="mb-4 flex items-center justify-between">
-            <h1 id="month" className="text-[20px] font-semibold">{monthLabel(month, locale)}</h1>
-            <div className="flex">
-              <button type="button" onClick={() => setHideAmounts(!hidden)} aria-pressed={hidden}
-                aria-label={hidden ? t('privacy.show') : t('privacy.hide')}
-                className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken">
-                {hidden ? <EyeOff className="h-5 w-5" strokeWidth={1.75} /> : <Eye className="h-5 w-5" strokeWidth={1.75} />}
-              </button>
-              <SpeakButton text={said} />
-            </div>
-          </div>
-          <MonthFigure income={income} expense={expense} currency={cur} />
-        </section>
-
+      <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-4">
         <section className="flex flex-col gap-3" aria-label={t('home.addIncome')}>
           <div className="grid grid-cols-2 gap-3">
-            <Link to="/add/income" onClick={() => say(t('home.addIncome'))}
-              className="flex min-h-[132px] flex-col items-center justify-center gap-3 rounded-2xl bg-income-soft transition-transform duration-150 ease-out active:scale-[0.97]">
-              <span className="relative">
-                <Picto name="money-bag" size={56} />
-                <span className="absolute -right-2 -top-1 grid h-7 w-7 place-items-center rounded-full bg-income text-[20px] font-bold leading-none text-white ring-4 ring-income-soft" aria-hidden="true">+</span>
+            <Link to="/add/income" onClick={() => say(t('home.addIncome'))} className="swatch min-h-[156px] bg-brand-2 text-[18px] font-extrabold">
+              <span className="disc relative h-[84px] w-[84px]">
+                <Picto name="money-bag" size={60} />
+                <span className="absolute -right-1 -top-1 grid h-8 w-8 place-items-center rounded-full bg-night text-[22px] font-extrabold leading-none text-white" aria-hidden="true">+</span>
               </span>
-              <span className="text-[17px] font-semibold text-income">{t('home.addIncome')}</span>
+              {t('home.addIncome')}
             </Link>
-            <Link to="/add/expense" onClick={() => say(t('home.addExpense'))}
-              className="flex min-h-[132px] flex-col items-center justify-center gap-3 rounded-2xl bg-expense-soft transition-transform duration-150 ease-out active:scale-[0.97]">
-              <span className="relative">
-                <Picto name="money-with-wings" size={56} />
-                <span className="absolute -right-2 -top-1 grid h-7 w-7 place-items-center rounded-full bg-expense text-[20px] font-bold leading-none text-white ring-4 ring-expense-soft" aria-hidden="true">−</span>
+            <Link to="/add/expense" onClick={() => say(t('home.addExpense'))} className="swatch min-h-[156px] bg-expense text-[18px] font-extrabold">
+              <span className="disc relative h-[84px] w-[84px]">
+                <Picto name="money-with-wings" size={60} />
+                <span className="absolute -right-1 -top-1 grid h-8 w-8 place-items-center rounded-full bg-night text-[22px] font-extrabold leading-none text-white" aria-hidden="true">−</span>
               </span>
-              <span className="text-[17px] font-semibold text-expense">{t('home.addExpense')}</span>
+              {t('home.addExpense')}
             </Link>
           </div>
           <Link to="/say" onClick={() => say(t('say.hint'))}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-muted transition-colors duration-150 active:bg-sunken">
-            <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('home.sayLong')}
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-surface text-[16px] font-bold shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
+            <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
           </Link>
         </section>
 
         {notice && (
-          <Link to={notice.to} className="card flex min-h-[56px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
-            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${notice.tone}`} aria-hidden="true" />
-            <span className="num min-w-0 flex-1 text-[15px] font-medium">{notice.text}</span>
-            <ChevronRight className="icon" />
+          <Link to={notice.to} className={`flex min-h-[56px] items-center gap-3 rounded-2xl border-2 px-4 transition-transform duration-150 ease-out active:scale-[0.98] ${notice.box}`}>
+            <span className="num min-w-0 flex-1 text-[16px] font-bold">{notice.text}</span>
+            <ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.25} />
           </Link>
         )}
 
@@ -113,8 +111,8 @@ export default function Home() {
           <div className="mb-3 flex items-baseline justify-between">
             <h2 id="recent" className="section-title">{t('home.recent')}</h2>
             {!!txs?.length && (
-              <Link to="/history" className="inline-flex min-h-[44px] items-center gap-0.5 text-[15px] font-medium text-brand">
-                {t('home.seeAll')}<ChevronRight className="h-4 w-4" />
+              <Link to="/history" className="inline-flex min-h-[44px] items-center gap-0.5 text-[15px] font-bold text-brand">
+                {t('home.seeAll')}<ChevronRight className="h-4 w-4" strokeWidth={2.5} />
               </Link>
             )}
           </div>

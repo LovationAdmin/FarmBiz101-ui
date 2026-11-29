@@ -1,18 +1,18 @@
-import { PICTOS, type PictoName } from '@/lib/pictos.gen';
+import type { PictoName } from '@/lib/pictos';
 
-// A colour drawing (Fluent Emoji Flat): understood without reading.
+// A 3D colour drawing (Fluent Emoji 3D): understood without reading.
+// Files are precached by the service worker, so they show offline.
 export function Picto({ name, size = 32, className = '', label }: { name: PictoName; size?: number; className?: string; label?: string }) {
-  const p = PICTOS[name];
   return (
-    <svg
-      viewBox={`0 0 ${p.w} ${p.h}`}
+    <img
+      src={`/pictos/${name}.webp`}
       width={size}
       height={size}
-      className={`shrink-0 ${className}`}
-      role={label ? 'img' : undefined}
-      aria-label={label}
+      alt={label ?? ''}
       aria-hidden={label ? undefined : true}
-      dangerouslySetInnerHTML={{ __html: p.body }}
+      draggable={false}
+      decoding="async"
+      className={`shrink-0 select-none ${className}`}
     />
   );
 }

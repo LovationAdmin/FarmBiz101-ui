@@ -10,8 +10,8 @@ export function MonthFigure({ income, expense, currency, inset = 40 }: { income:
   const spentShare = income > 0 ? Math.min(1, expense / income) : expense > 0 ? 1 : 0;
   return (
     <div>
-      <p className="text-[15px] text-muted">{net < 0 ? t('home.lost') : t('home.left')}</p>
-      <p className={`num mt-1 whitespace-nowrap leading-none ${net < 0 ? 'text-expense' : 'text-ink'}`} style={{ fontSize: fitSize(text, 44, inset) }}>{text}</p>
+      <p className="text-[15px] font-medium text-muted">{net < 0 ? t('home.lost') : t('home.left')}</p>
+      <p className={`num mt-1 whitespace-nowrap leading-none ${net < 0 ? 'text-expense' : 'text-ink'}`} style={{ fontSize: fitSize(text, 48, inset) }}>{text}</p>
       <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-sunken" role="img"
         aria-label={`${t('home.earned')} ${formatMoney(income, currency, locale)}, ${t('home.spent')} ${formatMoney(expense, currency, locale)}`}>
         {income > 0 && <div className="h-full bg-income" style={{ width: `${(1 - spentShare) * 100}%` }} />}

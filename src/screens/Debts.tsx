@@ -61,7 +61,7 @@ export default function Debts() {
               <button type="button" onClick={() => navigate(`/edit/${tx.id}`)} className="flex items-center gap-3 text-left">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Picto name={c.picto} size={28} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-medium">{tx.party || t('debts.someone')}</span>
+                  <span className="block truncate text-[16px] font-bold">{tx.party || t('debts.someone')}</span>
                   <span className="block truncate text-[14px] text-muted">{t(catLabel(c.id))} · {t('debts.since', { date: date(tx.occurredOn) })}</span>
                 </span>
                 <span className="shrink-0 text-right">

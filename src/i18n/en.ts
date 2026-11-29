@@ -330,6 +330,7 @@ const en: Dict = {
   'farm.section.profile': 'Profile and farm',
   'shop.open.short': 'Open',
   'common.off': 'Off',
+  'common.add': 'Add',
   'common.listen': 'Listen',
   'common.cancel': 'Cancel',
   'common.back': 'Back',

@@ -48,6 +48,7 @@ export default function Login() {
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <header className="safe-top">
+        <div className="wax-strip -mx-4" aria-hidden="true" />
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-5 pb-2 pt-3">
           <div className="flex w-full justify-end"><LangSelect /></div>
           <Logo className="h-16" />

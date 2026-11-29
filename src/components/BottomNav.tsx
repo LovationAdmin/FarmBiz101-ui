@@ -13,14 +13,14 @@ export function BottomNav() {
     { to: '/farm', icon: Tractor, label: t('nav.farm') },
   ];
   return (
-    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-line/[0.08] bg-bg/95 backdrop-blur">
+    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-20 bg-night">
       <ul className="mx-auto flex max-w-xl">
         {items.map(({ to, icon: Icon, label }) => (
           <li key={to} className="flex-1">
             <NavLink to={to} end={to === '/'} onClick={() => say(label)}
-              className="group flex min-h-[64px] flex-col items-center justify-center gap-1 text-[13px] font-medium text-faint transition-colors duration-150 aria-[current=page]:text-brand">
-              <span className="grid h-8 w-14 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]:bg-brand-soft">
-                <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
+              className="group flex min-h-[64px] flex-col items-center justify-center gap-1 text-[13px] font-bold text-white/60 transition-colors duration-150 aria-[current=page]:text-marigold">
+              <span className="grid h-8 w-14 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]:bg-white/10">
+                <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
               </span>
               {label}
             </NavLink>

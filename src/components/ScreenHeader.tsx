@@ -9,14 +9,15 @@ export function ScreenHeader({ title, back = -1, actions }: { title: ReactNode; 
   const { t } = useI18n();
   return (
     <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
+      <div className="wax-strip" aria-hidden="true" />
       <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
         {back !== null && (
           <button type="button" onClick={() => (back === -1 ? navigate(-1) : navigate(back))}
             className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken" aria-label={t('common.back')}>
-            <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={1.75} />
+            <ArrowLeft className="h-6 w-6" strokeWidth={2.25} />
           </button>
         )}
-        <h1 className={`min-w-0 flex-1 truncate text-[19px] font-semibold ${back === null ? 'px-2' : ''}`}>{title}</h1>
+        <h1 className={`min-w-0 flex-1 truncate text-[21px] font-extrabold ${back === null ? 'px-2' : ''}`}>{title}</h1>
         {actions}
       </div>
     </header>

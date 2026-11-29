@@ -330,6 +330,7 @@ const pt: Dict = {
   'farm.section.profile': 'Perfil e quinta',
   'shop.open.short': 'Aberta',
   'common.off': 'Não',
+  'common.add': 'Adicionar',
   'common.listen': 'Ouvir',
   'common.cancel': 'Cancelar',
   'common.back': 'Voltar',

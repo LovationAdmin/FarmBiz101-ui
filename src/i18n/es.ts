@@ -330,6 +330,7 @@ const es: Dict = {
   'farm.section.profile': 'Perfil y finca',
   'shop.open.short': 'Abierta',
   'common.off': 'No',
+  'common.add': 'Añadir',
   'common.listen': 'Escuchar',
   'common.cancel': 'Cancelar',
   'common.back': 'Volver',

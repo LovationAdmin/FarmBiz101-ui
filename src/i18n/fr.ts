@@ -329,6 +329,7 @@ const fr = {
   'farm.section.profile': 'Profil et ferme',
   'shop.open.short': 'Ouverte',
   'common.off': 'Non',
+  'common.add': 'Ajouter',
   'common.listen': 'Écouter',
   'common.cancel': 'Annuler',
   'common.back': 'Retour',

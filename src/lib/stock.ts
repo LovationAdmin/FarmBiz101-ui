@@ -1,5 +1,5 @@
 import type { TKey } from '@/i18n';
-import type { PictoName } from './pictos.gen';
+import type { PictoName } from './pictos';
 import type { StockMove, Product, Tx } from './db';
 
 export type ProductKind = 'produce' | 'animal' | 'input';

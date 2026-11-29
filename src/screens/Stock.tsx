@@ -20,9 +20,10 @@ export default function Stock() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
-        <div className="mx-auto flex min-h-[60px] max-w-xl items-center justify-between px-4 pt-2">
-          <h1 className="text-[24px] font-semibold">{t('stock.title')}</h1>
-          <Link to="/stock/new" className="btn-primary min-h-[44px] px-4 text-[15px]"><Plus className="h-[18px] w-[18px]" strokeWidth={2} />{t('stock.add')}</Link>
+        <div className="wax-strip" aria-hidden="true" />
+        <div className="mx-auto flex min-h-[60px] max-w-xl items-center justify-between gap-3 px-4 pt-2">
+          <h1 className="min-w-0 truncate text-[26px] font-extrabold tracking-[-0.02em]">{t('stock.title')}</h1>
+          <Link to="/stock/new" className="btn-primary min-h-[44px] shrink-0 whitespace-nowrap px-4 text-[15px]"><Plus className="h-5 w-5" strokeWidth={2.5} />{t('common.add')}</Link>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-4">
@@ -39,9 +40,9 @@ export default function Stock() {
               {g.items.map((p) => (
                 <li key={p.id}>
                   <Link to={`/stock/${p.id}`} className="flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors duration-150 active:bg-sunken">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sunken"><Picto name={p.picto as PictoName} size={32} /></span>
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-soft"><Picto name={p.picto as PictoName} size={40} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-medium">{p.name}</span>
+                      <span className="block truncate text-[17px] font-bold">{p.name}</span>
                       <span className="block truncate text-[14px] text-muted">
                         {isLow(p) ? <span className="font-medium text-harvest">{t('stock.low')}</span> : p.price != null && p.onHand > 0 ? <span className="num">{formatMoney(p.onHand * p.price, cur, locale)}</span> : '\u00a0'}
                       </span>

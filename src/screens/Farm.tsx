@@ -68,10 +68,11 @@ export default function Farm() {
   return (
     <div className="pb-[96px]">
       <header className="safe-top">
+        <div className="wax-strip" aria-hidden="true" />
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 pt-4">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-soft"><Picto name="man-farmer" size={38} /></span>
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-maize"><Picto name="man-farmer" size={46} /></span>
           <div className="min-w-0">
-            <h1 className="line-clamp-2 break-words text-[22px] font-semibold leading-tight">{farm?.name ?? t('farm.title')}</h1>
+            <h1 className="line-clamp-2 break-words text-[24px] font-extrabold leading-tight">{farm?.name ?? t('farm.title')}</h1>
             <p className="num mt-0.5 text-[15px] text-muted">{user?.phone}</p>
           </div>
         </div>
@@ -145,7 +146,7 @@ function Row({ id, icon: Icon, title, value, open, onToggle, children }: {
       <button type="button" aria-expanded={isOpen} aria-controls={`s-${id}`} onClick={() => onToggle(isOpen ? null : id)}
         className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left transition-colors duration-150 active:bg-sunken">
         <Icon className="icon" />
-        <span className="min-w-0 flex-1 text-[16px] font-medium">{title}</span>
+        <span className="min-w-0 flex-1 text-[16px] font-bold">{title}</span>
         {value && <span className="max-w-[40%] truncate text-[15px] text-muted">{value}</span>}
         <ChevronDown className={`icon transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`} />
       </button>
