@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, LogOut, Plus } from 'lucide-react';
+import { useOnline } from '@/lib/hooks';
+import { Check, CloudOff, LogOut, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import type { ServerTask } from '@/lib/api';
@@ -21,13 +22,19 @@ export default function Work() {
   const { t, locale } = useI18n();
   const say = useVoiceHelp();
   const { work, setWork, farm, signOut } = useSession();
-  const { data, error, saveTask } = useWork(work!.farmId);
+  const { data, error, saveTask, pending } = useWork(work!.farmId);
+  const online = useOnline();
   const [all, setAll] = useState(true);
   const [adding, setAdding] = useState(false);
   const [notified, setNotified] = useState(() => !pushSupported() || reminderHour() != null || (typeof Notification !== 'undefined' && Notification.permission === 'denied'));
   const date = (d: string) => new Date(d + 'T12:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const leave = () => (farm ? setWork(null) : void signOut());
+  // Without a farm of their own, leaving means signing out: ask first, and
+  // say if ticks are still waiting for the network.
+  const leave = () => {
+    if (farm) { setWork(null); return; }
+    if (confirm(pending ? t('farm.logoutPending', { n: pending }) : t('farm.logoutConfirm'))) void signOut();
+  };
   if (error === 404) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 p-6 text-center">
@@ -59,6 +66,11 @@ export default function Work() {
             <p className="text-[15px] font-bold text-muted">{data?.farm_name ?? work!.farmName}</p>
             <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em]">{me ? t('work.hello', { name: me.name }) : t('work.title2')}</h1>
             {me && <p className="text-[14px] text-muted">{t(manager ? 'team.manager' : 'team.worker')}</p>}
+            <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-bold text-muted" role="status">
+              {!online ? <><CloudOff className="h-4 w-4" />{t('sync.offline')}{pending ? ` · ${t('sync.pending', { n: pending })}` : ''}</>
+                : pending ? <><RefreshCw className="h-4 w-4 animate-spin" />{t('sync.syncing')}</>
+                : <><Check className="h-4 w-4 text-income" />{t('sync.ok')}</>}
+            </p>
           </div>
           <button type="button" onClick={leave} aria-label={farm ? t('work.backToFarm') : t('farm.logout')}
             className="grid h-11 w-11 place-items-center rounded-full text-muted active:bg-sunken"><LogOut className="h-5 w-5" strokeWidth={2} /></button>

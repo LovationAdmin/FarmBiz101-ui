@@ -38,7 +38,11 @@ export default function Debts() {
     const { month: _m, dirty: _d, deleted: _x, rev: _r, ...rest } = tx;
     const r = receive(tx, value, 'cash', today());
     await saveTx({ ...rest, installments: r.installments, open: r.done ? 0 : 1, paidOn: r.done ? today() : null });
-    toast.success(r.done ? t('debts.paidDone') : t('inst.saved'));
+    // A slip of the thumb is undone in one tap: the entry goes back as it was.
+    toast.success(r.done ? t('debts.paidDone') : t('inst.saved'), {
+      duration: 6000,
+      action: { label: t('entry.undo'), onClick: () => { void saveTx(rest); } },
+    });
     say(`${r.done ? t('debts.paidDone') : t('inst.saved')}. ${m(value)}`);
     setPaying(null);
   }
@@ -92,7 +96,7 @@ export default function Debts() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className="btn-ghost min-h-[44px] flex-1 whitespace-nowrap px-3 text-[15px]"
                     onClick={() => { setPaying(tx.id); setAmount(String(next?.amount ?? left)); }}>
                     <HandCoins className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('inst.received')}
@@ -101,9 +105,9 @@ export default function Debts() {
                     <Check className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('debts.markPaid')}
                   </button>
                   {income && (
-                    <button type="button" aria-label={t('inst.remind')} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken"
+                    <button type="button" className="btn-ghost min-h-[44px] whitespace-nowrap px-3 text-[15px]"
                       onClick={() => shareText(t('inst.remindText', { name: tx.party || '', amount: m(left), what: t(catLabel(c.id)).toLowerCase() }))}>
-                      <Bell className="h-5 w-5" strokeWidth={1.75} />
+                      <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('inst.remind')}
                     </button>
                   )}
                 </div>

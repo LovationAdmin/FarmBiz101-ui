@@ -46,11 +46,11 @@ export default function Home() {
   // The single thing worth a look, most urgent first.
   const late = open.filter((x) => x.kind === 'income' && isOverdue(x));
   const owed = open.filter((x) => x.kind === 'income').reduce((s, x) => s + leftToPay(x), 0);
+  const owing = open.filter((x) => x.kind === 'expense').reduce((s, x) => s + leftToPay(x), 0);
   const low = stock.filter((p) => p.lowStock != null && p.onHand <= p.lowStock);
   const notice =
     late.length ? { to: '/debts', box: 'border-expense bg-expense-soft text-expense', text: t('inst.overdueAlert', { n: late.length }) }
     : newOrders ? { to: '/orders', box: 'border-brand bg-brand-soft text-brand', text: t('orders.new', { n: newOrders }) }
-    : owed > 0 ? { to: '/debts', box: 'border-marigold bg-harvest-soft text-ink', text: `${t('debts.owedToMe')} ${m(owed)}` }
     : low.length ? { to: '/stock', box: 'border-marigold bg-harvest-soft text-ink', text: t('stock.lowAlert', { n: low.length }) }
     : null;
 
@@ -105,6 +105,23 @@ export default function Home() {
             <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
           </Link>
         </section>
+
+        {(owed > 0 || owing > 0) && (
+          // Always in the same place, so the farmer knows where to look: who
+          // owes the farm, and what the farm owes.
+          <Link to="/debts" aria-label={`${t('debts.owedToMe')} ${m(owed)}. ${t('debts.iOwe')} ${m(owing)}`}
+            className="grid grid-cols-2 divide-x divide-line/10 rounded-3xl bg-surface shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
+            {([['inbox-tray', 'debts.owedToMe', owed, 'text-income'], ['outbox-tray', 'debts.iOwe', owing, 'text-expense']] as const).map(([pic, key, v, tone]) => (
+              <span key={key} className="flex min-h-[76px] items-center gap-2.5 px-4 py-3">
+                <Picto name={pic} size={34} />
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-bold text-muted">{t(key)}</span>
+                  <span className={`num block truncate text-[18px] font-extrabold ${v > 0 ? tone : 'text-faint'}`}>{m(v)}</span>
+                </span>
+              </span>
+            ))}
+          </Link>
+        )}
 
         {!setup?.done && farm && (
           <Link to="/setup" className="flex min-h-[76px] items-center gap-3 rounded-3xl border-2 border-marigold bg-harvest-soft px-4 transition-transform duration-150 ease-out active:scale-[0.98]">

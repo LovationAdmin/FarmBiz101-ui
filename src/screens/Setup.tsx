@@ -11,9 +11,10 @@ import { useOnline } from '@/lib/hooks';
 import { parseAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { setSetup, useSetup } from '@/lib/setup';
-import { useVoiceHelp } from '@/lib/speak';
+import { useSayOnArrival, useVoiceHelp } from '@/lib/speak';
 import { CATALOG, prodLabel, type ProductKind } from '@/lib/stock';
 import { CatalogList } from '@/components/CatalogList';
+import { findCountry, guessCountry, toE164 } from '@/lib/countries';
 import { newId, saveMember, saveMove, saveProduct, saveProject } from '@/lib/sync';
 import { ANIMALS, CROPS, locateFarm } from '@/lib/weather';
 import { Picto, type PictoName } from '@/components/Picto';
@@ -81,6 +82,7 @@ export default function Setup() {
 }
 
 function Title({ text, help }: { text: string; help?: string }) {
+  useSayOnArrival(`${text}. ${help ?? ''}`);
   return (
     <div className="mb-5 flex items-start gap-2">
       <div className="min-w-0 flex-1">
@@ -92,7 +94,9 @@ function Title({ text, help }: { text: string; help?: string }) {
   );
 }
 
-function Footer({ onSave, onSkip, saveLabel, disabled, busy }: { onSave?: () => void; onSkip: () => void; saveLabel?: string; disabled?: boolean; busy?: boolean }) {
+// « Skip » only while nothing is chosen: once there is something to keep,
+// a second way out would only lose it.
+function Footer({ onSave, onSkip, saveLabel, disabled, busy, hideSkip }: { onSave?: () => void; onSkip: () => void; saveLabel?: string; disabled?: boolean; busy?: boolean; hideSkip?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="safe-bottom sticky bottom-0 mt-auto flex flex-col gap-2 bg-bg/95 pt-4 backdrop-blur">
@@ -101,7 +105,7 @@ function Footer({ onSave, onSkip, saveLabel, disabled, busy }: { onSave?: () => 
           {busy ? <LoaderCircle className="h-5 w-5 animate-spin" /> : saveLabel ?? t('entry.next')}
         </button>
       )}
-      <button type="button" className="btn-ghost text-[16px] text-muted" onClick={onSkip}>{t('setup.skip')}</button>
+      {!hideSkip && <button type="button" className="btn-ghost text-[16px] text-muted" onClick={onSkip}>{t('setup.skip')}</button>}
     </div>
   );
 }
@@ -169,18 +173,21 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
   const titles: Record<ProductKind, [TKey, TKey]> = {
     produce: ['setup.produceTitle', 'setup.produceHelp'], animal: ['setup.animalTitle', 'setup.animalHelp'], input: ['setup.inputTitle', 'setup.inputHelp'],
   };
-  const toggle = (key: string, name: string) => {
-    const n = { ...qty };
-    if (key in n) delete n[key]; else { n[key] = ''; say(name); }
-    setQty(n);
+  // A tap adds; it never removes, so a second tap aimed at the number keeps
+  // what was typed. The ✕ beside the number is the only way to remove.
+  const add = (key: string, name: string) => {
+    if (key in qty) return;
+    setQty({ ...qty, [key]: '' }); say(name);
   };
+  const remove = (key: string) => { const n = { ...qty }; delete n[key]; setQty(n); };
   const bump = (k: string, d: number) => setQty({ ...qty, [k]: String(Math.max(0, (parseAmount(qty[k] || '0') || 0) + d)) });
-  const stepper = (k: string) => (
-    <div className="flex shrink-0 items-center gap-1.5">
+  const stepper = (k: string, onRemove: () => void, name: string) => (
+    <div className="flex shrink-0 items-center gap-1">
       <button type="button" onClick={() => bump(k, -1)} aria-label="−" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Minus className="h-5 w-5" /></button>
       <input inputMode="decimal" aria-label={t('setup.howMany')} className="num w-14 rounded-xl border-2 border-line/10 bg-surface py-2 text-center text-[18px]"
         placeholder="0" value={qty[k] ?? ''} onChange={(e) => setQty({ ...qty, [k]: e.target.value.replace(/[^\d.,]/g, '') })} />
       <button type="button" onClick={() => bump(k, 1)} aria-label="+" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Plus className="h-5 w-5" /></button>
+      <button type="button" onClick={onRemove} aria-label={`${t('entry.delete')} ${name}`} className="grid h-11 w-9 place-items-center text-muted"><X className="h-5 w-5" /></button>
     </div>
   );
   const picked = CATALOG.filter((c) => c.kind === kind && c.id in qty);
@@ -206,8 +213,8 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
       <Title text={t(titles[kind][0])} help={t(titles[kind][1])} />
       <CatalogList kind={kind} activities={farm?.activities ?? []}
         isSelected={(c) => c.id in qty}
-        onTap={(c) => toggle(c.id, t(prodLabel(c.id)))}
-        right={(c) => stepper(c.id)}
+        onTap={(c) => add(c.id, t(prodLabel(c.id)))}
+        right={(c) => stepper(c.id, () => remove(c.id), t(prodLabel(c.id)))}
         onOther={(name) => setAdding(name)}
         top={(adding !== null || custom.length > 0) && (
           <div className="flex flex-col gap-3">
@@ -217,22 +224,21 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
               <ul className="list">
                 {custom.map((c) => (
                   <li key={c.id} className="flex min-h-[68px] items-center gap-3 bg-brand-soft py-2 pl-3 pr-2">
-                    <button type="button" onClick={() => { setCustom(custom.filter((x) => x.id !== c.id)); const n = { ...qty }; delete n[c.id]; setQty(n); }}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`${t('entry.delete')} ${c.name}`}>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface"><Picto name={c.picto} size={34} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[17px] font-bold leading-tight">{c.name}</span>
                         <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
                       </span>
-                    </button>
-                    {stepper(c.id)}
+                    </div>
+                    {stepper(c.id, () => { setCustom(custom.filter((x) => x.id !== c.id)); remove(c.id); }, c.name)}
                   </li>
                 ))}
               </ul>
             )}
           </div>
         )} />
-      <Footer onSave={count ? save : undefined} onSkip={onNext} busy={busy} saveLabel={count ? t('setup.saveStockN', { n: count }) : t('setup.saveStock')} />
+      <Footer onSave={count ? save : undefined} onSkip={onNext} busy={busy} hideSkip={count > 0} saveLabel={count ? t('setup.saveStockN', { n: count }) : t('setup.saveStock')} />
     </>
   );
 }
@@ -328,7 +334,7 @@ function Season({ onNext }: { onNext: () => void }) {
           </div>
         </div>
       )}
-      <Footer onSave={activity ? save : undefined} onSkip={onNext} saveLabel={t('setup.saveSeason')} disabled={!name.trim()} />
+      <Footer onSave={activity ? save : undefined} onSkip={onNext} hideSkip={!!activity} saveLabel={t('setup.saveSeason')} disabled={!name.trim()} />
     </>
   );
 }
@@ -336,19 +342,34 @@ function Season({ onNext }: { onNext: () => void }) {
 // 4. Who helps on the farm, in a few taps.
 function Team({ onNext }: { onNext: () => void }) {
   const { t } = useI18n();
-  const { farm } = useSession();
-  const [people, setPeople] = useState<{ name: string; phone: string }[]>([]);
+  const { farm, user } = useSession();
+  type Person = { name: string; phone: string; access: boolean };
+  const [people, setPeople] = useState<Person[]>([]);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [access, setAccess] = useState(false);
+  const [error, setError] = useState('');
+  // App access goes with the exact number the person signs in with.
+  const current = (): Person | null => {
+    if (!name.trim()) return null;
+    let tel = phone.replace(/[^\d+ ]/g, '').trim();
+    if (access) {
+      if (tel.replace(/\D/g, '').length < 8) { setError(t('team.accessNeedsPhone')); return null; }
+      tel = toE164(findCountry(user?.country) ?? guessCountry(), tel);
+    }
+    return { name: name.trim(), phone: tel.slice(0, 20), access };
+  };
   function add() {
-    if (!name.trim()) return;
-    setPeople([...people, { name: name.trim(), phone: phone.trim() }]);
-    setName(''); setPhone('');
+    const p = current();
+    if (!p) return;
+    setPeople([...people, p]);
+    setName(''); setPhone(''); setAccess(false); setError('');
   }
   async function save() {
     if (!farm) return;
-    const list = name.trim() ? [...people, { name: name.trim(), phone: phone.trim() }] : people;
-    for (const p of list) await saveMember({ id: newId(), farmId: farm.id, name: p.name, phone: p.phone.replace(/[^\d+ ]/g, '').slice(0, 20), role: 'worker', dailyPay: null, appAccess: 0 });
+    let list = people;
+    if (name.trim()) { const p = current(); if (!p) return; list = [...people, p]; }
+    for (const p of list) await saveMember({ id: newId(), farmId: farm.id, name: p.name, phone: p.phone, role: 'worker', dailyPay: null, appAccess: p.access ? 1 : 0 });
     onNext();
   }
   return (
@@ -358,7 +379,11 @@ function Team({ onNext }: { onNext: () => void }) {
         <ul className="list mb-4">
           {people.map((p, k) => (
             <li key={k} className="flex min-h-[56px] items-center gap-3 px-4">
-              <Picto name="man-farmer" size={28} /><span className="min-w-0 flex-1 truncate text-[16px] font-bold">{p.name}</span>
+              <Picto name="man-farmer" size={28} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] font-bold">{p.name}</span>
+                {p.access && <span className="block text-[13px] text-muted">{t('team.hasApp')}</span>}
+              </span>
               <button type="button" aria-label={t('entry.delete')} onClick={() => setPeople(people.filter((_, j) => j !== k))} className="grid h-11 w-11 place-items-center text-muted"><X className="h-5 w-5" /></button>
             </li>
           ))}
@@ -366,10 +391,19 @@ function Team({ onNext }: { onNext: () => void }) {
       )}
       <div className="card flex flex-col gap-3 p-4">
         <input className="field" placeholder={t('team.name')} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label={t('team.name')} />
-        <input className="field num" type="tel" inputMode="tel" placeholder={t('team.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} aria-label={t('team.phone')} />
+        <input className="field num" type="tel" inputMode="tel" placeholder={t('team.phone')} value={phone} onChange={(e) => { setPhone(e.target.value); setError(''); }} aria-label={t('team.phone')} />
+        <button type="button" role="switch" aria-checked={access} onClick={() => { setAccess(!access); setError(''); }}
+          className={`flex min-h-[64px] items-center gap-3 rounded-2xl px-3 text-left ${access ? 'bg-brand-soft ring-2 ring-inset ring-brand' : 'bg-sunken'}`}>
+          <Picto name="mobile-phone" size={32} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-bold">{t('team.access')} : {t(access ? 'team.accessOn' : 'team.accessOff')}</span>
+            <span className="block text-[13px] text-muted">{t('team.accessHelpWorker')}</span>
+          </span>
+        </button>
+        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
         <button type="button" className="btn-quiet" disabled={!name.trim()} onClick={add}><Plus className="h-5 w-5" />{t('setup.addPerson')}</button>
       </div>
-      <Footer onSave={people.length || name.trim() ? save : undefined} onSkip={onNext} saveLabel={t('setup.saveTeam')} />
+      <Footer onSave={people.length || name.trim() ? save : undefined} onSkip={onNext} hideSkip={people.length > 0} saveLabel={t('setup.saveTeam')} />
     </>
   );
 }

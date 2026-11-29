@@ -476,6 +476,7 @@ const fr = {
   'work.teamsTitle': 'Fermes où je travaille',
   'work.joinTitle': 'Vous travaillez à « {farm} »',
   'work.joinHelp': 'Ouvrir vos tâches, données par {owner}',
+  'work.createOwn': 'Créer ma propre ferme',
   'work.orOwnFarm': 'Ou créez votre propre ferme :',
   'work.iWorkThere': 'J’y travaille : voir mes tâches',
   'work.projects': 'Projets de la ferme',

@@ -1,10 +1,15 @@
 import { useI18n } from '@/i18n';
 import { ACTIVITIES, actLabel } from '@/lib/categories';
 import { Picto } from './Picto';
+import { useVoiceHelp } from '@/lib/speak';
 
 export function ActivityPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { t } = useI18n();
-  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  const say = useVoiceHelp();
+  const toggle = (id: string) => {
+    if (value.includes(id)) onChange(value.filter((x) => x !== id));
+    else { onChange([...value, id]); say(t(actLabel(id))); }
+  };
   return (
     <div className="grid grid-cols-3 gap-2.5">
       {ACTIVITIES.map(({ id, picto }) => {
