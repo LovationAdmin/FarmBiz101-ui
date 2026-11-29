@@ -1,110 +1,84 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useSession } from '@/lib/session';
+import { BottomNav } from '@/components/BottomNav';
+import { LockScreen } from '@/components/LockScreen';
+import { useLocked } from '@/lib/lock';
+import Login from '@/screens/Login';
+import Home from '@/screens/Home';
+import Entry from '@/screens/Entry';
 
-import { useAuth } from '@/contexts/AuthContext';
-import { Layout } from '@/components/Layout';
-import { LoginPage } from '@/pages/Login';
-import { RegisterPage } from '@/pages/Register';
-import { DashboardPage } from '@/pages/Dashboard';
-import { FarmsPage } from '@/pages/Farms';
-import { ProjectsPage } from '@/pages/Projects';
-import { InventoryPage } from '@/pages/Inventory';
-import { FinancePage } from '@/pages/Finance';
-import { SettingsPage } from '@/pages/Settings';
+// Screens used less often load on demand: the first screen opens faster on low-end phones.
+const Onboarding = lazy(() => import('@/screens/Onboarding'));
+const History = lazy(() => import('@/screens/History'));
+const Farm = lazy(() => import('@/screens/Farm'));
+const Debts = lazy(() => import('@/screens/Debts'));
+const Say = lazy(() => import('@/screens/Say'));
+const Sms = lazy(() => import('@/screens/Sms'));
+const PublicShop = lazy(() => import('@/screens/PublicShop'));
+const Orders = lazy(() => import('@/screens/Orders'));
+const Stock = lazy(() => import('@/screens/Stock'));
+const ProductForm = lazy(() => import('@/screens/ProductForm'));
+const ProductDetail = lazy(() => import('@/screens/ProductDetail'));
+const Shop = lazy(() => import('@/screens/Shop'));
+const Advisor = lazy(() => import('@/screens/Advisor'));
+const Projects = lazy(() => import('@/screens/Projects'));
+const ProjectEdit = lazy(() => import('@/screens/ProjectForm'));
+const ProjectView = lazy(() => import('@/screens/ProjectDetail'));
+const Team = lazy(() => import('@/screens/Team'));
+const Weather = lazy(() => import('@/screens/Weather'));
+const Work = lazy(() => import('@/screens/Work'));
 
-import '@/styles/index.css';
-
-function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { token, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin">â³</div>
-      </div>
-    );
-  }
-
-  return token ? <>{children}</> : <Navigate to="/login" />;
-}
-
-function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { token, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin">â³</div>
-      </div>
-    );
-  }
-
-  return !token ? <>{children}</> : <Navigate to="/dashboard" />;
-}
-
-function App() {
+function Tabs() {
   return (
-    <BrowserRouter>
-      <ToastContainer
-        position="bottom-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={true}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
-
-      <Routes>
-        {/* Public Routes */}
-        <Route
-          path="/login"
-          element={
-            <PublicRoute>
-              <LoginPage />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <PublicRoute>
-              <RegisterPage />
-            </PublicRoute>
-          }
-        />
-
-        {/* Protected Routes */}
-        <Route
-          path="/"
-          element={
-            <PrivateRoute>
-              <Layout />
-            </PrivateRoute>
-          }
-        >
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="farms" element={<FarmsPage />} />
-          <Route path="projects" element={<ProjectsPage />} />
-          <Route path="inventory" element={<InventoryPage />} />
-          <Route path="finance" element={<FinancePage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route index element={<Navigate to="dashboard" />} />
-        </Route>
-
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </BrowserRouter>
+    <>
+      <Outlet />
+      <BottomNav />
+    </>
   );
 }
 
-export default App;
-
-
-
-
+export default function App() {
+  const { signedIn, farm, work } = useSession();
+  const locked = useLocked();
+  const { pathname } = useLocation();
+  // The shop link is public: buyers have no account.
+  if (pathname.startsWith('/b/')) {
+    return <Suspense fallback={null}><Routes><Route path="/b/:slug" element={<PublicShop />} /></Routes></Suspense>;
+  }
+  if (!signedIn) return <Login />;
+  if (locked) return <LockScreen />;
+  // A team member opens the farm's work, not the owner's screens.
+  if (work) return <Suspense fallback={null}><Work /></Suspense>;
+  if (!farm) return <Suspense fallback={null}><Onboarding /></Suspense>;
+  return (
+    <Suspense fallback={null}>
+    <Routes>
+      <Route element={<Tabs />}>
+        <Route index element={<Home />} />
+        <Route path="stock" element={<Stock />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="history" element={<History />} />
+        <Route path="farm" element={<Farm />} />
+      </Route>
+      <Route path="add/:kind" element={<Entry />} />
+      <Route path="edit/:id" element={<Entry />} />
+      <Route path="debts" element={<Debts />} />
+      <Route path="say" element={<Say />} />
+      <Route path="sms" element={<Sms />} />
+      <Route path="orders" element={<Orders />} />
+      <Route path="shop" element={<Shop />} />
+      <Route path="advisor" element={<Advisor />} />
+      <Route path="projects/new" element={<ProjectEdit />} />
+      <Route path="projects/:id" element={<ProjectView />} />
+      <Route path="projects/:id/edit" element={<ProjectEdit />} />
+      <Route path="team" element={<Team />} />
+      <Route path="weather" element={<Weather />} />
+      <Route path="stock/new" element={<ProductForm />} />
+      <Route path="stock/:id" element={<ProductDetail />} />
+      <Route path="stock/:id/edit" element={<ProductForm />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+    </Suspense>
+  );
+}
