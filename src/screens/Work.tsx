@@ -9,6 +9,7 @@ import { useSession } from '@/lib/session';
 import { useVoiceHelp } from '@/lib/speak';
 import { newId } from '@/lib/sync';
 import { useWork, type WorkData } from '@/lib/work';
+import { enableReminder, pushSupported, reminderHour } from '@/lib/reminder';
 import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 
@@ -23,6 +24,7 @@ export default function Work() {
   const { data, error, saveTask } = useWork(work!.farmId);
   const [all, setAll] = useState(true);
   const [adding, setAdding] = useState(false);
+  const [notified, setNotified] = useState(() => !pushSupported() || reminderHour() != null || (typeof Notification !== 'undefined' && Notification.permission === 'denied'));
   const date = (d: string) => new Date(d + 'T12:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
   const leave = () => (farm ? setWork(null) : void signOut());
@@ -64,6 +66,22 @@ export default function Work() {
       </header>
 
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-5">
+        {!notified && (
+          <button type="button" className="card flex min-h-[72px] items-center gap-3 px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]"
+            onClick={async () => {
+              const r = await enableReminder(19).catch(() => 'unavailable' as const);
+              setNotified(true);
+              if (r === 'ok') toast.success(t('work.notifyOn'));
+              else if (r === 'denied') toast.error(t('remind.denied'));
+            }}>
+            <Picto name="bell" size={34} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-bold">{t('work.notify')}</span>
+              <span className="block text-[14px] text-muted">{t('work.notifyHelp')}</span>
+            </span>
+          </button>
+        )}
+
         {manager && (
           <div className="flex items-center gap-2">
             <div role="tablist" className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-surface p-1 shadow-card">
