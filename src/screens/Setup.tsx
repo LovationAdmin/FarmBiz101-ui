@@ -12,7 +12,8 @@ import { parseAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { setSetup, useSetup } from '@/lib/setup';
 import { useVoiceHelp } from '@/lib/speak';
-import { CATALOG, prodLabel, type CatalogItem, type ProductKind } from '@/lib/stock';
+import { CATALOG, prodLabel, type ProductKind } from '@/lib/stock';
+import { CatalogList } from '@/components/CatalogList';
 import { newId, saveMember, saveMove, saveProduct, saveProject } from '@/lib/sync';
 import { ANIMALS, CROPS, locateFarm } from '@/lib/weather';
 import { Picto, type PictoName } from '@/components/Picto';
@@ -161,34 +162,34 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
   const { t } = useI18n();
   const say = useVoiceHelp();
   const { farm } = useSession();
-  const acts = farm?.activities ?? [];
-  const all = CATALOG.filter((c) => c.kind === kind);
-  const mine = all.filter((c) => kind === 'input' || !acts.length || !c.activity || acts.includes(c.activity));
-  const [showAll, setShowAll] = useState(false);
-  const items = showAll ? all : mine;
   const [qty, setQty] = useState<Record<string, string>>({});
   const [custom, setCustom] = useState<Custom[]>([]);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const picked = all.filter((c) => c.picto in qty);
   const titles: Record<ProductKind, [TKey, TKey]> = {
     produce: ['setup.produceTitle', 'setup.produceHelp'], animal: ['setup.animalTitle', 'setup.animalHelp'], input: ['setup.inputTitle', 'setup.inputHelp'],
   };
-  function toggle(c: CatalogItem) {
+  const toggle = (key: string, name: string) => {
     const n = { ...qty };
-    if (c.picto in n) delete n[c.picto]; else { n[c.picto] = ''; say(t(prodLabel(c.picto))); }
+    if (key in n) delete n[key]; else { n[key] = ''; say(name); }
     setQty(n);
-  }
+  };
   const bump = (k: string, d: number) => setQty({ ...qty, [k]: String(Math.max(0, (parseAmount(qty[k] || '0') || 0) + d)) });
-  const rows = [
-    ...picked.map((c) => ({ key: c.picto, name: t(prodLabel(c.picto)), unit: c.unit, picto: c.picto })),
-    ...custom.map((c) => ({ key: c.id, name: c.name, unit: c.unit, picto: c.picto })),
-  ];
+  const stepper = (k: string) => (
+    <div className="flex shrink-0 items-center gap-1.5">
+      <button type="button" onClick={() => bump(k, -1)} aria-label="−" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Minus className="h-5 w-5" /></button>
+      <input inputMode="decimal" aria-label={t('setup.howMany')} className="num w-14 rounded-xl border-2 border-line/10 bg-surface py-2 text-center text-[18px]"
+        placeholder="0" value={qty[k] ?? ''} onChange={(e) => setQty({ ...qty, [k]: e.target.value.replace(/[^\d.,]/g, '') })} />
+      <button type="button" onClick={() => bump(k, 1)} aria-label="+" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Plus className="h-5 w-5" /></button>
+    </div>
+  );
+  const picked = CATALOG.filter((c) => c.kind === kind && c.id in qty);
+  const count = picked.length + custom.length;
   async function save() {
     if (!farm) return;
     setBusy(true);
     const list = [
-      ...picked.map((c) => ({ key: c.picto, name: t(prodLabel(c.picto)), picto: c.picto as string, activity: c.activity, unit: c.unit })),
+      ...picked.map((c) => ({ key: c.id, name: t(prodLabel(c.id)), picto: c.picto as string, activity: c.activity, unit: c.unit })),
       ...custom.map((c) => ({ key: c.id, name: c.name, picto: c.picto as string, activity: '', unit: c.unit })),
     ];
     for (const c of list) {
@@ -203,51 +204,47 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
   return (
     <>
       <Title text={t(titles[kind][0])} help={t(titles[kind][1])} />
-      <div className="grid grid-cols-3 gap-2.5">
-        {items.map((c) => (
-          <button key={c.picto} type="button" aria-pressed={c.picto in qty} onClick={() => toggle(c)} className="tile min-h-[100px]">
-            <Picto name={c.picto} size={44} /><span className="line-clamp-2">{t(prodLabel(c.picto))}</span>
-          </button>
-        ))}
-        <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)} className="tile min-h-[100px] border-2 border-dashed border-line/20 !bg-transparent !shadow-none">
-          <Plus className="h-9 w-9 text-muted" strokeWidth={2} /><span>{t('setup.other')}</span>
-        </button>
-      </div>
-      {!showAll && mine.length < all.length && (
-        <button type="button" onClick={() => setShowAll(true)} className="chip mt-3 self-start">{t('setup.showAll', { n: all.length - mine.length })}</button>
-      )}
-      {adding && <OtherItem kind={kind} onAdd={(c) => { setCustom([...custom, c]); setQty({ ...qty, [c.id]: '' }); setAdding(false); say(c.name); }} />}
-      {rows.length > 0 && (
-        <section className="mt-6 flex flex-col gap-2" aria-label={t('setup.howMany')}>
-          <h2 className="section-title">{t('setup.howMany')}</h2>
-          {rows.map((c) => (
-            <div key={c.key} className="card flex items-center gap-3 p-3">
-              <Picto name={c.picto} size={36} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold leading-tight">{c.name}</span>
-                <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
-              </span>
-              <button type="button" onClick={() => bump(c.key, -1)} aria-label="−" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Minus className="h-5 w-5" /></button>
-              <input inputMode="decimal" aria-label={t('setup.howMany')} className="num w-14 shrink-0 rounded-xl border-2 border-line/10 bg-surface py-2 text-center text-[18px]"
-                placeholder="0" value={qty[c.key] ?? ''} onChange={(e) => setQty({ ...qty, [c.key]: e.target.value.replace(/[^\d.,]/g, '') })} />
-              <button type="button" onClick={() => bump(c.key, 1)} aria-label="+" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Plus className="h-5 w-5" /></button>
-            </div>
-          ))}
-        </section>
-      )}
-      <Footer onSave={rows.length ? save : undefined} onSkip={onNext} busy={busy} saveLabel={t('setup.saveStock')} />
+      <CatalogList kind={kind} activities={farm?.activities ?? []}
+        isSelected={(c) => c.id in qty}
+        onTap={(c) => toggle(c.id, t(prodLabel(c.id)))}
+        right={(c) => stepper(c.id)}
+        onOther={(name) => setAdding(name)}
+        top={(adding !== null || custom.length > 0) && (
+          <div className="flex flex-col gap-3">
+            {adding !== null && <OtherItem kind={kind} initial={adding} onCancel={() => setAdding(null)}
+              onAdd={(c) => { setCustom([...custom, c]); setQty({ ...qty, [c.id]: '' }); setAdding(null); say(c.name); }} />}
+            {custom.length > 0 && (
+              <ul className="list">
+                {custom.map((c) => (
+                  <li key={c.id} className="flex min-h-[68px] items-center gap-3 bg-brand-soft py-2 pl-3 pr-2">
+                    <button type="button" onClick={() => { setCustom(custom.filter((x) => x.id !== c.id)); const n = { ...qty }; delete n[c.id]; setQty(n); }}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`${t('entry.delete')} ${c.name}`}>
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface"><Picto name={c.picto} size={34} /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[17px] font-bold leading-tight">{c.name}</span>
+                        <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
+                      </span>
+                    </button>
+                    {stepper(c.id)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )} />
+      <Footer onSave={count ? save : undefined} onSkip={onNext} busy={busy} saveLabel={count ? t('setup.saveStockN', { n: count }) : t('setup.saveStock')} />
     </>
   );
 }
 
 // Anything not in the pictures: its name, how it is counted, a drawing.
-function OtherItem({ kind, onAdd }: { kind: ProductKind; onAdd: (c: Custom) => void }) {
+function OtherItem({ kind, initial, onAdd, onCancel }: { kind: ProductKind; initial: string; onAdd: (c: Custom) => void; onCancel: () => void }) {
   const { t } = useI18n();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initial);
   const [unit, setUnit] = useState(kind === 'animal' ? 'head' : 'bag');
   const [picto, setPicto] = useState<PictoName>(OTHER_PICTOS[kind][0]);
   return (
-    <div className="card mt-3 flex flex-col gap-3 p-4">
+    <div className="card flex flex-col gap-3 p-4">
       <label htmlFor="oname" className="label mb-0">{t('setup.otherName')}</label>
       <input id="oname" autoFocus className="field" placeholder={t(kind === 'animal' ? 'setup.otherAnimalPh' : kind === 'input' ? 'setup.otherInputPh' : 'setup.otherProducePh')}
         value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
@@ -259,9 +256,12 @@ function OtherItem({ kind, onAdd }: { kind: ProductKind; onAdd: (c: Custom) => v
           <button key={p} type="button" aria-pressed={picto === p} onClick={() => setPicto(p)} className="tile h-16 w-16 px-0"><Picto name={p} size={36} /></button>
         ))}
       </div>
-      <button type="button" className="btn-quiet" disabled={!name.trim()} onClick={() => onAdd({ id: `custom-${newId()}`, name: name.trim(), unit, picto })}>
-        <Plus className="h-5 w-5" />{t('setup.otherAdd')}
-      </button>
+      <div className="flex gap-2">
+        <button type="button" className="btn-ghost flex-1" onClick={onCancel}>{t('common.cancel')}</button>
+        <button type="button" className="btn-primary flex-1" disabled={!name.trim()} onClick={() => onAdd({ id: `custom-${newId()}`, name: name.trim().charAt(0).toUpperCase() + name.trim().slice(1), unit, picto })}>
+          <Plus className="h-5 w-5" />{t('setup.otherAdd')}
+        </button>
+      </div>
     </div>
   );
 }

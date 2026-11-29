@@ -8,7 +8,8 @@ import { today } from '@/lib/dates';
 import { parseAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { useVoiceHelp } from '@/lib/speak';
-import { CATALOG, catalogItem, prodLabel, type ProductKind } from '@/lib/stock';
+import { catalogItem, prodLabel, type ProductKind } from '@/lib/stock';
+import { CatalogList } from '@/components/CatalogList';
 import { newId, saveMove, saveProduct } from '@/lib/sync';
 import { Picto, type PictoName } from '@/components/Picto';
 import { UNITS } from './Entry';
@@ -41,15 +42,24 @@ export default function ProductForm() {
     });
   }, [id, navigate]);
 
-  function pick(p: string) {
-    const c = catalogItem(p)!;
-    setPicto(p);
-    setName(t(prodLabel(p)));
+  function pick(id: string) {
+    const c = catalogItem(id)!;
+    setPicto(c.picto);
+    setName(t(prodLabel(id)));
     setKind(c.kind);
     setActivity(c.activity);
     setUnit(c.unit);
-    say(t(prodLabel(p)));
+    say(t(prodLabel(id)));
   }
+  // Something not in the catalogue: a general drawing, the name typed by the farmer.
+  function other(k: ProductKind, typed: string) {
+    setPicto(k === 'animal' ? 'ox' : k === 'input' ? 'package' : 'basket');
+    setName(typed ? typed.charAt(0).toUpperCase() + typed.slice(1) : '');
+    setKind(k);
+    setActivity('');
+    setUnit(k === 'animal' ? 'head' : 'bag');
+  }
+  const [pickKind, setPickKind] = useState<ProductKind>('produce');
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -84,20 +94,16 @@ export default function ProductForm() {
     return (
       <div className="min-h-[100dvh] pb-10">
         {header}
-        <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 pt-2">
-          {(['produce', 'animal', 'input'] as const).map((k) => (
-            <section key={k}>
-              <h2 className="mb-2 px-1 text-[16px] font-semibold text-muted">{t(`stock.kind.${k}` as TKey)}</h2>
-              <div className="grid grid-cols-3 gap-2.5">
-                {CATALOG.filter((c) => c.kind === k).map((c) => (
-                  <button key={c.picto} type="button" className="tile min-h-[96px]" onClick={() => pick(c.picto)}>
-                    <Picto name={c.picto} size={42} />
-                    <span className="line-clamp-2">{t(prodLabel(c.picto))}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
+        <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-2">
+          <div role="tablist" className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1 shadow-card">
+            {(['produce', 'animal', 'input'] as const).map((k) => (
+              <button key={k} role="tab" type="button" aria-selected={pickKind === k} onClick={() => setPickKind(k)}
+                className={`min-h-[44px] truncate rounded-full px-1 text-[14px] font-bold ${pickKind === k ? 'bg-night text-white' : 'text-muted'}`}>
+                {t(`stock.kind.${k}` as TKey)}
+              </button>
+            ))}
+          </div>
+          <CatalogList key={pickKind} kind={pickKind} activities={farm?.activities ?? []} onTap={(c) => pick(c.id)} onOther={(typed) => other(pickKind, typed)} />
         </main>
       </div>
     );
