@@ -9,6 +9,7 @@ import { useSyncStatus } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { LangSelect } from '@/components/LangSelect';
 import { Picto, type PictoName } from '@/components/Picto';
+import { DeleteAccount } from '@/components/DeleteAccount';
 import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
@@ -185,6 +186,7 @@ export default function Farm() {
         <button type="button" onClick={logout} className="btn-quiet w-full text-expense">
           <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} />{t('farm.logout')}
         </button>
+        <DeleteAccount />
         <p className="pb-2 text-center text-[14px] leading-relaxed text-faint">
           {t('pagne.credits')} : Warmglow (CC0), BluesyPete (CC BY-SA 3.0), R. S. Rattray, Wikipedia Loves Art (CC BY 2.5), The Met (CC0) ·{' '}
           <a href="/pagnes/CREDITS.md" target="_blank" rel="noopener" className="underline">Wikimedia Commons</a>
