@@ -104,6 +104,8 @@ export const PICTO_NAMES = [
   'chart-decreasing',
   'sparkles',
   'inbox-tray',
+  'light-bulb',
+  'robot',
   'outbox-tray',
 ] as const;
 export type PictoName = (typeof PICTO_NAMES)[number];
