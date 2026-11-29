@@ -23,7 +23,7 @@ export default function History() {
   const [loading, setLoading] = useState(false);
   const txs = useMonthTxs(farm?.id, month);
   const cur = farm?.currency ?? 'XOF';
-  const { income, expense, net } = totals(txs ?? []);
+  const { income, expense, net, pendingIn, pendingOut } = totals(txs ?? []);
   const isCurrent = month === thisMonth();
   const netText = formatMoney(net, cur, locale);
   const open = useOpenTxs(farm?.id) ?? [];
@@ -70,7 +70,7 @@ export default function History() {
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <section className="card relative p-5">
           <div className="absolute right-2 top-2"><SpeakButton text={`${monthLabel(month, locale)}. ${net < 0 ? t('home.lost') : t('home.left')} : ${netText}`} /></div>
-          <MonthFigure income={income} expense={expense} currency={cur} />
+          <MonthFigure income={income} expense={expense} pendingIn={pendingIn} pendingOut={pendingOut} currency={cur} />
         </section>
 
         {loading && !txs?.length && (

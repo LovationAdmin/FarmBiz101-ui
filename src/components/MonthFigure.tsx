@@ -3,7 +3,9 @@ import { fitSize, formatMoney } from '@/lib/money';
 
 // The one bright moment of a screen: what is left this month, and a single
 // bar where the spent part eats into what was earned.
-export function MonthFigure({ income, expense, currency, inset = 40 }: { income: number; expense: number; currency: string; inset?: number }) {
+export function MonthFigure({ income, expense, currency, inset = 40, pendingIn = 0, pendingOut = 0 }: {
+  income: number; expense: number; currency: string; inset?: number; pendingIn?: number; pendingOut?: number;
+}) {
   const { t, locale } = useI18n();
   const net = Math.round((income - expense) * 100) / 100;
   const text = formatMoney(net, currency, locale);
@@ -21,6 +23,12 @@ export function MonthFigure({ income, expense, currency, inset = 40 }: { income:
         <span className="text-muted"><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-income align-middle" />{t('home.earned')} <span className="num text-ink">{formatMoney(income, currency, locale)}</span></span>
         <span className="text-right text-muted"><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-expense/80 align-middle" />{t('home.spent')} <span className="num text-ink">{formatMoney(expense, currency, locale)}</span></span>
       </div>
+      {(pendingIn > 0 || pendingOut > 0) && (
+        <div className="mt-3 flex flex-wrap gap-2 text-[14px] font-bold">
+          {pendingIn > 0 && <span className="num rounded-full bg-harvest-soft px-3 py-1.5">+ {formatMoney(pendingIn, currency, locale)} {t('home.pendingIn')}</span>}
+          {pendingOut > 0 && <span className="num rounded-full bg-sunken px-3 py-1.5">− {formatMoney(pendingOut, currency, locale)} {t('home.pendingOut')}</span>}
+        </div>
+      )}
     </div>
   );
 }

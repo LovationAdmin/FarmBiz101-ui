@@ -35,7 +35,7 @@ export default function Home() {
   const stock = useStock(farm?.id) ?? [];
   const [newOrders, setNewOrders] = useState(0);
   const cur = farm?.currency ?? 'XOF';
-  const { income, expense, net } = totals(txs ?? []);
+  const { income, expense, net, pendingIn, pendingOut } = totals(txs ?? []);
   const m = (n: number) => formatMoney(n, cur, locale);
 
   useEffect(() => {
@@ -54,7 +54,8 @@ export default function Home() {
     : low.length ? { to: '/stock', box: 'border-marigold bg-harvest-soft text-ink', text: t('stock.lowAlert', { n: low.length }) }
     : null;
 
-  const said = `${net < 0 ? t('home.lost') : t('home.left')} : ${m(net)}. ${t('home.earned')} ${m(income)}. ${t('home.spent')} ${m(expense)}.`;
+  const said = `${net < 0 ? t('home.lost') : t('home.left')} : ${m(net)}. ${t('home.earned')} ${m(income)}. ${t('home.spent')} ${m(expense)}.`
+    + (pendingIn > 0 ? ` ${t('home.pendingIn')} : ${m(pendingIn)}.` : '');
 
   return (
     <div className="pb-[96px]">
@@ -76,7 +77,7 @@ export default function Home() {
                 <SpeakButton text={said} />
               </div>
             </div>
-            <MonthFigure income={income} expense={expense} currency={cur} />
+            <MonthFigure income={income} expense={expense} pendingIn={pendingIn} pendingOut={pendingOut} currency={cur} />
           </section>
         </div>
       </header>

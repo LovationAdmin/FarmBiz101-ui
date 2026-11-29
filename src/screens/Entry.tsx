@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Dexie from 'dexie';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
 import { ACTIVITIES, CATEGORIES, actLabel, catLabel, swatch, type Kind } from '@/lib/categories';
 import { db, type Installment, type PaymentMethod, type Tx } from '@/lib/db';
@@ -13,6 +14,8 @@ import { currencyDecimals, currencySymbol, formatMoney, parseAmount } from '@/li
 import { useSession } from '@/lib/session';
 import { deleteTx, newId, restoreTx, saveTx, type TxInput } from '@/lib/sync';
 import { useVoiceHelp } from '@/lib/speak';
+import { purchaseCategory } from '@/lib/stock';
+import { ANIMALS, CROPS } from '@/lib/weather';
 import { useStock } from '@/lib/hooks';
 import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
@@ -113,6 +116,41 @@ export default function Entry() {
 
   const cats = useMemo(() => CATEGORIES.filter((c) => c.kind === kind), [kind]);
   const acts = useMemo(() => ACTIVITIES.filter((a) => farm?.activities.includes(a.id)), [farm]);
+  // The production is asked in plain sight, prefilled: the only production of
+  // the farm, or the only season under way. Without it, the entry would count
+  // in no project.
+  const projects = useLiveQuery(() => (farm ? db.projects.where('farmId').equals(farm.id).filter((p) => !p.deleted && p.stage !== 'done').toArray() : []), [farm?.id]);
+  const [activityTouched, setActivityTouched] = useState(Boolean(id || draft?.activity));
+  useEffect(() => {
+    if (activityTouched || !projects) return;
+    // Only productions that fit what the money was for: animals for an animal
+    // sale or feed, crops for a harvest sale or fertilizer, any for the rest.
+    const forAnimals = ['livestock_sale', 'animal_products', 'feed', 'veterinary'].includes(category);
+    const forCrops = ['crop_sale', 'seeds', 'fertilizer', 'pesticide'].includes(category);
+    const fit = acts.filter((a) => (forAnimals ? ANIMALS.includes(a.id) : forCrops ? CROPS.includes(a.id) : true));
+    const seasons = projects.filter((p) => p.activity && fit.some((a) => a.id === p.activity));
+    setActivity(fit.length === 1 ? fit[0].id : seasons.length === 1 ? seasons[0].activity : '');
+  }, [projects, acts, category, activityTouched]);
+  // Stock products this entry can come out of (a sale) or go into (a purchase).
+  const stockChoices = useMemo(() => (stock ?? []).filter((p) => {
+    if (kind === 'income') {
+      if (category === 'livestock_sale') return p.kind === 'animal';
+      if (category === 'crop_sale' || category === 'animal_products') return p.kind === 'produce' && p.onHand > 0;
+      return false;
+    }
+    return p.kind === 'input' && purchaseCategory(p) === category;
+  }), [stock, kind, category]);
+  function pickStock(pid: string) {
+    if (productId === pid) { setProductId(''); return; }
+    const p = stock?.find((x) => x.id === pid);
+    if (!p) return;
+    setProductId(p.id);
+    setUnit(p.unit);
+    setShowQty(true);
+    if (kind === 'income' && p.price && !unitPrice) setUnitPrice(String(p.price));
+    if (p.activity) { setActivity(p.activity); setActivityTouched(true); }
+    say(p.name);
+  }
   const income = kind === 'income';
   const accent = income ? 'income' : 'expense';
   const qty = parseAmount(quantity);
@@ -126,6 +164,11 @@ export default function Entry() {
 
   // Checks of the amount step, shared by « Next » and « Save ».
   function amountOk() {
+    if (productId && !(qty > 0)) {
+      setError({ field: 'qty', msg: t('entry.qtyForStock') });
+      say(t('entry.qtyForStock'));
+      return false;
+    }
     if (!(value > 0)) {
       setError({ field: 'amount', msg: t('entry.amountRequired') });
       say(t('entry.amountRequired'));
@@ -258,6 +301,20 @@ export default function Entry() {
 
         {step === 2 && (
           <>
+            {stockChoices.length > 0 && !existing?.productId && (
+              <fieldset>
+                <legend className="label">{t(income ? 'entry.fromStock' : 'entry.intoStock')}</legend>
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                  {stockChoices.map((p) => (
+                    <button key={p.id} type="button" aria-pressed={productId === p.id} onClick={() => pickStock(p.id)} className="tile min-h-[92px] min-w-[96px] shrink-0 px-2 text-[13px]">
+                      <Picto name={p.picto as PictoName} size={32} />
+                      <span className="line-clamp-1">{p.name}</span>
+                      <span className="num text-[12px] font-medium text-muted">{p.onHand} {t(`unit.${p.unit}` as TKey)}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <button type="button" onClick={() => setStep(1)} className="flex items-center gap-3 self-start rounded-full py-1 pl-1 pr-4 transition-colors duration-150 active:bg-sunken">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card"><Picto name={catPicto} size={34} /></span>
               <span className="text-[16px] font-bold">{t(catLabel(category || cats[0].id))}</span>
@@ -328,6 +385,23 @@ export default function Entry() {
                 </label>
               </div>
             </fieldset>
+
+            {acts.length > 1 && (
+              <fieldset>
+                <legend className="label">{t('entry.activity')}</legend>
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                  {[{ id: '', picto: 'house' as PictoName }, ...acts].map((a) => {
+                    const label = a.id ? t(actLabel(a.id)) : t('entry.wholeFarm');
+                    return (
+                      <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id} onClick={() => { setActivity(a.id); setActivityTouched(true); say(label); }} className="tile min-h-[84px] min-w-[84px] shrink-0 px-2 text-[13px]">
+                        <Picto name={a.picto} size={30} />
+                        <span className="line-clamp-2">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
 
             <fieldset>
               <legend className="label">{t('entry.payment')}</legend>
@@ -405,22 +479,6 @@ export default function Entry() {
               </button>
               {more && (
                 <div className="mt-2 flex flex-col gap-5">
-                  {acts.length > 0 && (
-                    <fieldset>
-                      <legend className="label">{t('entry.activity')}</legend>
-                      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-                        {[{ id: '', picto: 'house' as PictoName }, ...acts].map((a) => {
-                          const label = a.id ? t(actLabel(a.id)) : t('entry.wholeFarm');
-                          return (
-                            <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id} onClick={() => { setActivity(a.id); say(label); }} className="tile min-h-[84px] min-w-[84px] shrink-0 px-2 text-[13px]">
-                              <Picto name={a.picto} size={30} />
-                              <span className="line-clamp-2">{label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
-                  )}
                   {!showParty && (
                     <div>
                       <label htmlFor="party" className="label">{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
