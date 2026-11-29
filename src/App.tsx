@@ -26,6 +26,7 @@ const Projects = lazy(() => import('@/screens/Projects'));
 const ProjectEdit = lazy(() => import('@/screens/ProjectForm'));
 const ProjectView = lazy(() => import('@/screens/ProjectDetail'));
 const Team = lazy(() => import('@/screens/Team'));
+const Weather = lazy(() => import('@/screens/Weather'));
 
 function Tabs() {
   return (
@@ -69,6 +70,7 @@ export default function App() {
       <Route path="projects/:id" element={<ProjectView />} />
       <Route path="projects/:id/edit" element={<ProjectEdit />} />
       <Route path="team" element={<Team />} />
+      <Route path="weather" element={<Weather />} />
       <Route path="stock/new" element={<ProductForm />} />
       <Route path="stock/:id" element={<ProductDetail />} />
       <Route path="stock/:id/edit" element={<ProductForm />} />

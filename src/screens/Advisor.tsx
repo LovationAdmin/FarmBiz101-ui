@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/errors';
 import { useOnline, useOpenTxs, useStock } from '@/lib/hooks';
 import { computeInsights, type Insight } from '@/lib/insights';
 import { useDictation } from '@/lib/listen';
+import { useForecast, weatherAlerts } from '@/lib/weather';
 import { formatMoney } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { useVoiceHelp } from '@/lib/speak';
@@ -34,9 +35,13 @@ export default function Advisor() {
     () => (farm ? db.txs.where('[farmId+month]').between([farm.id, shiftMonth(month, -2)], [farm.id, month], true, true).toArray() : []),
     [farm?.id, month],
   );
+  const tasks = useLiveQuery(() => (farm ? db.tasks.where('farmId').equals(farm.id).filter((x) => !x.deleted).toArray() : []), [farm?.id]) ?? [];
+  const forecast = useForecast(farm);
+  const dayName = (d: string) => new Date(d + 'T12:00').toLocaleDateString(locale, { weekday: 'long' });
+  const alerts = weatherAlerts(forecast?.days ?? [], farm?.activities ?? [], tasks, dayName);
   const insights = useMemo(
-    () => (txs ? computeInsights({ txs, open, stock, month, prevMonth: shiftMonth(month, -1) }) : []),
-    [txs, open, stock, month],
+    () => (txs ? computeInsights({ txs, open, stock, month, prevMonth: shiftMonth(month, -1), tasks }) : []),
+    [txs, open, stock, month, tasks],
   );
 
   const [state, setState] = useState<AdvisorState | null>(() => (farm ? cachedAdvisor(farm.id) : null));
@@ -85,6 +90,15 @@ export default function Advisor() {
         <section aria-labelledby="figures">
           <h2 id="figures" className="section-title mb-3">{t('advisor.figures')}</h2>
           <ul className="flex flex-col gap-3">
+            {alerts.map((a) => (
+              <li key={a.id} className="card flex items-center gap-3 p-3 pr-1">
+                <Link to="/weather" className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name={a.picto} size={38} /></span>
+                  <span className="min-w-0 flex-1 text-[16px] font-medium leading-snug">{t(a.key, a.vars)}</span>
+                </Link>
+                <SpeakButton text={t(a.key, a.vars)} />
+              </li>
+            ))}
             {insights.map((i) => {
               const s = text(i);
               const body = (

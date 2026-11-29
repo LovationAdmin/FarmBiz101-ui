@@ -10,6 +10,7 @@ import { today } from '@/lib/dates';
 import { formatMoney, parseAmount } from '@/lib/money';
 import { activityPicto, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
 import { useSession } from '@/lib/session';
+import { rainOn, useForecast } from '@/lib/weather';
 import { shareText } from '@/lib/share';
 import { useVoiceHelp } from '@/lib/speak';
 import { deleteTask, newId, saveProject, saveTask, saveTx } from '@/lib/sync';
@@ -32,6 +33,7 @@ export default function ProjectDetail() {
   const tasks = useLiveQuery(() => (id ? db.tasks.where('projectId').equals(id).filter((x) => !x.deleted).toArray() : []), [id]) ?? [];
   const team = useLiveQuery(() => (farm ? db.team.where('farmId').equals(farm.id).filter((x) => !x.deleted).sortBy('name') : []), [farm?.id]) ?? [];
   const money = useProjectMoney(p);
+  const forecast = useForecast(farm);
   const [panel, setPanel] = useState<'task' | 'work' | null>(null);
   const [showDone, setShowDone] = useState(false);
   if (!p || p.deleted) return null;
@@ -134,7 +136,7 @@ export default function ProjectDetail() {
           {open.length === 0 && panel !== 'task' && <p className="text-[15px] text-muted">{t('task.none')}</p>}
           {open.length > 0 && (
             <ul className="list">
-              {open.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} onToggle={() => toggle(x)} onSend={() => send(x)} date={date} />)}
+              {open.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} rain={rainOn(forecast?.days, x.dueOn)?.rain_mm} onToggle={() => toggle(x)} onSend={() => send(x)} date={date} />)}
             </ul>
           )}
           {done.length > 0 && (
@@ -163,8 +165,8 @@ export default function ProjectDetail() {
   );
 }
 
-function TaskRow({ task, who, onToggle, onSend, onRemove, date }: {
-  task: Task; who?: Member; onToggle: () => void; onSend?: () => void; onRemove?: () => void; date: (d: string) => string;
+function TaskRow({ task, who, rain, onToggle, onSend, onRemove, date }: {
+  task: Task; who?: Member; rain?: number; onToggle: () => void; onSend?: () => void; onRemove?: () => void; date: (d: string) => string;
 }) {
   const { t } = useI18n();
   const late = isLateTask(task);
@@ -180,6 +182,7 @@ function TaskRow({ task, who, onToggle, onSend, onRemove, date }: {
         <span className="block truncate text-[14px]">
           {task.dueOn && <span className={late ? 'font-bold text-expense' : 'text-muted'}>{late ? `${t('inst.overdue')} · ` : ''}{date(task.dueOn)}</span>}
           {who && <span className="text-muted">{task.dueOn ? ' · ' : ''}{who.name}</span>}
+          {rain != null && rain >= 5 && <span className="font-bold text-sky"> · {t('wx.rainMm', { mm: String(Math.round(rain)) })}</span>}
         </span>
       </span>
       {who && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky text-[12px] font-extrabold text-white" aria-hidden="true">{initials(who.name)}</span>}

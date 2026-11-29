@@ -1,6 +1,6 @@
 import type { TKey } from '@/i18n';
 import { categoryOf, ACTIVITIES, type Kind } from './categories';
-import type { Tx } from './db';
+import type { Task, Tx } from './db';
 import { isOverdue, leftToPay } from './installments';
 import type { PictoName } from './pictos';
 
@@ -21,13 +21,19 @@ type Stock = { name: string; onHand: number; lowStock: number | null }[];
 
 const sum = (l: Tx[], kind: Kind) => l.reduce((s, x) => s + (x.kind === kind ? x.amount : 0), 0);
 
-export function computeInsights(args: { txs: Tx[]; open: Tx[]; stock: Stock; month: string; prevMonth: string }): Insight[] {
-  const { txs, open, stock, month, prevMonth } = args;
+export function computeInsights(args: { txs: Tx[]; open: Tx[]; stock: Stock; month: string; prevMonth: string; tasks?: Task[]; today?: string }): Insight[] {
+  const { txs, open, stock, month, prevMonth, tasks = [] } = args;
+  const today = args.today ?? new Date().toISOString().slice(0, 10);
   const live = txs.filter((x) => !x.deleted);
   const out: Insight[] = [];
   if (live.length === 0) {
     return [{ id: 'start', picto: 'memo', tone: 'info', key: 'tip.start', vars: {} }];
   }
+
+  // 0. A habit worth keeping: write things down every day or two.
+  const last = live.reduce((m, x) => (x.occurredOn > m ? x.occurredOn : m), '');
+  const gap = Math.round((Date.parse(today + 'T12:00') - Date.parse(last + 'T12:00')) / 86_400_000);
+  if (gap >= 3) out.push({ id: 'gap', picto: 'memo', tone: 'warn', key: 'tip.gap', vars: { n: gap } });
 
   // 1. This month against the last one.
   const cur = live.filter((x) => x.month === month);
@@ -97,7 +103,21 @@ export function computeInsights(args: { txs: Tx[]; open: Tx[]; stock: Stock; mon
     break;
   }
 
-  // 6. Stock running low.
+  // 6. What is still to spend this month, at the pace of the last three.
+  const daysInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
+  const daysLeft = daysInMonth - Number(today.slice(8, 10));
+  const span = new Set(live.map((x) => x.month)).size;
+  if (daysLeft >= 3 && span >= 2) {
+    const perDay = sum(live.filter((x) => x.month !== month), 'expense') / Math.max(1, (span - 1) * 30);
+    const expected = Math.round((perDay * daysLeft) / 100) * 100;
+    if (expected > 0) out.push({ id: 'forecast', picto: 'spiral-calendar', tone: 'info', key: 'tip.forecastSpend', vars: { n: daysLeft }, money: { amount: expected } });
+  }
+
+  // 7. Work running late in the projects.
+  const lateTasks = tasks.filter((x) => !x.deleted && !x.doneOn && x.dueOn && x.dueOn < today).length;
+  if (lateTasks) out.push({ id: 'tasks', picto: 'hourglass-not-done', tone: 'warn', key: 'tip.lateTasks', vars: { n: lateTasks }, to: '/projects' });
+
+  // 8. Stock running low.
   const low = stock.filter((p) => p.lowStock != null && p.onHand <= p.lowStock);
   if (low.length) {
     out.push({ id: 'low', picto: 'package', tone: 'warn', key: 'tip.lowStock', vars: { names: low.slice(0, 3).map((p) => p.name).join(', ') }, to: '/stock' });

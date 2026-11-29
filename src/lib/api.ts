@@ -53,6 +53,7 @@ export type PaymentAccount = { provider: string; account: string; name: string }
 export type Farm = {
   id: string; name: string; currency: string; location: string;
   size_hectares: number | null; activities: string[]; payment_accounts: PaymentAccount[];
+  lat: number | null; lon: number | null;
 };
 export type ServerTx = {
   id: string; farm_id: string; kind: 'income' | 'expense'; amount: number;

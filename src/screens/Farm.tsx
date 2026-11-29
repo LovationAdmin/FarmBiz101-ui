@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { BellRing, ChevronDown, Download, Languages, LockKeyhole, LogOut, Palette, UserRound, Volume2, Wallet, type LucideIcon } from 'lucide-react';
+import { BellRing, ChevronDown, Download, Languages, LockKeyhole, LogOut, MapPin, Palette, UserRound, Volume2, Wallet, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { api, type Farm as FarmT, type User } from '@/lib/api';
@@ -13,6 +13,7 @@ import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
+import { locateFarm } from '@/lib/weather';
 import { PAGNES, pagneLabel, setHomePagne, useHomePagneChoice } from '@/lib/pagne';
 import { canSpeak, setVoiceHelp, useVoiceHelpEnabled } from '@/lib/speak';
 
@@ -31,6 +32,7 @@ export default function Farm() {
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const pagneChoice = useHomePagneChoice();
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent); };
@@ -104,6 +106,19 @@ export default function Farm() {
               </div>
               <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
             </form>
+          </Row>
+          <Row open={openId} onToggle={setOpenId} id="position" icon={MapPin} title={t('wx.position')} value={farm?.lat != null ? t('wx.positionSet') : t('wx.positionNone')}>
+            <p className="mb-3 text-[15px] text-muted">{t('wx.positionHelp')}</p>
+            <button type="button" className="btn-quiet w-full" disabled={locating || !online}
+              onClick={async () => {
+                if (!farm) return;
+                setLocating(true);
+                try { setFarm(await locateFarm(farm)); toast.success(t('wx.located')); }
+                catch (e) { toast.error(t((e as Error).message === 'gps_denied' ? 'wx.gpsDenied' : 'wx.gpsFailed')); }
+                finally { setLocating(false); }
+              }}>
+              <Picto name="round-pushpin" size={24} />{farm?.lat != null ? t('wx.relocate') : t('wx.locateBtn')}
+            </button>
           </Row>
           <Row open={openId} onToggle={setOpenId} id="accounts" icon={Wallet} title={t('accounts.title')}><PaymentAccountsCard /></Row>
         </ul>

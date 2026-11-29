@@ -17,6 +17,7 @@ import { Picto } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SyncBadge } from '@/components/SyncBadge';
 import { TxRow } from '@/components/TxRow';
+import { WeatherCard } from '@/components/WeatherCard';
 
 // One idea: what is left this month. One gesture: note money in or out.
 // Everything else waits on its own screen; at most one thing to look at here.
@@ -101,6 +102,8 @@ export default function Home() {
             <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
           </Link>
         </section>
+
+        <WeatherCard />
 
         {notice && (
           <Link to={notice.to} className={`flex min-h-[56px] items-center gap-3 rounded-2xl border-2 px-4 transition-transform duration-150 ease-out active:scale-[0.98] ${notice.box}`}>
