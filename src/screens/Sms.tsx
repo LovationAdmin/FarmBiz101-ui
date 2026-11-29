@@ -22,7 +22,7 @@ export default function Sms() {
 
   return (
     <div className="min-h-[100dvh] pb-10">
-      <ScreenHeader motif="bogolan" title={t('sms.title')} back="/" />
+      <ScreenHeader motif="serere" title={t('sms.title')} back="/" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-2">
         <p className="text-[15px] leading-relaxed text-muted">{t('sms.how')}</p>
         {'clipboard' in navigator && 'readText' in navigator.clipboard && (

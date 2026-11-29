@@ -340,6 +340,7 @@ const pt: Dict = {
   'pagne.peul': 'Fula',
   'pagne.peul-indigo': 'Fula índigo',
   'pagne.credits': 'Fotos dos panos',
+  'pagne.serere': 'Serere',
   'common.add': 'Adicionar',
   'common.listen': 'Ouvir',
   'common.cancel': 'Cancelar',

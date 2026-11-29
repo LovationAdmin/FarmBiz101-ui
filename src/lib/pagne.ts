@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import type { TKey } from '@/i18n';
 
-// Photographs of real cloths used as header bands (classes .pagne-<id>).
-export const PAGNES = ['kente', 'kente-ewe', 'bogolan', 'adinkra', 'peul', 'peul-indigo'] as const;
+// Photographs of real cloths used as header bands (classes .pagne-<id>);
+// Serer is drawn, as no free photograph of it exists.
+export const PAGNES = ['kente', 'kente-ewe', 'bogolan', 'adinkra', 'peul', 'peul-indigo', 'serere'] as const;
 export type Pagne = (typeof PAGNES)[number];
 export const pagneLabel = (p: Pagne) => `pagne.${p}` as TKey;
 

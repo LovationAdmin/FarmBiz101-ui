@@ -56,13 +56,16 @@ button, a, [role='button'], label.chip {
 .num { font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.01em; }
 
 /* The signature: real photographs of West African cloths (public/pagnes,
-   credits in public/pagnes/CREDITS.md and on the Farm screen). */
+   credits in public/pagnes/CREDITS.md and on the Farm screen); a drawing
+   only where no free photograph exists. */
 .pagne-kente { background: url('/pagnes/kente.webp') center / cover; }
 .pagne-kente-ewe { background: url('/pagnes/kente-ewe.webp') center / cover; }
 .pagne-bogolan { background: url('/pagnes/bogolan.webp') center / cover; }
 .pagne-adinkra { background: url('/pagnes/adinkra.webp') center / cover; }
 .pagne-peul { background: url('/pagnes/peul.webp') center / cover; }
 .pagne-peul-indigo { background: url('/pagnes/peul-indigo.webp') center / cover; }
+/* No free photograph of Serer cloth exists: a drawing of its woven strips. */
+.pagne-serere { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><rect width='40' height='40' fill='%231F2A6B'/> <g fill='%23F4EEE2'><rect x='4' width='2' height='40'/><rect x='14' width='2' height='40'/><rect x='24' width='2' height='40'/><rect x='34' width='2' height='40'/> <rect x='6' y='6' width='8' height='3'/><rect x='6' y='16' width='8' height='3'/><rect x='6' y='26' width='8' height='3'/><rect x='6' y='36' width='8' height='3'/> <rect x='26' y='1' width='8' height='3'/><rect x='26' y='11' width='8' height='3'/><rect x='26' y='21' width='8' height='3'/><rect x='26' y='31' width='8' height='3'/></g> <g fill='%23E8A21C'><rect x='17' y='4' width='6' height='6'/><rect x='17' y='24' width='6' height='6'/></g></svg>") 0 0 / 40px 40px repeat; }
 .pagne-strip { height: 20px; width: 100%; }
 
 @layer components {

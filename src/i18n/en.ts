@@ -340,6 +340,7 @@ const en: Dict = {
   'pagne.peul': 'Fulani',
   'pagne.peul-indigo': 'Fulani indigo',
   'pagne.credits': 'Cloth photos',
+  'pagne.serere': 'Serer',
   'common.add': 'Add',
   'common.listen': 'Listen',
   'common.cancel': 'Cancel',

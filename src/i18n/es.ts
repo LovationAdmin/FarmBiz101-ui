@@ -340,6 +340,7 @@ const es: Dict = {
   'pagne.peul': 'Fulani',
   'pagne.peul-indigo': 'Fulani índigo',
   'pagne.credits': 'Fotos de las telas',
+  'pagne.serere': 'Serer',
   'common.add': 'Añadir',
   'common.listen': 'Escuchar',
   'common.cancel': 'Cancelar',

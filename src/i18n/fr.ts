@@ -339,6 +339,7 @@ const fr = {
   'pagne.peul': 'Peul',
   'pagne.peul-indigo': 'Peul indigo',
   'pagne.credits': 'Photos des pagnes',
+  'pagne.serere': 'Sérère',
   'common.add': 'Ajouter',
   'common.listen': 'Écouter',
   'common.cancel': 'Annuler',
