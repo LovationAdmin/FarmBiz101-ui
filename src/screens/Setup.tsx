@@ -15,7 +15,8 @@ import { useVoiceHelp } from '@/lib/speak';
 import { CATALOG, prodLabel, type CatalogItem, type ProductKind } from '@/lib/stock';
 import { newId, saveMember, saveMove, saveProduct, saveProject } from '@/lib/sync';
 import { ANIMALS, CROPS, locateFarm } from '@/lib/weather';
-import { Picto } from '@/components/Picto';
+import { Picto, type PictoName } from '@/components/Picto';
+import { UNITS } from '@/lib/units';
 import { SpeakButton } from '@/components/SpeakButton';
 
 type Step = 'place' | 'produce' | 'animal' | 'input' | 'season' | 'team' | 'done';
@@ -146,16 +147,30 @@ function Place({ farm, onNext }: { farm: Farm; onNext: () => void }) {
   );
 }
 
-// 2. What is in store today, one kind of thing per screen.
+// 2. What is in store today, one kind of thing per screen. The farm's own
+// productions come first; everything else is one tap away, and anything
+// missing from the pictures can be added by name.
+type Custom = { id: string; name: string; unit: string; picto: PictoName };
+const OTHER_PICTOS: Record<ProductKind, PictoName[]> = {
+  produce: ['sheaf-of-rice', 'basket', 'package', 'seedling'],
+  animal: ['ox', 'goat', 'chicken', 'fish'],
+  input: ['package', 'bucket', 'seedling', 'hammer-and-wrench'],
+};
+
 function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) {
   const { t } = useI18n();
   const say = useVoiceHelp();
   const { farm } = useSession();
   const acts = farm?.activities ?? [];
-  const items = CATALOG.filter((c) => c.kind === kind && (kind === 'input' || !acts.length || !c.activity || acts.includes(c.activity)));
+  const all = CATALOG.filter((c) => c.kind === kind);
+  const mine = all.filter((c) => kind === 'input' || !acts.length || !c.activity || acts.includes(c.activity));
+  const [showAll, setShowAll] = useState(false);
+  const items = showAll ? all : mine;
   const [qty, setQty] = useState<Record<string, string>>({});
+  const [custom, setCustom] = useState<Custom[]>([]);
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
-  const picked = items.filter((c) => c.picto in qty);
+  const picked = all.filter((c) => c.picto in qty);
   const titles: Record<ProductKind, [TKey, TKey]> = {
     produce: ['setup.produceTitle', 'setup.produceHelp'], animal: ['setup.animalTitle', 'setup.animalHelp'], input: ['setup.inputTitle', 'setup.inputHelp'],
   };
@@ -164,14 +179,22 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
     if (c.picto in n) delete n[c.picto]; else { n[c.picto] = ''; say(t(prodLabel(c.picto))); }
     setQty(n);
   }
-  const bump = (p: string, d: number) => setQty({ ...qty, [p]: String(Math.max(0, (parseAmount(qty[p] || '0') || 0) + d)) });
+  const bump = (k: string, d: number) => setQty({ ...qty, [k]: String(Math.max(0, (parseAmount(qty[k] || '0') || 0) + d)) });
+  const rows = [
+    ...picked.map((c) => ({ key: c.picto, name: t(prodLabel(c.picto)), unit: c.unit, picto: c.picto })),
+    ...custom.map((c) => ({ key: c.id, name: c.name, unit: c.unit, picto: c.picto })),
+  ];
   async function save() {
     if (!farm) return;
     setBusy(true);
-    for (const c of picked) {
-      const q = parseAmount(qty[c.picto] || '0');
+    const list = [
+      ...picked.map((c) => ({ key: c.picto, name: t(prodLabel(c.picto)), picto: c.picto as string, activity: c.activity, unit: c.unit })),
+      ...custom.map((c) => ({ key: c.id, name: c.name, picto: c.picto as string, activity: '', unit: c.unit })),
+    ];
+    for (const c of list) {
+      const q = parseAmount(qty[c.key] || '0');
       const pid = newId();
-      await saveProduct({ id: pid, farmId: farm.id, name: t(prodLabel(c.picto)), picto: c.picto, kind: c.kind, activity: c.activity, unit: c.unit, price: null, lowStock: null, forSale: 0 });
+      await saveProduct({ id: pid, farmId: farm.id, name: c.name, picto: c.picto, kind, activity: c.activity, unit: c.unit, price: null, lowStock: null, forSale: 0 });
       if (q > 0) await saveMove({ id: newId(), farmId: farm.id, productId: pid, type: 'count', quantity: q, occurredOn: today(), note: '' });
     }
     setBusy(false);
@@ -186,27 +209,60 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
             <Picto name={c.picto} size={44} /><span className="line-clamp-2">{t(prodLabel(c.picto))}</span>
           </button>
         ))}
+        <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)} className="tile min-h-[100px] border-2 border-dashed border-line/20 !bg-transparent !shadow-none">
+          <Plus className="h-9 w-9 text-muted" strokeWidth={2} /><span>{t('setup.other')}</span>
+        </button>
       </div>
-      {picked.length > 0 && (
+      {!showAll && mine.length < all.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="chip mt-3 self-start">{t('setup.showAll', { n: all.length - mine.length })}</button>
+      )}
+      {adding && <OtherItem kind={kind} onAdd={(c) => { setCustom([...custom, c]); setQty({ ...qty, [c.id]: '' }); setAdding(false); say(c.name); }} />}
+      {rows.length > 0 && (
         <section className="mt-6 flex flex-col gap-2" aria-label={t('setup.howMany')}>
           <h2 className="section-title">{t('setup.howMany')}</h2>
-          {picked.map((c) => (
-            <div key={c.picto} className="card flex items-center gap-3 p-3">
+          {rows.map((c) => (
+            <div key={c.key} className="card flex items-center gap-3 p-3">
               <Picto name={c.picto} size={36} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold leading-tight">{t(prodLabel(c.picto))}</span>
+                <span className="block text-[16px] font-bold leading-tight">{c.name}</span>
                 <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
               </span>
-              <button type="button" onClick={() => bump(c.picto, -1)} aria-label="−" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Minus className="h-5 w-5" /></button>
+              <button type="button" onClick={() => bump(c.key, -1)} aria-label="−" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Minus className="h-5 w-5" /></button>
               <input inputMode="decimal" aria-label={t('setup.howMany')} className="num w-14 shrink-0 rounded-xl border-2 border-line/10 bg-surface py-2 text-center text-[18px]"
-                placeholder="0" value={qty[c.picto]} onChange={(e) => setQty({ ...qty, [c.picto]: e.target.value.replace(/[^\d.,]/g, '') })} />
-              <button type="button" onClick={() => bump(c.picto, 1)} aria-label="+" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Plus className="h-5 w-5" /></button>
+                placeholder="0" value={qty[c.key] ?? ''} onChange={(e) => setQty({ ...qty, [c.key]: e.target.value.replace(/[^\d.,]/g, '') })} />
+              <button type="button" onClick={() => bump(c.key, 1)} aria-label="+" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sunken"><Plus className="h-5 w-5" /></button>
             </div>
           ))}
         </section>
       )}
-      <Footer onSave={picked.length ? save : undefined} onSkip={onNext} busy={busy} saveLabel={t('setup.saveStock')} />
+      <Footer onSave={rows.length ? save : undefined} onSkip={onNext} busy={busy} saveLabel={t('setup.saveStock')} />
     </>
+  );
+}
+
+// Anything not in the pictures: its name, how it is counted, a drawing.
+function OtherItem({ kind, onAdd }: { kind: ProductKind; onAdd: (c: Custom) => void }) {
+  const { t } = useI18n();
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState(kind === 'animal' ? 'head' : 'bag');
+  const [picto, setPicto] = useState<PictoName>(OTHER_PICTOS[kind][0]);
+  return (
+    <div className="card mt-3 flex flex-col gap-3 p-4">
+      <label htmlFor="oname" className="label mb-0">{t('setup.otherName')}</label>
+      <input id="oname" autoFocus className="field" placeholder={t(kind === 'animal' ? 'setup.otherAnimalPh' : kind === 'input' ? 'setup.otherInputPh' : 'setup.otherProducePh')}
+        value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('stock.unit')}>
+        {UNITS.map((u) => <button key={u} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{t(`unit.${u}` as TKey)}</button>)}
+      </div>
+      <div className="flex gap-2" role="group" aria-label={t('setup.otherDrawing')}>
+        {OTHER_PICTOS[kind].map((p) => (
+          <button key={p} type="button" aria-pressed={picto === p} onClick={() => setPicto(p)} className="tile h-16 w-16 px-0"><Picto name={p} size={36} /></button>
+        ))}
+      </div>
+      <button type="button" className="btn-quiet" disabled={!name.trim()} onClick={() => onAdd({ id: `custom-${newId()}`, name: name.trim(), unit, picto })}>
+        <Plus className="h-5 w-5" />{t('setup.otherAdd')}
+      </button>
+    </div>
   );
 }
 
