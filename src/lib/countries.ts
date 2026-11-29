@@ -96,6 +96,20 @@ export function toE164(country: Country, local: string) {
   return `+${country.dial}${digits}`;
 }
 
+// "+221771012110" shown as "+221 77 101 21 10", grouped like the
+// country's sample number, so it reads as people say it.
+export function formatPhone(e164: string, country?: Country) {
+  const c = country ?? COUNTRIES.find((x) => e164.startsWith('+' + x.dial));
+  if (!c || !e164.startsWith('+' + c.dial)) return e164;
+  const rest = e164.slice(c.dial.length + 1);
+  const sizes = c.sample.split(' ').map((g) => g.length);
+  const out: string[] = [];
+  let i = 0;
+  for (const n of sizes) { if (i >= rest.length) break; out.push(rest.slice(i, i + n)); i += n; }
+  if (i < rest.length) out.push(rest.slice(i));
+  return `+${c.dial} ${out.join(' ')}`;
+}
+
 export function flag(code: string) {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 }

@@ -183,10 +183,10 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
   const bump = (k: string, d: number) => setQty({ ...qty, [k]: String(Math.max(0, (parseAmount(qty[k] || '0') || 0) + d)) });
   const stepper = (k: string, onRemove: () => void, name: string) => (
     <div className="flex shrink-0 items-center gap-1">
-      <button type="button" onClick={() => bump(k, -1)} aria-label="−" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Minus className="h-5 w-5" /></button>
+      <button type="button" onClick={() => bump(k, -1)} aria-label="−" className="grid h-12 w-12 place-items-center rounded-full bg-surface"><Minus className="h-5 w-5" /></button>
       <input inputMode="decimal" aria-label={t('setup.howMany')} className="num w-14 rounded-xl border-2 border-line/10 bg-surface py-2 text-center text-[18px]"
         placeholder="0" value={qty[k] ?? ''} onChange={(e) => setQty({ ...qty, [k]: e.target.value.replace(/[^\d.,]/g, '') })} />
-      <button type="button" onClick={() => bump(k, 1)} aria-label="+" className="grid h-11 w-11 place-items-center rounded-full bg-surface"><Plus className="h-5 w-5" /></button>
+      <button type="button" onClick={() => bump(k, 1)} aria-label="+" className="grid h-12 w-12 place-items-center rounded-full bg-surface"><Plus className="h-5 w-5" /></button>
       <button type="button" onClick={onRemove} aria-label={`${t('entry.delete')} ${name}`} className="grid h-11 w-9 place-items-center text-muted"><X className="h-5 w-5" /></button>
     </div>
   );
@@ -228,7 +228,7 @@ function Inventory({ kind, onNext }: { kind: ProductKind; onNext: () => void }) 
                       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface"><Picto name={c.picto} size={34} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[17px] font-bold leading-tight">{c.name}</span>
-                        <span className="block text-[13px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
+                        <span className="block text-[14px] text-muted">{t(`unit.${c.unit}` as TKey)}</span>
                       </span>
                     </div>
                     {stepper(c.id, () => { setCustom(custom.filter((x) => x.id !== c.id)); remove(c.id); }, c.name)}
@@ -255,7 +255,7 @@ function OtherItem({ kind, initial, onAdd, onCancel }: { kind: ProductKind; init
       <input id="oname" autoFocus className="field" placeholder={t(kind === 'animal' ? 'setup.otherAnimalPh' : kind === 'input' ? 'setup.otherInputPh' : 'setup.otherProducePh')}
         value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('stock.unit')}>
-        {UNITS.map((u) => <button key={u} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{t(`unit.${u}` as TKey)}</button>)}
+        {UNITS.map((u) => <button key={u} type="button" className="chip px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{t(`unit.${u}` as TKey)}</button>)}
       </div>
       <div className="flex gap-2" role="group" aria-label={t('setup.otherDrawing')}>
         {OTHER_PICTOS[kind].map((p) => (
@@ -382,7 +382,7 @@ function Team({ onNext }: { onNext: () => void }) {
               <Picto name="man-farmer" size={28} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-bold">{p.name}</span>
-                {p.access && <span className="block text-[13px] text-muted">{t('team.hasApp')}</span>}
+                {p.access && <span className="block text-[14px] text-muted">{t('team.hasApp')}</span>}
               </span>
               <button type="button" aria-label={t('entry.delete')} onClick={() => setPeople(people.filter((_, j) => j !== k))} className="grid h-11 w-11 place-items-center text-muted"><X className="h-5 w-5" /></button>
             </li>
@@ -397,7 +397,7 @@ function Team({ onNext }: { onNext: () => void }) {
           <Picto name="mobile-phone" size={32} />
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-bold">{t('team.access')} : {t(access ? 'team.accessOn' : 'team.accessOff')}</span>
-            <span className="block text-[13px] text-muted">{t('team.accessHelpWorker')}</span>
+            <span className="block text-[14px] text-muted">{t('team.accessHelpWorker')}</span>
           </span>
         </button>
         {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}

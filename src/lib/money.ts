@@ -37,6 +37,17 @@ export function currencySymbol(currency: string, locale: string) {
 }
 
 // "150 000", "1.500,5"… → 150000 / 1500.5. Accepts the farmer's separators.
+// What the farmer types, grouped as it is read: « 60000 » shows « 60 000 ».
+// Only the whole part is grouped; parseAmount ignores the spaces.
+export function typingAmount(raw: string) {
+  const v = raw.replace(/[^\d.,]/g, '');
+  const cut = v.search(/[.,]\d{0,2}$/);
+  const int = cut >= 0 ? v.slice(0, cut) : v;
+  const tail = cut >= 0 ? v.slice(cut) : '';
+  const digits = int.replace(/\D/g, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + tail;
+}
+
 export function parseAmount(raw: string): number {
   const s = raw.replace(/[\s  ]/g, '');
   if (!s) return NaN;

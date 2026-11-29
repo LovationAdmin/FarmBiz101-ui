@@ -66,7 +66,7 @@ export default function Work() {
             <p className="text-[15px] font-bold text-muted">{data?.farm_name ?? work!.farmName}</p>
             <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em]">{me ? t('work.hello', { name: me.name }) : t('work.title2')}</h1>
             {me && <p className="text-[14px] text-muted">{t(manager ? 'team.manager' : 'team.worker')}</p>}
-            <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-bold text-muted" role="status">
+            <p className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-bold text-muted" role="status">
               {!online ? <><CloudOff className="h-4 w-4" />{t('sync.offline')}{pending ? ` · ${t('sync.pending', { n: pending })}` : ''}</>
                 : pending ? <><RefreshCw className="h-4 w-4 animate-spin" />{t('sync.syncing')}</>
                 : <><Check className="h-4 w-4 text-income" />{t('sync.ok')}</>}
@@ -202,7 +202,7 @@ function NewTask({ data, onSave }: { data: WorkData; onSave: (t: ServerTask) => 
       )}
       <div className="grid grid-cols-4 gap-2">
         {TASK_PRESETS.map((x) => (
-          <button key={x.key} type="button" className="tile min-h-[80px] px-1 text-[12px]" aria-pressed={title === t(x.key)} onClick={() => { setTitle(t(x.key)); setPicto(x.picto); }}>
+          <button key={x.key} type="button" className="tile min-h-[80px] px-1 text-[14px]" aria-pressed={title === t(x.key)} onClick={() => { setTitle(t(x.key)); setPicto(x.picto); }}>
             <Picto name={x.picto} size={30} /><span className="line-clamp-2">{t(x.key)}</span>
           </button>
         ))}

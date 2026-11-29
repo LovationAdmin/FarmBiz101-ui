@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { UNITS } from '@/lib/units';
 import { currencySymbol } from '@/lib/money';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, ChevronDown, MessageCircle, Pencil, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, MessageCircle, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
@@ -38,6 +38,7 @@ export default function ProjectDetail() {
   const forecast = useForecast(farm);
   const [panel, setPanel] = useState<'task' | 'work' | null>(null);
   const [showDone, setShowDone] = useState(false);
+  const [preset, setPreset] = useState<string | null>(null);
   if (!p || p.deleted) return null;
 
   const m = (n: number) => formatMoney(n, cur, locale);
@@ -99,6 +100,43 @@ export default function ProjectDetail() {
           </div>
         </section>
 
+        <section aria-labelledby="ptasks" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 id="ptasks" className="section-title">{t('task.title')}</h2>
+            <button type="button" onClick={() => setPanel(panel === 'task' ? null : 'task')} aria-expanded={panel === 'task'}
+              className="chip px-3 text-[14px]"><Plus className="h-4 w-4" strokeWidth={2.5} />{t('common.add')}</button>
+          </div>
+          {panel === 'task' && <NewTask project={p} team={team} preset={preset} onDone={() => { setPanel(null); setPreset(null); }} />}
+          {open.length === 0 && panel !== 'task' && <p className="text-[15px] text-muted">{t('task.none')}</p>}
+          {open.length > 0 && (
+            <ul className="list">
+              {open.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} rain={rainOn(forecast?.days, x.dueOn)?.rain_mm} onToggle={() => toggle(x)} onSend={() => send(x)} date={date} />)}
+            </ul>
+          )}
+          {panel !== 'task' && (
+            // The usual jobs as drawings, one tap from a new task.
+            <div className="grid grid-cols-4 gap-2" role="group" aria-label={t('task.what')}>
+              {TASK_PRESETS.map((x) => (
+                <button key={x.key} type="button" className="tile min-h-[84px] px-1 text-[14px]" onClick={() => { setPreset(x.key); setPanel('task'); say(t(x.key)); }}>
+                  <Picto name={x.picto} size={30} /><span className="line-clamp-2">{t(x.key)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {done.length > 0 && (
+            <div>
+              <button type="button" onClick={() => setShowDone(!showDone)} aria-expanded={showDone} className="flex min-h-[44px] items-center gap-1 text-[15px] font-bold text-muted">
+                {t('task.doneCount', { n: done.length })}<ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showDone ? 'rotate-180' : ''}`} />
+              </button>
+              {showDone && (
+                <ul className="list opacity-80">
+                  {done.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} onToggle={() => toggle(x)} onRemove={() => deleteTask(x.id)} date={date} />)}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+
         <section className="card flex flex-col gap-3 p-4" aria-labelledby="pmoney">
           <h2 id="pmoney" className="section-title">{t('proj.money')}</h2>
           <div className="grid grid-cols-2 gap-2">
@@ -130,32 +168,6 @@ export default function ProjectDetail() {
 
         <HarvestCard p={p} income={income} expense={expense} />
 
-        <section aria-labelledby="ptasks" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 id="ptasks" className="section-title">{t('task.title')}</h2>
-            <button type="button" onClick={() => setPanel(panel === 'task' ? null : 'task')} aria-expanded={panel === 'task'}
-              className="chip min-h-[40px] px-3 text-[14px]"><Plus className="h-4 w-4" strokeWidth={2.5} />{t('common.add')}</button>
-          </div>
-          {panel === 'task' && <NewTask project={p} team={team} onDone={() => setPanel(null)} />}
-          {open.length === 0 && panel !== 'task' && <p className="text-[15px] text-muted">{t('task.none')}</p>}
-          {open.length > 0 && (
-            <ul className="list">
-              {open.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} rain={rainOn(forecast?.days, x.dueOn)?.rain_mm} onToggle={() => toggle(x)} onSend={() => send(x)} date={date} />)}
-            </ul>
-          )}
-          {done.length > 0 && (
-            <div>
-              <button type="button" onClick={() => setShowDone(!showDone)} aria-expanded={showDone} className="flex min-h-[44px] items-center gap-1 text-[15px] font-bold text-muted">
-                {t('task.doneCount', { n: done.length })}<ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showDone ? 'rotate-180' : ''}`} />
-              </button>
-              {showDone && (
-                <ul className="list opacity-80">
-                  {done.map((x) => <TaskRow key={x.id} task={x} who={memberOf(x.memberId)} onToggle={() => toggle(x)} onRemove={() => deleteTask(x.id)} date={date} />)}
-                </ul>
-              )}
-            </div>
-          )}
-        </section>
 
         {!!money?.txs.length && (
           <section aria-labelledby="pledger">
@@ -196,16 +208,17 @@ function TaskRow({ task, who, rain, onToggle, onSend, onRemove, date }: {
         </button>
       )}
       {onRemove && (
-        <button type="button" onClick={onRemove} className="px-2 text-[13px] font-bold text-muted">{t('entry.delete')}</button>
+        <button type="button" onClick={onRemove} className="px-2 text-[14px] font-bold text-muted">{t('entry.delete')}</button>
       )}
     </li>
   );
 }
 
-function NewTask({ project, team, onDone }: { project: CropProject; team: Member[]; onDone: () => void }) {
+function NewTask({ project, team, preset, onDone }: { project: CropProject; team: Member[]; preset?: string | null; onDone: () => void }) {
   const { t } = useI18n();
-  const [title, setTitle] = useState('');
-  const [picto, setPicto] = useState<PictoName>('memo');
+  const first = TASK_PRESETS.find((x) => x.key === preset);
+  const [title, setTitle] = useState(first ? t(first.key) : '');
+  const [picto, setPicto] = useState<PictoName>(first?.picto ?? 'memo');
   const [dueOn, setDueOn] = useState<string>(today());
   const [memberId, setMemberId] = useState<string | null>(null);
   async function add() {
@@ -218,7 +231,7 @@ function NewTask({ project, team, onDone }: { project: CropProject; team: Member
     <div className="card flex flex-col gap-4 p-4">
       <div className="grid grid-cols-4 gap-2">
         {TASK_PRESETS.map((x) => (
-          <button key={x.key} type="button" className="tile min-h-[80px] px-1 text-[12px]" aria-pressed={title === t(x.key)}
+          <button key={x.key} type="button" className="tile min-h-[80px] px-1 text-[14px]" aria-pressed={title === t(x.key)}
             onClick={() => { setTitle(t(x.key)); setPicto(x.picto); }}>
             <Picto name={x.picto} size={30} /><span className="line-clamp-2">{t(x.key)}</span>
           </button>
@@ -298,7 +311,7 @@ function WorkDay({ project, team, onDone }: { project: CropProject; team: Member
             return (
               <li key={mbr.id} className={`flex items-center gap-2 rounded-2xl bg-surface p-2 ${on ? 'ring-[3px] ring-inset ring-brand' : ''}`}>
                 <button type="button" aria-pressed={on} onClick={() => toggle(mbr)} className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky text-[13px] font-extrabold text-white">{initials(mbr.name)}</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky text-[14px] font-extrabold text-white">{initials(mbr.name)}</span>
                   <span className="truncate text-[16px] font-bold">{mbr.name}</span>
                 </button>
                 {on && (
@@ -328,10 +341,11 @@ function WorkDay({ project, team, onDone }: { project: CropProject; team: Member
 // What the harvest should bring: area × expected yield × expected price.
 function HarvestCard({ p, income, expense }: { p: CropProject; income: number; expense: number }) {
   const { t, locale } = useI18n();
+  const navigate = useNavigate();
   const { farm } = useSession();
   const cur = farm?.currency ?? 'XOF';
   const m = (n: number) => formatMoney(n, cur, locale);
-  const [editing, setEditing] = useState(!p.expectedYield);
+  const [editing, setEditing] = useState(false);
   const [yieldText, setYield] = useState(p.expectedYield != null ? String(p.expectedYield) : '');
   const [unit, setUnit] = useState(p.yieldUnit || 'bag');
   const [price, setPrice] = useState(p.expectedPrice != null ? String(p.expectedPrice) : '');
@@ -348,12 +362,26 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
     toast.success(t('harvest.saved'));
   }
 
+  // Folded to one line until there is a forecast: the tasks come first.
+  if (!p.expectedYield && !editing) {
+    return (
+      <button type="button" onClick={() => (p.area ? setEditing(true) : navigate(`/projects/${p.id}/edit`))}
+        className="card flex min-h-[72px] items-center gap-3 px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="basket" size={32} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-bold">{t('harvest.plan')}</span>
+          <span className="block text-[14px] text-muted">{p.area ? t('harvest.planHelp') : t('harvest.needArea')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted" strokeWidth={2.25} />
+      </button>
+    );
+  }
   return (
     <section aria-labelledby="pharvestf" className="card flex flex-col gap-4 p-4">
       <div className="flex items-center gap-3">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="basket" size={32} /></span>
         <h2 id="pharvestf" className="section-title flex-1">{t('harvest.title')}</h2>
-        {!editing && p.area ? <button type="button" onClick={() => setEditing(true)} className="chip min-h-[40px] px-3 text-[14px]">{t('entry.change')}</button> : null}
+        {!editing && p.area ? <button type="button" onClick={() => setEditing(true)} className="chip px-3 text-[14px]">{t('entry.change')}</button> : null}
       </div>
       {!p.area ? (
         <p className="text-[15px] text-muted">{t('harvest.needArea')} <Link to={`/projects/${p.id}/edit`} className="font-bold text-brand underline">{t('proj.edit')}</Link></p>
@@ -364,7 +392,7 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
             <input id="hyield" inputMode="decimal" className="field num text-[18px]" placeholder="0" value={yieldText} onChange={(e) => setYield(e.target.value.replace(/[^\d\s.,]/g, ''))} />
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('stock.unit')}>
               {UNITS.filter((u) => u !== 'l').map((u) => (
-                <button key={u} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{unitName(u)}</button>
+                <button key={u} type="button" className="chip px-3 text-[14px]" aria-pressed={unit === u} onClick={() => setUnit(u)}>{unitName(u)}</button>
               ))}
             </div>
           </div>
@@ -376,7 +404,7 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
               <span className="font-medium text-muted">{currencySymbol(cur, locale)}</span>
             </div>
             {suggested != null && String(suggested) !== price && (
-              <button type="button" className="chip mt-2 min-h-[40px] px-3 text-[14px]" onClick={() => setPrice(String(suggested))}>
+              <button type="button" className="chip mt-2 px-3 text-[14px]" onClick={() => setPrice(String(suggested))}>
                 {t('harvest.lastPrice', { price: m(suggested) })}
               </button>
             )}
@@ -397,7 +425,7 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
               <p className="flex items-baseline justify-between text-[15px] font-bold">{t('harvest.result')}
                 <span className={`num text-[20px] ${Math.max(f.revenue, income) - expense < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(Math.max(f.revenue, income) - expense, cur, locale, { sign: true })}</span>
               </p>
-              <p className="text-[13px] text-faint">{t('harvest.note')}</p>
+              <p className="text-[14px] text-faint">{t('harvest.note')}</p>
             </>
           )}
         </div>

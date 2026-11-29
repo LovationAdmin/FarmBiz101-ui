@@ -65,9 +65,9 @@ export default function Orders() {
               <Picto name="bust-in-silhouette" size={32} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[17px] font-semibold">{o.buyer_name}</p>
-                <p className="text-[13px] text-muted">{new Date(o.created_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+                <p className="text-[14px] text-muted">{new Date(o.created_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${TONE[o.status]}`}>{t(`orders.status.${o.status}` as TKey)}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${TONE[o.status]}`}>{t(`orders.status.${o.status}` as TKey)}</span>
             </div>
             <ul className="flex flex-col gap-1.5">
               {o.items.map((i, k) => (

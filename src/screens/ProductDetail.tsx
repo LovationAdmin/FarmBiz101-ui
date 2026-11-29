@@ -129,7 +129,7 @@ export default function ProductDetail() {
         <div className="grid grid-cols-4 gap-2">
           {actions.map((a) => (
             <button key={a.id} type="button" onClick={() => choose(a)} aria-pressed={action?.id === a.id}
-              className={`tile min-h-[92px] px-1 text-[13px] ${a.tone}`}>
+              className={`tile min-h-[92px] px-1 text-[14px] ${a.tone}`}>
               <Picto name={a.picto} size={36} />{t(a.key)}
             </button>
           ))}
@@ -166,7 +166,7 @@ export default function ProductDetail() {
                   <Picto name={h.picto} size={28} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium">{h.label}</span>
-                    <span className="block text-[13px] text-muted">{dayLabel(h.day, locale, t)}</span>
+                    <span className="block text-[14px] text-muted">{dayLabel(h.day, locale, t)}</span>
                   </span>
                   <span className={`num shrink-0 text-[18px] ${h.tone}`}>{h.delta}</span>
                 </>

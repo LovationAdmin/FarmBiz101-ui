@@ -29,7 +29,7 @@ export function ReminderCard() {
     <section>
       <p className="mb-3 text-[15px] text-muted">{t('remind.help')}</p>
       <div className="grid grid-cols-5 gap-2">
-        <button type="button" disabled={busy} className="tile min-h-[72px] px-1 text-[12px]" aria-pressed={hour === null} onClick={() => choose(null)}>
+        <button type="button" disabled={busy} className="tile min-h-[72px] px-1 text-[14px]" aria-pressed={hour === null} onClick={() => choose(null)}>
           <Picto name="muted-speaker" size={26} />{t('remind.off')}
         </button>
         {HOURS.map((h) => (

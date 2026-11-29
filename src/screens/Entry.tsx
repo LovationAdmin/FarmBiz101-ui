@@ -10,7 +10,7 @@ import { db, type Installment, type PaymentMethod, type Tx } from '@/lib/db';
 import { providersFor } from '@/lib/payments';
 import { planInstallments } from '@/lib/installments';
 import { today, yesterday } from '@/lib/dates';
-import { currencyDecimals, currencySymbol, formatMoney, parseAmount } from '@/lib/money';
+import { currencyDecimals, currencySymbol, formatMoney, parseAmount, typingAmount } from '@/lib/money';
 import { useSession } from '@/lib/session';
 import { deleteTx, newId, restoreTx, saveTx, type TxInput } from '@/lib/sync';
 import { useVoiceHelp } from '@/lib/speak';
@@ -261,7 +261,7 @@ export default function Entry() {
           <div className="min-w-0 flex-1">
             <h1 className={`truncate text-[21px] font-extrabold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
             {!existing && (
-              <p className="flex items-center gap-1.5 text-[13px] text-faint">
+              <p className="flex items-center gap-1.5 text-[14px] text-faint">
                 {[1, 2, 3].map((n) => <span key={n} className={`h-2 w-6 rounded-full ${n <= step ? 'bg-marigold' : 'bg-sunken'}`} />)}
                 <span className="ml-1">{t('entry.step', { n: step })}</span>
               </p>
@@ -306,10 +306,10 @@ export default function Entry() {
                 <legend className="label">{t(income ? 'entry.fromStock' : 'entry.intoStock')}</legend>
                 <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {stockChoices.map((p) => (
-                    <button key={p.id} type="button" aria-pressed={productId === p.id} onClick={() => pickStock(p.id)} className="tile min-h-[92px] min-w-[96px] shrink-0 px-2 text-[13px]">
+                    <button key={p.id} type="button" aria-pressed={productId === p.id} onClick={() => pickStock(p.id)} className="tile min-h-[92px] min-w-[96px] shrink-0 px-2 text-[14px]">
                       <Picto name={p.picto as PictoName} size={32} />
                       <span className="line-clamp-1">{p.name}</span>
-                      <span className="num text-[12px] font-medium text-muted">{p.onHand} {t(`unit.${p.unit}` as TKey)}</span>
+                      <span className="num text-[14px] font-medium text-muted">{p.onHand} {t(`unit.${p.unit}` as TKey)}</span>
                     </button>
                   ))}
                 </div>
@@ -326,7 +326,7 @@ export default function Entry() {
                 <input ref={amountRef} id="amount" autoFocus inputMode="decimal" enterKeyHint="next" autoComplete="off"
                   className={`num min-w-0 flex-1 bg-transparent text-[44px] leading-tight focus:outline-none text-${accent}`}
                   placeholder="0" value={amount}
-                  onChange={(e) => { setAmount(e.target.value.replace(/[^\d\s.,]/g, '')); setError(null); }}
+                  onChange={(e) => { setAmount(typingAmount(e.target.value)); setError(null); }}
                   aria-invalid={error?.field === 'amount'} aria-describedby={error?.field === 'amount' ? 'amount-err' : undefined} />
                 <span className="text-[20px] font-medium text-muted">{currencySymbol(cur, locale)}</span>
               </div>
@@ -343,13 +343,13 @@ export default function Entry() {
                   <div>
                     <label htmlFor="uprice" className="label">{t('entry.unitPrice')}</label>
                     <input id="uprice" inputMode="decimal" className="field num text-[18px]" value={unitPrice} placeholder="0"
-                      onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d\s.,]/g, ''))} />
+                      onChange={(e) => setUnitPrice(typingAmount(e.target.value))} />
                   </div>
                 </div>
                 {error?.field === 'qty' && <p role="alert" className="text-[15px] font-medium text-expense">{error.msg}</p>}
                 <div className="flex flex-wrap gap-2" role="group" aria-label={t('entry.quantity')}>
                   {UNITS.map((u) => (
-                    <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className="chip min-h-[40px] px-3 text-[14px]">{t(`unit.${u}` as TKey)}</button>
+                    <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className="chip px-3 text-[14px]">{t(`unit.${u}` as TKey)}</button>
                   ))}
                 </div>
               </div>
@@ -393,7 +393,7 @@ export default function Entry() {
                   {[{ id: '', picto: 'house' as PictoName }, ...acts].map((a) => {
                     const label = a.id ? t(actLabel(a.id)) : t('entry.wholeFarm');
                     return (
-                      <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id} onClick={() => { setActivity(a.id); setActivityTouched(true); say(label); }} className="tile min-h-[84px] min-w-[84px] shrink-0 px-2 text-[13px]">
+                      <button key={a.id || 'farm'} type="button" aria-pressed={activity === a.id} onClick={() => { setActivity(a.id); setActivityTouched(true); say(label); }} className="tile min-h-[84px] min-w-[84px] shrink-0 px-2 text-[14px]">
                         <Picto name={a.picto} size={30} />
                         <span className="line-clamp-2">{label}</span>
                       </button>
@@ -409,7 +409,7 @@ export default function Entry() {
                 {PAYMENTS.map((p) => (
                   <button key={p.id} type="button" aria-pressed={payment === p.id}
                     onClick={() => { setPayment(p.id); setError(null); say(t(p.key)); }}
-                    className={`tile min-h-[96px] px-1 text-[12px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!bg-harvest-soft !ring-marigold' : ''}`}>
+                    className={`tile min-h-[96px] px-1 text-[14px] ${p.id === 'unpaid' && payment === 'unpaid' ? '!bg-harvest-soft !ring-marigold' : ''}`}>
                     <Picto name={p.picto} size={38} />
                     <span className="leading-tight [overflow-wrap:anywhere]">{t(p.key)}</span>
                   </button>
@@ -418,7 +418,7 @@ export default function Entry() {
               {payment === 'mobile_money' && providers.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('pay.which')}>
                   {providers.map((p) => (
-                    <button key={p.id} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={provider === p.id} onClick={() => { setProvider(p.id); say(p.name); }}>{p.name}</button>
+                    <button key={p.id} type="button" className="chip px-3 text-[14px]" aria-pressed={provider === p.id} onClick={() => { setProvider(p.id); say(p.name); }}>{p.name}</button>
                   ))}
                 </div>
               )}
@@ -436,19 +436,19 @@ export default function Entry() {
                   <p className="label">{t('inst.title')}</p>
                   <div className="flex flex-wrap gap-2">
                     {[1, 2, 3, 4, 6].map((n) => (
-                      <button key={n} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery !== 'harvest' && instCount === n}
+                      <button key={n} type="button" className="chip px-3 text-[14px]" aria-pressed={instEvery !== 'harvest' && instCount === n}
                         onClick={() => { setInstCount(n); if (instEvery === 'harvest') setInstEvery('month'); }}>
                         {n === 1 ? t('inst.none') : t('inst.count', { n })}
                       </button>
                     ))}
-                    <button type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery === 'harvest'} onClick={() => { setInstEvery('harvest'); setInstCount(1); }}>{t('inst.harvest')}</button>
+                    <button type="button" className="chip px-3 text-[14px]" aria-pressed={instEvery === 'harvest'} onClick={() => { setInstEvery('harvest'); setInstCount(1); }}>{t('inst.harvest')}</button>
                   </div>
                   {instCount > 1 && instEvery !== 'harvest' && (
                     <div className="mt-3 flex flex-col gap-3">
                       <div className="flex items-center gap-2 text-[15px]">
                         {t('inst.every')}
                         {(['week', 'month'] as const).map((e) => (
-                          <button key={e} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={instEvery === e} onClick={() => setInstEvery(e)}>{t(`inst.${e}` as TKey)}</button>
+                          <button key={e} type="button" className="chip px-3 text-[14px]" aria-pressed={instEvery === e} onClick={() => setInstEvery(e)}>{t(`inst.${e}` as TKey)}</button>
                         ))}
                       </div>
                       <label className="flex items-center gap-2 text-[15px]">

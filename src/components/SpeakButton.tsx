@@ -7,7 +7,7 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
   if (!canSpeak()) return null;
   return (
     <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); speak(text, lang); }}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken ${className}`}
+      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 active:bg-sunken ${className}`}
       aria-label={t('common.listen')}>
       <Volume2 className="h-5 w-5" strokeWidth={1.75} />
     </button>

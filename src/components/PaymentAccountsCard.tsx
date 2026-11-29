@@ -59,7 +59,7 @@ export function PaymentAccountsCard() {
         <>
           <div className="flex flex-wrap gap-1.5">
             {choices.map((p) => (
-              <button key={p.id} type="button" className="chip min-h-[40px] px-3 text-[14px]" aria-pressed={provider === p.id} onClick={() => setProvider(p.id)}>{p.name}</button>
+              <button key={p.id} type="button" className="chip px-3 text-[14px]" aria-pressed={provider === p.id} onClick={() => setProvider(p.id)}>{p.name}</button>
             ))}
           </div>
           <input className="field num" inputMode={kind === 'phone' ? 'tel' : 'text'} placeholder={t('accounts.account')} value={account}

@@ -121,7 +121,7 @@ export default function Advisor() {
           </ul>
         </section>
 
-        <section aria-labelledby="ask" className="flex flex-col gap-3">
+        {state?.enabled !== false && <section aria-labelledby="ask" className="flex flex-col gap-3">
           <h2 id="ask" className="section-title">{t('advisor.ask')}</h2>
           {blocked ? (
             <p className="rounded-2xl border-2 border-marigold bg-harvest-soft p-4 text-[15px] font-medium">{blocked}</p>
@@ -129,7 +129,7 @@ export default function Advisor() {
             <form onSubmit={ask} className="card flex flex-col gap-3 p-4">
               <div className="flex flex-wrap gap-2">
                 {(['advisor.q1', 'advisor.q2', 'advisor.q3'] as const).map((k) => (
-                  <button key={k} type="button" className="chip min-h-[40px] px-3 text-left text-[14px]" onClick={() => setQuestion(t(k))}>{t(k)}</button>
+                  <button key={k} type="button" className="chip px-3 text-left text-[14px]" onClick={() => setQuestion(t(k))}>{t(k)}</button>
                 ))}
               </div>
               <textarea aria-label={t('advisor.ask')} className="field min-h-[88px] resize-none text-[17px] leading-snug" maxLength={500}
@@ -149,7 +149,7 @@ export default function Advisor() {
             </form>
           )}
           {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
-        </section>
+        </section>}
 
         {!!state?.history.length && (
           <section aria-labelledby="history">
@@ -167,7 +167,7 @@ export default function Advisor() {
             </ul>
           </section>
         )}
-        <p className="text-[13px] leading-relaxed text-faint">{t('advisor.disclaimer')}</p>
+        <p className="text-[14px] leading-relaxed text-faint">{t('advisor.disclaimer')}</p>
       </main>
     </div>
   );

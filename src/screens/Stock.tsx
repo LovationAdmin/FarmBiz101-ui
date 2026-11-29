@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Plus, Store } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { useI18n, type TKey } from '@/i18n';
 import { useStock } from '@/lib/hooks';
 import { formatMoney } from '@/lib/money';
@@ -56,7 +56,7 @@ export default function Stock() {
           </section>
         ))}
         <Link to="/shop" className="card flex min-h-[64px] items-center gap-3 px-4 transition-colors duration-150 active:bg-sunken">
-          <Store className="icon" />
+          <Picto name="convenience-store" size={32} />
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-medium">{t('shop.title')}</span>
             <span className="block truncate text-[14px] text-muted">{t('shop.help')}</span>
