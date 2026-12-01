@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { AddFab } from '@/components/AddFab';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n';
 import { actLabel } from '@/lib/categories';
@@ -21,12 +22,12 @@ export default function Projects() {
   const done = sorted.filter((p) => p.stage === 'done');
 
   return (
-    <div className="pb-[96px]">
+    <div className="pb-[164px]">
+      <AddFab to="/projects/new" label={t('common.add')} />
       <header className="safe-top">
         <div className="pagne-strip pagne-kente" aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center justify-between gap-3 px-4 pt-2">
           <h1 className="min-w-0 truncate text-[26px] font-extrabold tracking-[-0.02em]">{t('proj.title')}</h1>
-          <Link to="/projects/new" className="btn-primary min-h-[44px] shrink-0 whitespace-nowrap px-4 text-[15px]"><Plus className="h-5 w-5" strokeWidth={2.5} />{t('common.add')}</Link>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-4">

@@ -80,11 +80,12 @@ export default function History() {
 
         {!!txs?.length && (
           <>
-            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1 shadow-card">
+            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-[26px] bg-surface p-1 shadow-card">
               {(['list', 'categories', 'activities'] as const).map((k) => (
                 <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}
-                  className={`min-h-[44px] truncate whitespace-nowrap rounded-full px-1 text-[14px] font-bold transition-colors duration-150 ${tab === k ? 'bg-night text-white' : 'text-muted'}`}>
-                  {t(`history.tabs.${k}` as TKey)}
+                  className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-[13px] font-bold leading-tight transition-colors duration-150 ${tab === k ? 'bg-night text-white' : 'text-muted'}`}>
+                  <Picto name={({ list: 'clipboard', categories: 'bar-chart', activities: 'ear-of-corn' } as const)[k]} size={22} />
+                  <span className="max-w-full truncate">{t(`history.tabs.${k}` as TKey)}</span>
                 </button>
               ))}
             </div>

@@ -114,7 +114,7 @@ const fr = {
   'unit.tray': 'plateau',
   'unit.bunch': 'botte',
   'unit.basket': 'panier',
-  'debts.title': 'Crédits',
+  'debts.title': 'On me doit · Je dois',
   'debts.owedToMe': 'On me doit',
   'debts.iOwe': 'Je dois',
   'debts.none': 'Personne ne vous doit rien, et vous ne devez rien.',
