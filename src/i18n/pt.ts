@@ -115,7 +115,7 @@ const pt: Dict = {
   'unit.tray': 'tabuleiro',
   'unit.bunch': 'molho',
   'unit.basket': 'cesto',
-  'debts.title': 'Créditos',
+  'debts.title': 'Devem-me · Devo',
   'debts.owedToMe': 'Devem-me',
   'debts.iOwe': 'Devo',
   'debts.none': 'Ninguém lhe deve nada e não deve nada.',
