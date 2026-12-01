@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, Eye, EyeOff } from 'lucide-react';
-import { useI18n } from '@/i18n';
+import { useI18n, type TKey } from '@/i18n';
 import { useSession } from '@/lib/session';
 import { useOpenTxs, useStock, totals, useMonthTxs } from '@/lib/hooks';
 import { monthLabel, thisMonth } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { categoryOf, catLabel } from '@/lib/categories';
+import type { Draft } from '@/screens/Entry';
 import { setHideAmounts, useHideAmounts } from '@/lib/lock';
 import { getOrders } from '@/lib/shop';
 import { isOverdue, leftToPay } from '@/lib/installments';
@@ -37,6 +39,19 @@ export default function Home() {
   const cur = farm?.currency ?? 'XOF';
   const { income, expense, net, pendingIn, pendingOut } = totals(txs ?? []);
   const m = (n: number) => formatMoney(n, cur, locale);
+  const navigate = useNavigate();
+  // The last entry, ready to note again: at the market the same sale comes back every day.
+  const last = txs?.[0];
+  function again() {
+    if (!last) return;
+    const draft: Draft = {
+      kind: last.kind, category: last.category, amount: last.amount, activity: last.activity,
+      quantity: last.quantity ?? undefined, unit: last.unit, unitPrice: last.unitPrice ?? undefined,
+      paymentMethod: last.paymentMethod, party: last.party, productId: last.productId, provider: last.provider,
+    };
+    say(t('home.again', { what: t(catLabel(last.category)) }));
+    navigate(`/add/${last.kind}`, { state: { draft } });
+  }
 
   useEffect(() => {
     if (!farm || !navigator.onLine) return;
@@ -100,6 +115,21 @@ export default function Home() {
               {t('home.addExpense')}
             </Link>
           </div>
+          {last && (
+            <button type="button" onClick={again}
+              className="flex min-h-[72px] items-center gap-3 rounded-3xl bg-surface p-3 text-left shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${last.kind === 'income' ? 'bg-income-soft' : 'bg-expense-soft'}`}>
+                <Picto name={categoryOf(last.category, last.kind).picto} size={34} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-bold text-muted">↻ {t('home.againShort')}</span>
+                <span className="block truncate text-[16px] font-extrabold">{[t(catLabel(last.category)), last.quantity ? `${last.quantity} ${t(`unit.${last.unit}` as TKey)}` : '', last.party].filter(Boolean).join(' · ')}</span>
+              </span>
+              <span className={`num shrink-0 rounded-2xl px-3 py-2.5 text-[16px] text-white ${last.kind === 'income' ? 'bg-income' : 'bg-expense'}`}>
+                {formatMoney(last.amount, cur, locale, { sign: true })}
+              </span>
+            </button>
+          )}
           <Link to="/say" onClick={() => say(t('say.hint'))}
             className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-surface text-[16px] font-bold shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
             <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
@@ -112,11 +142,11 @@ export default function Home() {
           <Link to="/debts" aria-label={`${t('debts.owedToMe')} ${m(owed)}. ${t('debts.iOwe')} ${m(owing)}`}
             className="grid grid-cols-2 divide-x divide-line/10 rounded-3xl bg-surface shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
             {([['inbox-tray', 'debts.owedToMe', owed, 'text-income'], ['outbox-tray', 'debts.iOwe', owing, 'text-expense']] as const).map(([pic, key, v, tone]) => (
-              <span key={key} className="flex min-h-[76px] items-center gap-2.5 px-4 py-3">
-                <Picto name={pic} size={34} />
+              <span key={key} className="flex min-h-[76px] items-center gap-2 px-3 py-3">
+                <Picto name={pic} size={30} />
                 <span className="min-w-0">
                   <span className="block text-[14px] font-bold text-muted">{t(key)}</span>
-                  <span className={`num block truncate text-[18px] font-extrabold ${v > 0 ? tone : 'text-faint'}`}>{m(v)}</span>
+                  <span className={`num block text-[18px] font-extrabold leading-tight ${v > 0 ? tone : 'text-faint'}`}>{m(v).replace(/[\u00a0\u202f](?=\D*$)/, ' ')}</span>
                 </span>
               </span>
             ))}

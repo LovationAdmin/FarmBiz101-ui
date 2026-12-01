@@ -289,7 +289,7 @@ const fr = {
   'common.copy': 'Copier',
   'common.copied': 'Copié',
   'home.sayLong': 'Dire ou coller un SMS',
-  'entry.step': 'Étape {n} sur 3',
+  'entry.step': 'Étape {n} sur 2',
   'entry.next': 'Suivant',
   'entry.check': 'Vérifier',
   'entry.change': 'Changer',
@@ -667,6 +667,16 @@ const fr = {
   'act.pigs': 'Porcs',
   'act.fish': 'Poissons',
   'act.bees': 'Abeilles',
+  'entry.paid': 'Payé',
+  'entry.notPaid': 'Pas encore payé',
+  'entry.usual': 'Montants habituels',
+  'entry.erase': 'Effacer',
+  'entry.done': 'C’est noté !',
+  'entry.another': 'Noter une autre',
+  'entry.saidIn': '{amount} gagnés, c’est noté',
+  'entry.saidOut': '{amount} dépensés, c’est noté',
+  'home.again': 'Refaire : {what}',
+  'home.againShort': 'Refaire',
 };
 export default fr;
 export type Dict = Record<keyof typeof fr, string>;

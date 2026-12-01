@@ -19,6 +19,7 @@ import { ANIMALS, CROPS } from '@/lib/weather';
 import { useStock } from '@/lib/hooks';
 import { Picto, type PictoName } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
+import { Keypad } from '@/components/Keypad';
 
 import { UNITS } from '@/lib/units';
 export { UNITS };
@@ -35,6 +36,28 @@ export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note
 
 const numText = (n: number | null | undefined) => (n == null ? '' : String(n));
 
+// A short coin sound when an entry is saved: heard without looking at the screen.
+function chime(up: boolean) {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const notes = up ? [880, 1320] : [660, 440];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f;
+      const at = ctx.currentTime + i * 0.12;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.25, at + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.25);
+      o.connect(g).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.26);
+    });
+    setTimeout(() => void ctx.close(), 800);
+  } catch { /* no sound on this phone */ }
+}
+
 // One task owns the whole screen: amount, what for, when, how paid.
 export default function Entry() {
   const { kind: kindParam, id } = useParams();
@@ -46,7 +69,7 @@ export default function Entry() {
   const { farm } = useSession();
   const [existing, setExisting] = useState<Tx | null>(null);
   const [kind, setKind] = useState<Kind>(draft?.kind ?? (kindParam === 'expense' ? 'expense' : 'income'));
-  const [amount, setAmount] = useState(numText(draft?.amount));
+  const [amount, setAmount] = useState(typingAmount(numText(draft?.amount)));
   const [category, setCategory] = useState(draft?.category ?? '');
   const [activity, setActivity] = useState(draft?.activity ?? '');
   const [day, setDay] = useState(draft?.occurredOn ?? today());
@@ -71,11 +94,12 @@ export default function Entry() {
   const product = stock?.find((p) => p.id === productId);
   const [error, setError] = useState<{ field: 'amount' | 'party' | 'qty'; msg: string } | null>(null);
   // Three steps, one question each: what for, how much, then check and save.
-  const [step, setStep] = useState<1 | 2 | 3>(id ? 3 : draft?.category && draft?.amount ? 3 : draft?.category ? 2 : 1);
+  const [step, setStep] = useState<1 | 2 | 3>(id ? 3 : draft?.category ? 2 : 1);
+  // The entry just saved: the screen then shows « C'est noté », with Undo.
+  const [saved, setSaved] = useState<{ id: string; amount: number } | null>(null);
   const [more, setMore] = useState(false);
   // A new entry starts with nothing chosen, so no tile looks already picked.
   const [picked, setPicked] = useState(Boolean(id || draft?.category));
-  const amountRef = useRef<HTMLInputElement>(null);
   const partyRef = useRef<HTMLInputElement>(null);
   const cur = farm?.currency ?? 'XOF';
   const decimals = currencyDecimals(cur);
@@ -87,7 +111,7 @@ export default function Entry() {
         if (!tx || tx.deleted) return navigate('/', { replace: true });
         setExisting(tx);
         setKind(tx.kind);
-        setAmount(String(tx.amount));
+        setAmount(typingAmount(String(tx.amount)));
         setCategory(tx.category);
         setActivity(tx.activity);
         setDay(tx.occurredOn);
@@ -114,6 +138,15 @@ export default function Entry() {
       });
   }, [id, farm, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The amounts this farmer notes most often for this category: one tap instead of typing.
+  const usual = useLiveQuery(async () => {
+    if (!farm || !category) return [] as number[];
+    const rows = await db.txs.orderBy('createdAt').reverse()
+      .filter((x) => x.farmId === farm.id && !x.deleted && x.kind === kind && x.category === category).limit(40).toArray();
+    const counts = new Map<number, number>();
+    rows.forEach((r) => counts.set(r.amount, (counts.get(r.amount) ?? 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a);
+  }, [farm?.id, kind, category]) ?? [];
   const cats = useMemo(() => CATEGORIES.filter((c) => c.kind === kind), [kind]);
   const acts = useMemo(() => ACTIVITIES.filter((a) => farm?.activities.includes(a.id)), [farm]);
   // The production is asked in plain sight, prefilled: the only production of
@@ -172,7 +205,6 @@ export default function Entry() {
     if (!(value > 0)) {
       setError({ field: 'amount', msg: t('entry.amountRequired') });
       say(t('entry.amountRequired'));
-      amountRef.current?.focus();
       return false;
     }
     if (product && income && showQty && qty > 0) {
@@ -190,18 +222,18 @@ export default function Entry() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!farm) return;
-    if (step < 3) { if (step === 2 && amountOk()) setStep(3); return; }
+    if (step === 1) return;
     if (!amountOk()) { setStep(2); return; }
     if (!(value > 0)) {
       setError({ field: 'amount', msg: t('entry.amountRequired') });
       say(t('entry.amountRequired'));
-      amountRef.current?.focus();
       return;
     }
     if (payment === 'unpaid' && income && !party.trim()) {
       setError({ field: 'party', msg: t('entry.partyRequired') });
       say(t('entry.partyRequired'));
-      partyRef.current?.focus();
+      setStep(3);
+      setTimeout(() => partyRef.current?.focus(), 50);
       return;
     }
     // A sale from the stock cannot take more than what is there.
@@ -220,8 +252,9 @@ export default function Entry() {
       : instEvery === 'harvest' && harvestDate ? [{ id: newId(), dueOn: harvestDate, amount: rounded, paidOn: '', method: '' }]
       : instCount > 1 ? planInstallments(rounded, instCount, instEvery === 'week' ? 7 : 0, decimals, firstNow ? today() : '')
       : keptInstallments;
+    const txId = existing?.id ?? newId();
     await saveTx({
-      id: existing?.id ?? newId(), farmId: farm.id, kind, amount: rounded,
+      id: txId, farmId: farm.id, kind, amount: rounded,
       category, note: note.trim(), occurredOn: day, activity,
       quantity: withQty ? qty : null, unit: withQty ? unit : '', unitPrice: withQty && price > 0 ? price : null,
       paymentMethod: payment === 'unpaid' ? 'cash' : payment, party: party.trim(),
@@ -231,11 +264,40 @@ export default function Entry() {
       provider: payment === 'mobile_money' ? provider : '',
       installments,
     });
-    const msg = navigator.onLine ? t('entry.saved') : t('entry.savedOffline');
-    toast.success(msg);
-    say(`${msg}. ${formatMoney(rounded, cur, locale)}`);
-    if (existing) navigate(-1);
-    else navigate('/', { replace: true });
+    if (existing) {
+      toast.success(navigator.onLine ? t('entry.saved') : t('entry.savedOffline'));
+      navigate(-1);
+      return;
+    }
+    // Heard without reading: a sound always, the words when voice help is on.
+    chime(income);
+    say(t(income ? 'entry.saidIn' : 'entry.saidOut', { amount: formatMoney(rounded, cur, locale) }));
+    setSaved({ id: txId, amount: rounded });
+  }
+
+  function another() {
+    setSaved(null);
+    setAmount(''); setQuantity(''); setUnitPrice(''); setShowQty(false); setProductId('');
+    setParty(''); setNote(''); setPayment('cash'); setProvider(''); setDay(today());
+    setInstCount(1); setInstEvery('month'); setHarvestDate(''); setFirstNow(false);
+    setPicked(false); setActivityTouched(false); setError(null); setMore(false);
+    setStep(1);
+  }
+
+  async function undo() {
+    if (!saved) return;
+    await deleteTx(saved.id);
+    toast(t('entry.deleted'));
+    navigate('/', { replace: true });
+  }
+
+  function key(k: string) {
+    setError(null);
+    if (k === 'del') { setAmount((a) => typingAmount(a.replace(/[\s\u00a0\u202f]/g, '').slice(0, -1))); return; }
+    setAmount((a) => {
+      const next = (a + k).replace(/[\s\u00a0\u202f]/g, '');
+      return next.replace(/\D/g, '').length > 12 ? a : typingAmount(next);
+    });
   }
 
   async function remove() {
@@ -247,6 +309,33 @@ export default function Entry() {
 
   const catPicto = cats.find((c) => c.id === category)?.picto ?? cats[0].picto;
   const showParty = payment === 'unpaid';
+
+  if (saved) {
+    const summary = [t(catLabel(category)), showQty && qty > 0 ? `${qty} ${t(`unit.${unit}` as TKey)}` : '', party.trim(), payment === 'unpaid' ? t('entry.notPaid') : t('entry.paid')].filter(Boolean).join(' · ');
+    return (
+      <main className="flex min-h-[100dvh] flex-col bg-bg">
+        <div className={`pagne-strip safe-top ${income ? 'pagne-kente' : 'pagne-bogolan'}`} aria-hidden="true" />
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 pb-4 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3" role="status">
+            <span className={`pop grid h-[136px] w-[136px] place-items-center rounded-full ${income ? 'bg-income-soft' : 'bg-expense-soft'}`}>
+              <Picto name="check-mark-button" size={84} />
+            </span>
+            <h1 className="mt-2 text-[30px] font-extrabold">{t('entry.done')}</h1>
+            <p className={`num text-[36px] leading-tight text-${accent}`}>{formatMoney(saved.amount, cur, locale, { sign: true })}</p>
+            <p className="text-[16px] font-medium text-muted">{summary}</p>
+            {!navigator.onLine && <p className="rounded-2xl bg-harvest-soft px-4 py-2 text-[15px] font-bold">{t('entry.savedOffline')}</p>}
+          </div>
+          <div className="safe-bottom flex w-full flex-col gap-3">
+            <button type="button" onClick={another} autoFocus className={`btn min-h-[60px] w-full text-[18px] font-extrabold text-white ${income ? 'bg-income' : 'bg-expense'}`}>+ {t('entry.another')}</button>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={undo} className="btn-quiet min-h-[56px]">↶ {t('entry.undo')}</button>
+              <button type="button" onClick={() => navigate('/', { replace: true })} className="btn-quiet min-h-[56px]">{t('nav.home')}</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="flex min-h-[100dvh] flex-col bg-bg" noValidate>
@@ -260,9 +349,9 @@ export default function Entry() {
           </button>
           <div className="min-w-0 flex-1">
             <h1 className={`truncate text-[21px] font-extrabold ${income ? 'text-income' : 'text-expense'}`}>{title}</h1>
-            {!existing && (
+            {!existing && step < 3 && (
               <p className="flex items-center gap-1.5 text-[14px] text-faint">
-                {[1, 2, 3].map((n) => <span key={n} className={`h-2 w-6 rounded-full ${n <= step ? 'bg-marigold' : 'bg-sunken'}`} />)}
+                {[1, 2].map((n) => <span key={n} className={`h-2 w-6 rounded-full ${n <= step ? 'bg-marigold' : 'bg-sunken'}`} />)}
                 <span className="ml-1">{t('entry.step', { n: step })}</span>
               </p>
             )}
@@ -276,7 +365,7 @@ export default function Entry() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-6 pt-4">
+      <div className={`mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-6 pt-3 ${step === 2 ? 'gap-3' : 'gap-6'}`}>
         {product && step > 1 && (
           <div className="flex items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3">
             <Picto name={product.picto as PictoName} size={32} />
@@ -316,22 +405,44 @@ export default function Entry() {
               </fieldset>
             )}
             <button type="button" onClick={() => setStep(1)} className="flex items-center gap-3 self-start rounded-full py-1 pl-1 pr-4 transition-colors duration-150 active:bg-sunken">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card"><Picto name={catPicto} size={34} /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-surface shadow-card"><Picto name={catPicto} size={30} /></span>
               <span className="text-[16px] font-bold">{t(catLabel(category || cats[0].id))}</span>
               <span className="text-[14px] font-bold text-brand">{t('entry.change')}</span>
             </button>
             <div>
-              <label htmlFor="amount" className="mb-3 block text-[30px] font-extrabold tracking-[-0.02em]">{t('entry.amount')}</label>
-              <div className={`flex items-baseline gap-2 rounded-3xl border-2 bg-surface px-5 py-4 transition-colors duration-150 ${error?.field === 'amount' ? 'border-expense' : 'border-line/[0.14] focus-within:border-brand'}`}>
-                <input ref={amountRef} id="amount" autoFocus inputMode="decimal" enterKeyHint="next" autoComplete="off"
-                  className={`num min-w-0 flex-1 bg-transparent text-[44px] leading-tight focus:outline-none text-${accent}`}
-                  placeholder="0" value={amount}
-                  onChange={(e) => { setAmount(typingAmount(e.target.value)); setError(null); }}
-                  aria-invalid={error?.field === 'amount'} aria-describedby={error?.field === 'amount' ? 'amount-err' : undefined} />
-                <span className="text-[20px] font-medium text-muted">{currencySymbol(cur, locale)}</span>
+              <p id="amount-label" className="sr-only">{t('entry.amount')}</p>
+              <div role="status" aria-labelledby="amount-label" className={`flex flex-col items-center rounded-3xl border-[3px] bg-surface px-5 py-2 ${error?.field === 'amount' ? 'border-expense' : income ? 'border-income' : 'border-expense'}`}>
+                <span className={`num max-w-full truncate text-[44px] leading-tight ${amount ? `text-${accent}` : 'text-faint'}`}>{amount || '0'}</span>
+                <span className="text-[17px] font-bold text-muted">{currencySymbol(cur, locale)}</span>
               </div>
               {error?.field === 'amount' && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-medium text-expense">{error.msg}</p>}
             </div>
+            {usual.length > 0 && (
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label={t('entry.usual')}>
+                {usual.map((u) => {
+                  const on = value === u;
+                  return (
+                    <button key={u} type="button" aria-pressed={on} className="chip num shrink-0 whitespace-nowrap"
+                      onClick={() => { setAmount(typingAmount(String(u))); setShowQty(false); setError(null); say(formatMoney(u, cur, locale)); }}>
+                      {formatMoney(u, cur, locale)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-sunken p-1" role="group" aria-label={t('entry.payment')}>
+              {([['cash', 'dollar-banknote', 'entry.paid'], ['unpaid', 'hourglass-not-done', 'entry.notPaid']] as const).map(([p, pic, k]) => {
+                const on = p === 'unpaid' ? payment === 'unpaid' : payment !== 'unpaid';
+                return (
+                  <button key={p} type="button" aria-pressed={on}
+                    onClick={() => { if (!(p === 'cash' && on)) setPayment(p); setError(null); say(t(k)); }}
+                    className={`flex min-h-[52px] items-center justify-center gap-2 rounded-full px-2 text-[15px] font-bold leading-tight transition-colors duration-150 ${on ? (p === 'unpaid' ? 'bg-harvest-soft text-ink shadow-card ring-2 ring-marigold' : 'bg-surface text-ink shadow-card') : 'text-muted'}`}>
+                    <Picto name={pic} size={24} />{t(k)}
+                  </button>
+                );
+              })}
+            </div>
+            <Keypad onKey={key} decimals={decimals} />
             {showQty ? (
               <div className="flex flex-col gap-3 rounded-2xl border border-line/[0.08] bg-surface p-4">
                 <div className="grid grid-cols-2 gap-3">
@@ -358,6 +469,9 @@ export default function Entry() {
                 <Picto name="basket" size={20} />{t('entry.addQuantity')}
               </button>
             )}
+            <button type="button" onClick={() => { if (amountOk()) setStep(3); }} className="btn-ghost self-center text-[16px] text-brand">
+              {t('entry.more')}
+            </button>
           </>
         )}
 
@@ -500,7 +614,7 @@ export default function Entry() {
         <div className="safe-bottom sticky bottom-0 bg-bg/95 backdrop-blur">
           <div className="mx-auto max-w-xl px-4 py-3">
             <button className={`btn w-full min-h-[60px] text-[18px] font-extrabold text-white ${income ? 'bg-income active:bg-income/90' : 'bg-expense active:bg-expense/90'}`}>
-              {step === 2 ? t('entry.next') : `${t('entry.save')}${value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}`}
+              {`${t('entry.save')}${value > 0 ? ` · ${formatMoney(value, cur, locale)}` : ''}`}
             </button>
           </div>
         </div>
