@@ -21,6 +21,7 @@ import { SpeakButton } from '@/components/SpeakButton';
 import { SyncBadge } from '@/components/SyncBadge';
 import { TxRow } from '@/components/TxRow';
 import { WeatherCard } from '@/components/WeatherCard';
+import { FarmToday } from '@/components/FarmToday';
 
 // One idea: what is left this month. One gesture: note money in or out.
 // Everything else waits on its own screen; at most one thing to look at here.
@@ -47,7 +48,7 @@ export default function Home() {
     const draft: Draft = {
       kind: last.kind, category: last.category, amount: last.amount, activity: last.activity,
       quantity: last.quantity ?? undefined, unit: last.unit, unitPrice: last.unitPrice ?? undefined,
-      paymentMethod: last.paymentMethod, party: last.party, productId: last.productId, provider: last.provider,
+      paymentMethod: last.paymentMethod, party: last.party, productId: last.productId, projectId: last.projectId, provider: last.provider,
     };
     say(t('home.again', { what: t(catLabel(last.category)) }));
     navigate(`/add/${last.kind}`, { state: { draft } });
@@ -135,6 +136,8 @@ export default function Home() {
             <Picto name="studio-microphone" size={28} />{t('home.sayLong')}
           </Link>
         </section>
+
+        <FarmToday />
 
         {(owed > 0 || owing > 0) && (
           // Always in the same place, so the farmer knows where to look: who

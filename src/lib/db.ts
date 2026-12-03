@@ -24,6 +24,7 @@ export type Tx = {
   open: 0 | 1; // 1 = credit sale or purchase not paid yet
   paidOn: string | null;
   productId: string; // sale out of / purchase into this stock product, or ''
+  projectId: string; // the crop project (season) it belongs to, or ''
   provider: string; // real operator: wave, orange_money, mpesa, pix, upi…
   installments: Installment[]; // paid in several times
   createdAt: number;
@@ -147,6 +148,8 @@ class FarmDB extends Dexie {
       tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.expectedYield ??= null; p.yieldUnit ??= 'bag'; p.expectedPrice ??= null; }));
     this.version(7).upgrade((tr) =>
       tr.table('team').toCollection().modify((m: Partial<Member>) => { m.appAccess ??= 0; }));
+    this.version(8).upgrade((tr) =>
+      tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.projectId ??= ''; }));
   }
 }
 
