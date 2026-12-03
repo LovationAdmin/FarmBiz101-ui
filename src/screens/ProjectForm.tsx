@@ -8,6 +8,7 @@ import { cropLabel, cropsName, cropsOf } from '@/lib/crops';
 import { db, type CropProject } from '@/lib/db';
 import { today } from '@/lib/dates';
 import { currencySymbol, parseAmount } from '@/lib/money';
+import { api, type Farm } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { deleteProject, newId, saveProject } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
@@ -18,9 +19,12 @@ export default function ProjectForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, locale } = useI18n();
-  const { farm } = useSession();
+  const { farm, setFarm } = useSession();
   const existing = useLiveQuery(() => (id ? db.projects.get(id) : undefined), [id]);
-  const acts = farm?.activities?.length ? ACTIVITIES.filter((a) => farm.activities.includes(a.id)) : ACTIVITIES;
+  // The farm's own productions first; the others one tap away.
+  const mine = farm?.activities?.length ? ACTIVITIES.filter((a) => farm.activities.includes(a.id)) : ACTIVITIES;
+  const others = ACTIVITIES.filter((a) => !mine.includes(a));
+  const [more, setMore] = useState(false);
   const [activity, setActivity] = useState('');
   const [crops, setCrops] = useState<string[]>([]);
   const [name, setName] = useState('');
@@ -34,7 +38,7 @@ export default function ProjectForm() {
 
   useEffect(() => {
     if (!existing) return;
-    setActivity(existing.activity); setCrops(existing.crops ?? []); setName(existing.name); setNamed(true); setStartedOn(existing.startedOn);
+    setActivity(existing.activity); setCrops(existing.crops ?? []); if (others.some((a) => a.id === existing.activity)) setMore(true); setName(existing.name); setNamed(true); setStartedOn(existing.startedOn);
     setHarvestOn(existing.harvestOn ?? ''); setArea(existing.area != null ? String(existing.area) : ''); setAreaUnit(existing.areaUnit);
     setBudget(existing.budget != null ? String(existing.budget) : '');
   }, [existing]);
@@ -68,6 +72,10 @@ export default function ProjectForm() {
       budget: budget ? parseAmount(budget) : null, note: existing?.note ?? '',
       expectedYield: existing?.expectedYield ?? null, yieldUnit: existing?.yieldUnit ?? 'bag', expectedPrice: existing?.expectedPrice ?? null, budgetLines: existing?.budgetLines ?? {}, crops,
     });
+    // A new production for this farm joins its list (entries, accounts…).
+    if (farm.activities?.length && !farm.activities.includes(activity)) {
+      api<Farm>('PATCH', `/farms/${farm.id}`, { activities: [...farm.activities, activity] }).then(setFarm).catch(() => {});
+    }
     navigate(`/projects/${pid}`, { replace: true });
   }
 
@@ -87,12 +95,30 @@ export default function ProjectForm() {
         <fieldset>
           <legend className="mb-3 text-[24px] font-extrabold tracking-[-0.02em]">{t('proj.what')}</legend>
           <div className="grid grid-cols-3 gap-2.5">
-            {acts.map((a) => (
+            {mine.map((a) => (
               <button key={a.id} type="button" className="tile min-h-[96px]" aria-pressed={activity === a.id} onClick={() => pick(a.id)}>
                 <Picto name={a.picto} size={42} /><span className="line-clamp-2">{t(actLabel(a.id))}</span>
               </button>
             ))}
+            {others.length > 0 && !more && (
+              <button type="button" className="tile min-h-[96px] border-2 border-dashed border-line/[0.15] bg-transparent shadow-none" aria-expanded={false} onClick={() => setMore(true)}>
+                <Picto name="plus" size={36} /><span className="line-clamp-2">{t('proj.moreActs')}</span>
+              </button>
+            )}
           </div>
+          {more && others.length > 0 && (
+            <div className="sheet-up mt-4">
+              <p className="mb-2 text-[14px] font-bold text-muted">{t('proj.otherActs')}</p>
+              <div className="grid grid-cols-3 gap-2.5">
+                {others.map((a) => (
+                  <button key={a.id} type="button" className="tile min-h-[96px]" aria-pressed={activity === a.id} onClick={() => pick(a.id)}>
+                    <Picto name={a.picto} size={42} /><span className="line-clamp-2">{t(actLabel(a.id))}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {more && others.some((a) => a.id === activity) && <p className="mt-2 text-[14px] text-muted">{t('proj.joinsFarm')}</p>}
         </fieldset>
         {choices.length > 1 && (
           <fieldset className="sheet-up">
