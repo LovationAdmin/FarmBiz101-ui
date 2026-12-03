@@ -1,3 +1,4 @@
+import { SheetSelect } from '@/components/Sheet';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
@@ -103,10 +104,8 @@ export default function Farm() {
                 <ActivityPicker value={activities} onChange={setActivities} />
               </fieldset>
               <div>
-                <label className="label" htmlFor="fcur">{t('onb.currency')}</label>
-                <select id="fcur" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                  {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <span className="label">{t('onb.currency')}</span>
+                <SheetSelect id="fcur" label={t('onb.currency')} value={currency} options={CURRENCIES.map((c) => ({ value: c, label: c }))} onChange={setCurrency} />
               </div>
               <button className="btn-primary w-full" disabled={busy || !online || !farmName.trim()}>{t('farm.save')}</button>
             </form>

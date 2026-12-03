@@ -148,7 +148,7 @@ export default function Advisor() {
               {state && <p className="text-center text-[14px] text-muted">{t('advisor.left', { n: state.left })}</p>}
             </form>
           )}
-          {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
+          {error && <p role="alert" className="alert-error">{error}</p>}
         </section>}
 
         {!!state?.history.length && (

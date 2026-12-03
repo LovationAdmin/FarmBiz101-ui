@@ -51,11 +51,11 @@ export default function Orders() {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <Picto name="receipt" size={30} />
-          <h1 className="flex-1 text-[20px] font-semibold">{t('orders.title')}</h1>
+          <h1 className="flex-1 text-[20px] font-extrabold">{t('orders.title')}</h1>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-2">
-        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
+        {error && <p role="alert" className="alert-error">{error}</p>}
         {orders && orders.length === 0 && (
           <div className="card flex items-center gap-3 p-4"><Picto name="convenience-store" size={40} /><p className="text-[15px] text-muted">{t('orders.none')}</p></div>
         )}

@@ -1,3 +1,4 @@
+import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { AddFab } from '@/components/AddFab';
@@ -18,6 +19,7 @@ export default function Stock() {
     .map((k) => ({ kind: k, items: (stock ?? []).filter((p) => p.kind === k) }))
     .filter((g) => g.items.length);
 
+  const lowCount = (stock ?? []).filter(isLow).length;
   return (
     <div className="pb-[164px]">
       <AddFab to="/stock/new" label={t('common.add')} />
@@ -28,6 +30,9 @@ export default function Stock() {
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-8 px-4 pt-4">
+        {lowCount > 0 && (
+          <p role="status" className="alert-warn"><AlertTriangle className="h-6 w-6 shrink-0" strokeWidth={2.5} aria-hidden="true" />{t('stock.lowCount', { n: lowCount })}</p>
+        )}
         {stock && stock.length === 0 && (
           <div className="flex flex-col items-center gap-4 pt-8 text-center">
             <Picto name="basket" size={72} />
@@ -41,11 +46,11 @@ export default function Stock() {
               {g.items.map((p) => (
                 <li key={p.id}>
                   <Link to={`/stock/${p.id}`} className="flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors duration-150 active:bg-sunken">
-                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-soft"><Picto name={p.picto as PictoName} size={40} /></span>
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name={p.picto as PictoName} size={42} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] font-bold">{p.name}</span>
                       <span className="block truncate text-[14px] text-muted">
-                        {isLow(p) ? <span className="font-medium text-harvest">{t('stock.low')}</span> : p.price != null && p.onHand > 0 ? <span className="num">{formatMoney(p.onHand * p.price, cur, locale)}</span> : '\u00a0'}
+                        {isLow(p) ? <span className="inline-flex items-center gap-1 rounded-full bg-harvest-soft px-2 py-0.5 text-[13px] font-extrabold text-ink">⚠ {t('stock.low')}</span> : p.price != null && p.onHand > 0 ? <span className="num">{formatMoney(p.onHand * p.price, cur, locale)}</span> : '\u00a0'}
                       </span>
                     </span>
                     <span className="num shrink-0 text-[20px]">{p.onHand} <span className="text-[14px] font-normal text-muted">{t(`unit.${p.unit}` as TKey)}</span></span>

@@ -19,6 +19,7 @@ const fr = {
   'proj.late': 'En retard',
   'proj.overShort': 'Budget dépassé',
   'proj.days': '{n} j',
+  'stock.lowCount': '{n} produit(s) bientôt épuisé(s)',
   'code.title': 'Entrez le code reçu',
   'code.sentTo': 'Code envoyé par SMS au {phone}',
   'code.change': 'Changer de numéro',

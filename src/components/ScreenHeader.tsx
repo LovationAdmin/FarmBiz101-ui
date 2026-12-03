@@ -11,14 +11,14 @@ export function ScreenHeader({ title, back = -1, actions, motif = 'kente' }: { t
   return (
     <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
       <div className={`pagne-strip pagne-${motif}`} aria-hidden="true" />
-      <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
+      <div className="mx-auto flex min-h-[64px] max-w-xl items-center gap-1 px-3">
         {back !== null && (
           <button type="button" onClick={() => (back === -1 ? navigate(-1) : navigate(back))}
-            className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken" aria-label={t('common.back')}>
-            <ArrowLeft className="h-6 w-6" strokeWidth={2.25} />
+            className="mr-1 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-line/[0.12] bg-surface transition-transform duration-150 active:scale-95" aria-label={t('common.back')}>
+            <ArrowLeft className="h-6 w-6" strokeWidth={2.5} />
           </button>
         )}
-        <h1 className={`min-w-0 flex-1 truncate text-[21px] font-extrabold ${back === null ? 'px-2' : ''}`}>{title}</h1>
+        <h1 className={`min-w-0 flex-1 truncate text-[23px] font-extrabold tracking-[-0.02em] ${back === null ? 'px-2' : ''}`}>{title}</h1>
         {actions}
       </div>
     </header>

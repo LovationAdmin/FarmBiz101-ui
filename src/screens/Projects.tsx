@@ -34,7 +34,7 @@ export default function Projects() {
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-4">
         {late > 0 && (
-          <p role="status" className="flex items-center gap-3 rounded-2xl bg-expense-soft p-3 text-[16px] font-bold text-expense">
+          <p role="status" className="alert-late">
             <AlertTriangle className="h-6 w-6 shrink-0" strokeWidth={2.5} aria-hidden="true" />{t('proj.lateCount', { n: late })}
           </p>
         )}

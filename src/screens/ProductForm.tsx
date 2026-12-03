@@ -85,7 +85,7 @@ export default function ProductForm() {
         <button type="button" onClick={() => (picto && !id ? setPicto('') : navigate(-1))} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.back')}>
           <ArrowLeft className="h-6 w-6" />
         </button>
-        <h1 className="flex-1 text-[20px] font-semibold">{picto ? name || t('stock.add') : t('stock.pick')}</h1>
+        <h1 className="flex-1 text-[20px] font-extrabold">{picto ? name || t('stock.add') : t('stock.pick')}</h1>
       </div>
     </header>
   );

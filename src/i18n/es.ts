@@ -20,6 +20,7 @@ const es: Dict = {
   'proj.late': 'Atrasada',
   'proj.overShort': 'Presupuesto superado',
   'proj.days': '{n} d',
+  'stock.lowCount': '{n} producto(s) por agotarse',
   'code.title': 'Escribe el código recibido',
   'code.sentTo': 'Código enviado por SMS al {phone}',
   'code.change': 'Cambiar de número',

@@ -112,7 +112,7 @@ export default function PublicShop() {
             <section className="hero-gradient flex items-center gap-3 rounded-3xl p-5 text-white">
               <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/90"><Picto name="man-farmer" size={44} /></span>
               <div className="min-w-0">
-                <h1 className="text-[22px] font-semibold leading-tight">{shop.name}</h1>
+                <h1 className="text-[22px] font-extrabold leading-tight">{shop.name}</h1>
                 {shop.message && <p className="mt-1 text-[15px] text-white/90">{shop.message}</p>}
               </div>
             </section>
@@ -129,7 +129,7 @@ export default function PublicShop() {
               </>
             ) : (
               <>
-                {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
+                {error && <p role="alert" className="alert-error">{error}</p>}
                 {shop.items.length === 0 && <div className="card flex items-center gap-3 p-5"><Picto name="basket" size={40} /><p className="text-[16px] text-muted">{t('pub.empty')}</p></div>}
                 <ul className="flex flex-col gap-3">
                   {shop.items.map((i) => {
