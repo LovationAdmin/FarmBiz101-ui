@@ -7,7 +7,7 @@ import { useVoiceHelp } from '@/lib/speak';
 export function AddFab({ to, label }: { to: string; label: string }) {
   const say = useVoiceHelp();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-20">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom,0px))] z-20">
       <div className="mx-auto flex max-w-xl justify-end px-4">
         <Link to={to} onClick={() => say(label)}
           className="btn-primary pointer-events-auto min-h-[60px] rounded-full px-6 text-[17px] font-extrabold shadow-[0_8px_20px_-6px_rgb(27_27_58/0.45)]">
