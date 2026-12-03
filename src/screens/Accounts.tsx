@@ -11,6 +11,7 @@ import { useSession } from '@/lib/session';
 import { hasPulled, pullMonth } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
+import { Balance } from '@/components/Balance';
 
 // The farm's books over any period: what a farmer used to keep in Excel.
 export default function Accounts() {
@@ -161,6 +162,9 @@ export default function Accounts() {
           )}
           {months.length > 3 && <p className="mt-2 text-[13px] text-muted">{t('acc.scroll')}</p>}
         </section>
+
+        <h2 className="section-title -mb-2 px-4 pt-2">{t('bal.title')}</h2>
+        <Balance txs={txs ?? []} months={months} />
 
         <div className="flex flex-col gap-3 px-4">
           <Link to="/history" className="card flex min-h-[68px] items-center gap-3 px-4 active:scale-[0.99]">
