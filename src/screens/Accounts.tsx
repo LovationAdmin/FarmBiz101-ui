@@ -12,6 +12,8 @@ import { hasPulled, pullMonth } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
 import { SpeakButton } from '@/components/SpeakButton';
 import { Balance } from '@/components/Balance';
+import { ExpenseBreakdown } from '@/components/ExpenseBreakdown';
+import { shiftMonth } from '@/lib/dates';
 
 // The farm's books over any period: what a farmer used to keep in Excel.
 export default function Accounts() {
@@ -22,6 +24,8 @@ export default function Accounts() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const months = useMemo(() => periodMonths(period), [period]);
+  // The period just before, as long: to say what went up or down.
+  const prevMonths = useMemo(() => months.map((m) => shiftMonth(m, -months.length)), [months]);
   const cur = farm?.currency ?? 'XOF';
   const fid = farm?.id;
   const scroller = useRef<HTMLDivElement>(null);
@@ -31,17 +35,21 @@ export default function Accounts() {
   // Months never opened on this phone come from the server first.
   useEffect(() => {
     if (!fid || !online) return;
-    const missing = months.filter((m) => !hasPulled(fid, m));
+    const missing = [...months, ...prevMonths].filter((m) => !hasPulled(fid, m));
     if (!missing.length) return;
     let alive = true;
     setLoading(true);
     (async () => { for (const m of missing) await pullMonth(fid, m).catch(() => {}); })().finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [fid, months, online]);
+  }, [fid, months, prevMonths, online]);
 
   const txs = useLiveQuery(
     () => (fid ? db.txs.where('[farmId+month]').between([fid, months[0]], [fid, months[months.length - 1]], true, true).filter((x) => !x.deleted).toArray() : []),
     [fid, months[0], months[months.length - 1]],
+  );
+  const prev = useLiveQuery(
+    () => (fid ? db.txs.where('[farmId+month]').between([fid, prevMonths[0]], [fid, prevMonths[prevMonths.length - 1]], true, true).filter((x) => !x.deleted).toArray() : []),
+    [fid, prevMonths[0], prevMonths[prevMonths.length - 1]],
   );
   const tab = useMemo(() => monthlyTable(txs ?? [], months), [txs, months]);
   // Open the table on the latest months, like the end of the spreadsheet.
@@ -162,6 +170,8 @@ export default function Accounts() {
           )}
           {months.length > 3 && <p className="mt-2 text-[13px] text-muted">{t('acc.scroll')}</p>}
         </section>
+
+        <ExpenseBreakdown txs={txs ?? []} prev={prev ?? []} hasPrev={!!prev?.length} />
 
         <h2 className="section-title -mb-2 px-4 pt-2">{t('bal.title')}</h2>
         <Balance txs={txs ?? []} months={months} />

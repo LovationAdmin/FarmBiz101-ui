@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import type { ServerTask } from '@/lib/api';
 import { today } from '@/lib/dates';
-import { activityPicto, initials, STAGE_PICTO, stageLabel, TASK_PRESETS } from '@/lib/projects';
+import { initials, STAGE_PICTO, stageLabel, TASK_PRESETS } from '@/lib/projects';
+import { projectPicto } from '@/lib/crops';
 import { useSession } from '@/lib/session';
 import { useVoiceHelp } from '@/lib/speak';
 import { newId } from '@/lib/sync';
@@ -137,7 +138,7 @@ export default function Work() {
                       {x.due_on && <span className={late ? 'font-bold text-expense' : ''}>{late ? `${t('inst.overdue')} · ` : ''}{date(x.due_on)}</span>}
                     </span>
                     <span className="flex items-center gap-1.5 text-[14px] text-muted">
-                      {p && <><Picto name={activityPicto(p.activity)} size={16} />{p.name}</>}
+                      {p && <><Picto name={projectPicto(p)} size={16} />{p.name}</>}
                       {manager && who && <span className="ml-1 grid h-6 w-6 place-items-center rounded-full bg-sky text-[10px] font-extrabold text-white">{initials(who.name)}</span>}
                     </span>
                   </span>
@@ -170,7 +171,7 @@ export default function Work() {
             <ul className="list">
               {data.projects.map((p) => (
                 <li key={p.id} className="flex min-h-[64px] items-center gap-3 px-4 py-2">
-                  <Picto name={activityPicto(p.activity)} size={34} />
+                  <Picto name={projectPicto(p)} size={34} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-bold">{p.name}</span>
                     <span className="flex items-center gap-1 text-[14px] text-muted"><Picto name={STAGE_PICTO[p.stage]} size={16} />{t(stageLabel(p.stage))}</span>

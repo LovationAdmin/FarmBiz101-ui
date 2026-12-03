@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useI18n } from '@/i18n';
 import { removePin, setPin, usePinSet } from '@/lib/lock';
 import { disableReminder, enableReminder, reminderHour } from '@/lib/reminder';
+import { useSession } from '@/lib/session';
 import { Picto } from './Picto';
 import { PinPad } from './PinPad';
 
@@ -12,10 +13,11 @@ export function ReminderCard() {
   const { t } = useI18n();
   const [hour, setHour] = useState<number | null>(reminderHour);
   const [busy, setBusy] = useState(false);
+  const { user } = useSession();
   async function choose(h: number | null) {
     setBusy(true);
     try {
-      if (h === null) { await disableReminder(); setHour(null); return; }
+      if (h === null) { await disableReminder((user?.report_every ?? 'month') !== 'off' || user?.budget_alert !== false); setHour(null); return; }
       const r = await enableReminder(h);
       if (r === 'ok') { setHour(h); toast.success(t('remind.on', { h })); }
       else toast.error(t(r === 'denied' ? 'remind.denied' : 'remind.unavailable'));

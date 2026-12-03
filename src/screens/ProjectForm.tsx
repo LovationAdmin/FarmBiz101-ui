@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
 import { ACTIVITIES, actLabel } from '@/lib/categories';
+import { cropLabel, cropsName, cropsOf } from '@/lib/crops';
 import { db, type CropProject } from '@/lib/db';
 import { today } from '@/lib/dates';
 import { currencySymbol, parseAmount } from '@/lib/money';
@@ -21,6 +22,7 @@ export default function ProjectForm() {
   const existing = useLiveQuery(() => (id ? db.projects.get(id) : undefined), [id]);
   const acts = farm?.activities?.length ? ACTIVITIES.filter((a) => farm.activities.includes(a.id)) : ACTIVITIES;
   const [activity, setActivity] = useState('');
+  const [crops, setCrops] = useState<string[]>([]);
   const [name, setName] = useState('');
   const [named, setNamed] = useState(false);
   const [startedOn, setStartedOn] = useState(today());
@@ -32,16 +34,27 @@ export default function ProjectForm() {
 
   useEffect(() => {
     if (!existing) return;
-    setActivity(existing.activity); setName(existing.name); setNamed(true); setStartedOn(existing.startedOn);
+    setActivity(existing.activity); setCrops(existing.crops ?? []); setName(existing.name); setNamed(true); setStartedOn(existing.startedOn);
     setHarvestOn(existing.harvestOn ?? ''); setArea(existing.area != null ? String(existing.area) : ''); setAreaUnit(existing.areaUnit);
     setBudget(existing.budget != null ? String(existing.budget) : '');
   }, [existing]);
 
+  const year = new Date(startedOn + 'T12:00').getFullYear();
+  const autoName = (a: string, cs: string[]) => `${cs.length ? cropsName(cs, t) : t(actLabel(a))} ${year}`;
+
   function pick(a: string) {
-    setActivity(a);
+    const kept = a === activity ? crops : [];
+    setActivity(a); setCrops(kept);
     setError('');
-    if (!named) setName(`${t(actLabel(a))} ${new Date(startedOn + 'T12:00').getFullYear()}`);
+    if (!named) setName(autoName(a, kept));
   }
+
+  function toggleCrop(c: string) {
+    const next = crops.includes(c) ? crops.filter((x) => x !== c) : [...crops, c];
+    setCrops(next);
+    if (!named) setName(autoName(activity, next));
+  }
+  const choices = activity ? cropsOf(activity) : [];
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -53,7 +66,7 @@ export default function ProjectForm() {
       id: pid, farmId: farm.id, name: name.trim(), activity, stage: existing?.stage ?? 'prepare',
       area: area ? parseAmount(area) : null, areaUnit, startedOn, harvestOn: harvestOn || null, endedOn: existing?.endedOn ?? null,
       budget: budget ? parseAmount(budget) : null, note: existing?.note ?? '',
-      expectedYield: existing?.expectedYield ?? null, yieldUnit: existing?.yieldUnit ?? 'bag', expectedPrice: existing?.expectedPrice ?? null, budgetLines: existing?.budgetLines ?? {},
+      expectedYield: existing?.expectedYield ?? null, yieldUnit: existing?.yieldUnit ?? 'bag', expectedPrice: existing?.expectedPrice ?? null, budgetLines: existing?.budgetLines ?? {}, crops,
     });
     navigate(`/projects/${pid}`, { replace: true });
   }
@@ -81,6 +94,26 @@ export default function ProjectForm() {
             ))}
           </div>
         </fieldset>
+        {choices.length > 1 && (
+          <fieldset className="sheet-up">
+            <div className="mb-1 flex items-baseline justify-between gap-3">
+              <legend className="text-[20px] font-extrabold tracking-[-0.01em]">{t('proj.which')}</legend>
+              {crops.length > 0 && <span className="shrink-0 rounded-full bg-income-soft px-3 py-1 text-[13px] font-extrabold text-income">{t('proj.picked', { n: crops.length })}</span>}
+            </div>
+            <p className="mb-3 text-[14px] text-muted">{t('proj.whichHelp')}</p>
+            <div className="grid grid-cols-3 gap-2.5">
+              {choices.map((c) => {
+                const on = crops.includes(c.id);
+                return (
+                  <button key={c.id} type="button" className="tile relative min-h-[92px]" aria-pressed={on} onClick={() => toggleCrop(c.id)}>
+                    {on && <span className="pop absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-income text-white" aria-hidden="true"><Check className="h-4 w-4" strokeWidth={3.5} /></span>}
+                    <Picto name={c.picto} size={38} /><span className="line-clamp-2 text-[14px]">{t(cropLabel(c.id))}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
         <div>
           <label htmlFor="pname" className="label">{t('proj.name')}</label>
           <input id="pname" className="field" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); setNamed(true); setError(''); }} />
