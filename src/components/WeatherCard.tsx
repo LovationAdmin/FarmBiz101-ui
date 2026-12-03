@@ -33,7 +33,7 @@ export function WeatherCard() {
           finally { setBusy(false); }
         }}
         className="card flex min-h-[72px] items-center gap-3 px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sky/15"><Picto name="sun-behind-small-cloud" size={34} /></span>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-sky/15"><Picto name="sun-behind-small-cloud" size={34} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-bold">{t('wx.title')}</span>
           <span className="block text-[14px] text-muted">{t('wx.locate')}</span>

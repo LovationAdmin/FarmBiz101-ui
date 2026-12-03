@@ -343,7 +343,7 @@ export default function Entry() {
         <div className={`pagne-strip ${income ? 'pagne-kente' : 'pagne-bogolan'}`} aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-1 px-2">
           <button type="button" onClick={() => (step > 1 && !existing ? setStep((step - 1) as 1 | 2) : navigate(-1))}
-            className="grid h-11 w-11 place-items-center rounded-full transition-colors duration-150 active:bg-sunken"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-line/[0.12] bg-surface transition-transform duration-150 active:scale-95"
             aria-label={step > 1 && !existing ? t('common.back') : t('common.close')}>
             {step > 1 && !existing ? <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={1.75} /> : <X className="h-[22px] w-[22px]" strokeWidth={1.75} />}
           </button>
@@ -415,7 +415,7 @@ export default function Entry() {
                 <span className={`num max-w-full truncate text-[44px] leading-tight ${amount ? `text-${accent}` : 'text-faint'}`}>{amount || '0'}</span>
                 <span className="text-[17px] font-bold text-muted">{currencySymbol(cur, locale)}</span>
               </div>
-              {error?.field === 'amount' && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-medium text-expense">{error.msg}</p>}
+              {error?.field === 'amount' && <p id="amount-err" role="alert" className="mt-2 text-[15px] font-bold text-expense">{error.msg}</p>}
             </div>
             {usual.length > 0 && (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label={t('entry.usual')}>
@@ -457,7 +457,7 @@ export default function Entry() {
                       onChange={(e) => setUnitPrice(typingAmount(e.target.value))} />
                   </div>
                 </div>
-                {error?.field === 'qty' && <p role="alert" className="text-[15px] font-medium text-expense">{error.msg}</p>}
+                {error?.field === 'qty' && <p role="alert" className="text-[15px] font-bold text-expense">{error.msg}</p>}
                 <div className="flex flex-wrap gap-2" role="group" aria-label={t('entry.quantity')}>
                   {UNITS.map((u) => (
                     <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className="chip px-3 text-[14px]">{t(`unit.${u}` as TKey)}</button>
@@ -544,7 +544,7 @@ export default function Entry() {
                   <label htmlFor="party" className="label">{income ? t('entry.partyIncome') : t('entry.partyExpense')}</label>
                   <input ref={partyRef} id="party" className={`field ${error?.field === 'party' ? '!border-expense' : ''}`} placeholder={t('entry.partyPh')}
                     value={party} onChange={(e) => { setParty(e.target.value); setError(null); }} maxLength={100} autoComplete="off" />
-                  {error?.field === 'party' && <p role="alert" className="mt-2 text-[15px] font-medium text-expense">{error.msg}</p>}
+                  {error?.field === 'party' && <p role="alert" className="mt-2 text-[15px] font-bold text-expense">{error.msg}</p>}
                 </div>
                 <div>
                   <p className="label">{t('inst.title')}</p>

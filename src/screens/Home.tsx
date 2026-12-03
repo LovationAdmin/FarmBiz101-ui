@@ -175,7 +175,7 @@ export default function Home() {
 
         <Link to="/advisor" onClick={() => say(t('advisor.homeLink'))}
           className="flex min-h-[64px] items-center gap-3 rounded-2xl bg-surface px-4 shadow-card transition-transform duration-150 ease-out active:scale-[0.98]">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="light-bulb" size={30} /></span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name="light-bulb" size={30} /></span>
           <span className="min-w-0 flex-1 text-[16px] font-bold">{t('advisor.homeLink')}</span>
           <ChevronRight className="h-5 w-5 shrink-0 text-muted" strokeWidth={2.25} />
         </Link>

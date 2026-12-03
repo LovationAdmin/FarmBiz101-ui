@@ -47,7 +47,7 @@ export default function Orders() {
     <div className="min-h-[100dvh] pb-10">
       <header className="safe-top sticky top-0 z-10 bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-2">
-          <button onClick={() => navigate(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-surface shadow-card active:scale-95" aria-label={t('common.back')}>
+          <button onClick={() => navigate(-1)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-line/[0.12] bg-surface transition-transform duration-150 active:scale-95" aria-label={t('common.back')}>
             <ArrowLeft className="h-6 w-6" />
           </button>
           <Picto name="receipt" size={30} />
