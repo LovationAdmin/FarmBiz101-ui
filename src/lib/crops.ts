@@ -1,6 +1,7 @@
 import type { TKey } from '@/i18n';
 import type { PictoName } from './pictos';
 import { activityPicto } from './projects';
+import { CROP_RANK } from './cropRank';
 
 // What exactly is grown or raised, under each production of the books, with
 // the regions where it is common (af Africa, as Asia, la Latin America, eu
@@ -14,7 +15,7 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'wheat', act: 'cereals', picto: 'bread', r: 'eu as af la' },
   { id: 'fonio', act: 'cereals', picto: 'sheaf-of-rice', r: 'af' },
   { id: 'barley', act: 'cereals', picto: 'sheaf-of-rice', r: 'eu as af' },
-  { id: 'teff', act: 'cereals', picto: 'sheaf-of-rice', r: 'af' },
+  { id: 'teff', act: 'cereals', picto: 'sheaf-of-rice', r: 'ET' },
   { id: 'quinoa', act: 'cereals', picto: 'sheaf-of-rice', r: 'la' },
   { id: 'oats', act: 'cereals', picto: 'sheaf-of-rice', r: 'eu la' },
   { id: 'tomato', act: 'vegetables', picto: 'tomato', r: 'af as la eu' },
@@ -36,12 +37,15 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'green_beans', act: 'vegetables', picto: 'pea-pod', r: 'eu af la' },
   { id: 'peas', act: 'vegetables', picto: 'pea-pod', r: 'eu as' },
   { id: 'spinach', act: 'vegetables', picto: 'leafy-green', r: 'af as la eu' },
-  { id: 'amaranth', act: 'vegetables', picto: 'leafy-green', r: 'af as la' },
-  { id: 'moringa', act: 'vegetables', picto: 'herb', r: 'af as' },
+  { id: 'amaranth', act: 'vegetables', picto: 'leafy-green', r: 'af IN BD MX GT' },
+  { id: 'moringa', act: 'vegetables', picto: 'herb', r: 'af IN PH' },
   { id: 'bok_choy', act: 'vegetables', picto: 'leafy-green', r: 'as' },
   { id: 'leek', act: 'vegetables', picto: 'leafy-green', r: 'eu' },
   { id: 'broccoli', act: 'vegetables', picto: 'broccoli', r: 'eu as la' },
   { id: 'mushroom', act: 'vegetables', picto: 'mushroom', r: 'af as la eu' },
+  { id: 'cowpea', act: 'vegetables', picto: 'beans', r: 'af as la' },
+  { id: 'chickpea', act: 'vegetables', picto: 'beans', r: 'as af' },
+  { id: 'lentil', act: 'vegetables', picto: 'beans', r: 'as af eu' },
   { id: 'mango', act: 'fruits', picto: 'mango', r: 'af as la' },
   { id: 'banana', act: 'fruits', picto: 'banana', r: 'af as la eu' },
   { id: 'plantain', act: 'fruits', picto: 'banana', r: 'af la as' },
@@ -51,12 +55,12 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'orange', act: 'fruits', picto: 'tangerine', r: 'af as la eu' },
   { id: 'lemon', act: 'fruits', picto: 'lemon', r: 'af as la eu' },
   { id: 'guava', act: 'fruits', picto: 'green-apple', r: 'af as la' },
-  { id: 'passion_fruit', act: 'fruits', picto: 'grapes', r: 'la af' },
+  { id: 'passion_fruit', act: 'fruits', picto: 'grapes', r: 'la KE UG CM CI ZA' },
   { id: 'watermelon', act: 'fruits', picto: 'watermelon', r: 'af as la eu' },
   { id: 'melon', act: 'fruits', picto: 'melon', r: 'af as la eu' },
   { id: 'coconut', act: 'fruits', picto: 'coconut', r: 'af as la' },
   { id: 'dates', act: 'fruits', picto: 'palm-tree', r: 'af as' },
-  { id: 'lychee', act: 'fruits', picto: 'cherries', r: 'as af' },
+  { id: 'lychee', act: 'fruits', picto: 'cherries', r: 'as MG ZA' },
   { id: 'apple', act: 'fruits', picto: 'red-apple', r: 'eu as la' },
   { id: 'pear', act: 'fruits', picto: 'pear', r: 'eu as' },
   { id: 'cherry', act: 'fruits', picto: 'cherries', r: 'eu' },
@@ -65,6 +69,9 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'strawberry', act: 'fruits', picto: 'strawberry', r: 'eu la' },
   { id: 'grapes', act: 'fruits', picto: 'grapes', r: 'eu la' },
   { id: 'peach', act: 'fruits', picto: 'peach', r: 'eu as la' },
+  { id: 'maad', act: 'fruits', picto: 'tangerine', r: 'SN ML BF GN CI GM' },
+  { id: 'baobab', act: 'fruits', picto: 'deciduous-tree', r: 'SN ML BF NE TG BJ' },
+  { id: 'tamarind', act: 'fruits', picto: 'pea-pod', r: 'af as la' },
   { id: 'cassava', act: 'tubers', picto: 'potato', r: 'af la as' },
   { id: 'yam', act: 'tubers', picto: 'potato', r: 'af' },
   { id: 'sweet_potato', act: 'tubers', picto: 'roasted-sweet-potato', r: 'af as la eu' },
@@ -83,13 +90,15 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'soybean', act: 'cash_crops', picto: 'beans', r: 'la as' },
   { id: 'sesame', act: 'cash_crops', picto: 'seedling', r: 'af as' },
   { id: 'shea', act: 'cash_crops', picto: 'chestnut', r: 'af' },
-  { id: 'hibiscus', act: 'cash_crops', picto: 'hibiscus', r: 'af' },
+  { id: 'hibiscus', act: 'cash_crops', picto: 'hibiscus', r: 'SN ML BF NE NG MX GT' },
   { id: 'vanilla', act: 'cash_crops', picto: 'herb', r: 'af la' },
   { id: 'rubber', act: 'cash_crops', picto: 'deciduous-tree', r: 'af as' },
   { id: 'rapeseed', act: 'cash_crops', picto: 'blossom', r: 'eu' },
-  { id: 'flowers', act: 'cash_crops', picto: 'rose', r: 'af la eu' },
+  { id: 'flowers', act: 'cash_crops', picto: 'rose', r: 'KE ET UG CO EC ZA FR' },
   { id: 'sunflower', act: 'cash_crops', picto: 'sunflower', r: 'eu af la' },
   { id: 'olive', act: 'cash_crops', picto: 'olive', r: 'eu af' },
+  { id: 'kola', act: 'cash_crops', picto: 'chestnut', r: 'CI NG GH CM GN SN' },
+  { id: 'tobacco', act: 'cash_crops', picto: 'leafy-green', r: 'af as la' },
   { id: 'broilers', act: 'poultry', picto: 'poultry-leg', r: 'af as la eu' },
   { id: 'layers', act: 'poultry', picto: 'egg', r: 'af as la eu' },
   { id: 'local_chicken', act: 'poultry', picto: 'rooster', r: 'af as la eu' },
@@ -108,7 +117,7 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'camel', act: 'goats', picto: 'camel', r: 'af as' },
   { id: 'llama', act: 'goats', picto: 'llama', r: 'la' },
   { id: 'pig', act: 'pigs', picto: 'pig', r: 'af as la eu' },
-  { id: 'tilapia', act: 'fish', picto: 'fish', r: 'af as la eu' },
+  { id: 'tilapia', act: 'fish', picto: 'fish', r: 'af as la' },
   { id: 'catfish', act: 'fish', picto: 'tropical-fish', r: 'af as la' },
   { id: 'carp', act: 'fish', picto: 'fish', r: 'as eu' },
   { id: 'trout', act: 'fish', picto: 'fish', r: 'eu la' },
@@ -117,10 +126,10 @@ export const CROPS: { id: string; act: string; picto: PictoName; r: string }[] =
   { id: 'oysters', act: 'fish', picto: 'oyster', r: 'eu as' },
   { id: 'honey', act: 'bees', picto: 'honey-pot', r: 'af as la eu' },
   { id: 'rabbits', act: 'small_livestock', picto: 'rabbit', r: 'af as la eu' },
-  { id: 'snails', act: 'small_livestock', picto: 'snail', r: 'af eu' },
-  { id: 'guinea_pigs', act: 'small_livestock', picto: 'hamster', r: 'la' },
-  { id: 'grasscutter', act: 'small_livestock', picto: 'hamster', r: 'af' },
-  { id: 'insects', act: 'small_livestock', picto: 'cricket', r: 'af as' },
+  { id: 'snails', act: 'small_livestock', picto: 'snail', r: 'NG GH CI CM FR MA' },
+  { id: 'guinea_pigs', act: 'small_livestock', picto: 'hamster', r: 'PE BO EC CO' },
+  { id: 'grasscutter', act: 'small_livestock', picto: 'hamster', r: 'GH NG BJ TG CI CM' },
+  { id: 'insects', act: 'small_livestock', picto: 'cricket', r: 'af TH VN KH' },
   { id: 'horses', act: 'small_livestock', picto: 'horse', r: 'af as la eu' },
   { id: 'donkeys', act: 'small_livestock', picto: 'donkey', r: 'af as la' },
 ];
@@ -145,9 +154,21 @@ const REGIONS: Record<Region, string> = {
   la: 'HT MX GT HN NI CO PE BO EC PY BR',
   eu: 'FR BE CH ES PT IT DE GB',
 };
-export const regionOf = (country?: string | null): Region | null =>
-  (Object.keys(REGIONS) as Region[]).find((r) => country && REGIONS[r].split(' ').includes(country)) ?? null;
-export const commonIn = (c: { r: string }, region: Region | null) => !region || c.r.split(' ').includes(region);
+const regionOf = (country: string): Region | null =>
+  (Object.keys(REGIONS) as Region[]).find((r) => REGIONS[r].split(' ').includes(country)) ?? null;
+
+// The products of a production in the order a farmer of this country expects:
+// those grown there first, most grown first (FAOSTAT), then the rest. Without
+// figures for the country, the region tags decide.
+export function cropsFor(act: string, country: string) {
+  const all = cropsOf(act);
+  const rank = CROP_RANK[country]?.split(' ');
+  const region = regionOf(country);
+  const here = rank
+    ? rank.map((id) => all.find((c) => c.id === id)).filter((c): c is (typeof all)[number] => !!c)
+    : all.filter((c) => !!region && (c.r.split(' ').includes(region) || c.r.split(' ').includes(country)));
+  return { here, others: all.filter((c) => !here.includes(c)) };
+}
 export const cropPicto = (id: string) => KNOWN.get(id)?.picto;
 
 // The drawing of a project: its first crop, else its production.

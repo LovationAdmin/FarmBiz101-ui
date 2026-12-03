@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { actLabel } from '@/lib/categories';
-import { commonIn, cropLabel, cropName, cropsOf, fold, isKnownCrop, ownCrop, regionOf } from '@/lib/crops';
+import { cropLabel, cropName, cropsFor, fold, isKnownCrop, ownCrop } from '@/lib/crops';
 import { guessCountry } from '@/lib/countries';
 import { useSession } from '@/lib/session';
 import { activityPicto } from '@/lib/projects';
@@ -18,11 +18,11 @@ export function CropPicker({ act, value, onDone, onClose }: { act: string; value
   const { user } = useSession();
   // The products common where the farmer is come first; the others follow,
   // so a farmer in Peru sees quinoa and cuy before fonio and teff.
-  const region = regionOf(user?.country ?? guessCountry().code);
-  const list = useMemo(() => {
-    const all = cropsOf(act);
-    return [...all.filter((c) => commonIn(c, region)), ...all.filter((c) => !commonIn(c, region))];
-  }, [act, region]);
+  const country = user?.country ?? guessCountry().code;
+  const { here, list } = useMemo(() => {
+    const { here, others } = cropsFor(act, country);
+    return { here: new Set(here.map((c) => c.id)), list: [...here, ...others] };
+  }, [act, country]);
   const mine = sel.filter((c) => !isKnownCrop(c));
   const shown = useMemo(() => {
     const f = fold(q);
@@ -84,7 +84,7 @@ export function CropPicker({ act, value, onDone, onClose }: { act: string; value
         )}
         {mine.filter((c) => !q || fold(cropName(c, t)).includes(fold(q))).map((c) => <Row key={c} id={c} label={cropName(c, t)} picto={activityPicto(act)} own />)}
         {shown.map((c, i) => {
-          const head = !q && region && (i === 0 ? commonIn(c, region) && shown.some((x) => !commonIn(x, region)) : commonIn(shown[i - 1], region) && !commonIn(c, region));
+          const head = !q && here.size > 0 && (i === 0 ? here.has(c.id) && shown.some((x) => !here.has(x.id)) : here.has(shown[i - 1].id) && !here.has(c.id));
           return [
             head && <li key={`h-${c.id}`} className={`px-3 pb-1 text-[13px] font-bold text-muted ${i ? 'pt-4' : 'pt-1'}`}>{t(i ? 'proj.elsewhere' : 'proj.commonHere')}</li>,
             <Row key={c.id} id={c.id} label={t(cropLabel(c.id))} picto={c.picto} />,
