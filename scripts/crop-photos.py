@@ -1,6 +1,6 @@
 # Product photos: from a choice file to the app's files.
 #
-#   python3 scripts/crop-photos.py choices.json
+#   python3 scripts/crop-photos.py scripts/photo-choices.json
 #
 # choices.json maps a product id to the Wikimedia Commons file chosen for it,
 # with an optional focus point for the square crop (0..1 from the left / top):
@@ -31,7 +31,12 @@ def fetch(url):
 
 
 def text(s):
-    return html.unescape(re.sub(r'<[^>]+>', '', s or '')).strip() or 'Wikimedia Commons'
+    s = re.sub(r'\s*\[\d+\]', '', html.unescape(re.sub(r'<[^>]+>', '', s or ''))).strip()
+    m = re.match(r'No machine-readable author provided\. (\S+) assumed', s)
+    if m:
+        s = m.group(1)
+    s = re.sub(r'^[^\n:]+\.(jpe?g|png):\s*', '', s, flags=re.I).split('\n')[0].strip()
+    return s or 'Wikimedia Commons'
 
 
 choices = json.load(open(sys.argv[1]))
