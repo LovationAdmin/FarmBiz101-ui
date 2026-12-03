@@ -16,6 +16,7 @@ import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
 import { ReportCard } from '@/components/ReportCard';
+import { PhotoCredits } from '@/components/PhotoCredits';
 import { locateFarm } from '@/lib/weather';
 import { useTeams } from '@/lib/work';
 import { PAGNES, pagneLabel, setHomePagne, useHomePagneChoice } from '@/lib/pagne';
@@ -131,6 +132,7 @@ export default function Farm() {
           {canSpeak() && <Row open={openId} onToggle={setOpenId} id="voice" picto="speaker-high-volume" title={t('voice.title')} value={voice ? t('common.yes') : t('common.off')}><VoiceChoice value={voice} onChange={setVoiceHelp} /></Row>}
           <Row open={openId} onToggle={setOpenId} id="remind" picto="bell" title={t('remind.title')}><ReminderCard /></Row>
           <Row open={openId} onToggle={setOpenId} id="report" picto="bar-chart" title={t('rep.title')} value={t(`rep.${user?.report_every ?? 'month'}` as TKey)}><ReportCard /></Row>
+          <Row open={openId} onToggle={setOpenId} id="credits" picto="camera-with-flash" title={t('credits.title')}><PhotoCredits /></Row>
           <Row open={openId} onToggle={setOpenId} id="pin" picto="locked" title={t('pin.title')}><PinCard /></Row>
           <Row open={openId} onToggle={setOpenId} id="pagne" picto="artist-palette" title={t('pagne.title')} value={pagneChoice === 'daily' ? t('pagne.daily') : t(pagneLabel(pagneChoice))}>
             <p className="mb-3 text-[15px] text-muted">{t('pagne.help')}</p>

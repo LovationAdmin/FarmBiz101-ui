@@ -318,6 +318,8 @@ const fr = {
   'crop.tamarind': 'Tamarin',
   'crop.kola': 'Noix de cola',
   'crop.tobacco': 'Tabac',
+  'credits.title': 'Crédits photos',
+  'credits.help': 'Les photos des produits viennent de Wikimedia Commons, sous licence libre. Merci à leurs auteurs.',
   'code.title': 'Entrez le code reçu',
   'code.sentTo': 'Code envoyé par SMS au {phone}',
   'code.change': 'Changer de numéro',

@@ -319,6 +319,8 @@ const pt: Dict = {
   'crop.tamarind': 'Tamarindo',
   'crop.kola': 'Noz-de-cola',
   'crop.tobacco': 'Tabaco',
+  'credits.title': 'Créditos das fotos',
+  'credits.help': 'As fotos dos produtos vêm do Wikimedia Commons, com licença livre. Obrigado aos autores.',
   'code.title': 'Escreva o código recebido',
   'code.sentTo': 'Código enviado por SMS para {phone}',
   'code.change': 'Mudar de número',

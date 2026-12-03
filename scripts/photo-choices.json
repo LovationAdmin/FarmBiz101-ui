@@ -1,0 +1,348 @@
+{
+ "maize": {
+  "file": "GEM_corn.jpg",
+  "x": 0.5,
+  "y": 0.5
+ },
+ "rice": {
+  "file": "White,_Brown,_Red_&_Wild_rice.jpg"
+ },
+ "millet": {
+  "file": "Grain_millet,_early_grain_fill,_Tifton,_7-3-02.jpg"
+ },
+ "sorghum": {
+  "file": "Sorghum_bicolor03.jpg"
+ },
+ "wheat": {
+  "file": "Vehnäpelto_6.jpg"
+ },
+ "fonio": {
+  "file": "SEN_Village_Chief_Theodore.jpg",
+  "x": 0.65,
+  "y": 0.5
+ },
+ "barley": {
+  "file": "Orge_carrée_(Hordeum_vulgare).jpg"
+ },
+ "teff": {
+  "file": "Teff_pluim_Eragrostis_tef.jpg"
+ },
+ "quinoa": {
+  "file": "Quinoa.jpg"
+ },
+ "oats": {
+  "file": "Avena-sativa.jpg"
+ },
+ "tomato": {
+  "file": "Tomato_je.jpg"
+ },
+ "onion": {
+  "file": "Onion_2.JPG"
+ },
+ "shallot": {
+  "file": "Échalotes_variétés.jpg"
+ },
+ "cabbage": {
+  "file": "Kalkar_-_Weißkohl_01_ies.jpg"
+ },
+ "lettuce": {
+  "file": "Romaine_lettuce.jpg"
+ },
+ "carrot": {
+  "file": "Carrots_on_Display.jpg"
+ },
+ "okra": {
+  "file": "Hong_Kong_Okra_Aug_25_2012.JPG"
+ },
+ "pepper": {
+  "file": "Capsicum_annuum_fruits_IMGP0049.jpg"
+ },
+ "chili": {
+  "file": "Madame_Jeanette_and_other_chillies.jpg"
+ },
+ "eggplant": {
+  "file": "Solanum_melongena_24_08_2012_(1).JPG"
+ },
+ "garden_egg": {
+  "file": "Jiló.jpg"
+ },
+ "cucumber": {
+  "file": "ARS_cucumber.jpg"
+ },
+ "zucchini": {
+  "file": "CSA-Striped-Zucchini.jpg"
+ },
+ "pumpkin": {
+  "file": "FrenchMarketPumpkinsB.jpg"
+ },
+ "garlic": {
+  "file": "Garlic.jpg"
+ },
+ "beans": {
+  "file": "Feijão_comum_-_Rodrigo_Padula_-_Sítio_Caramonã.png"
+ },
+ "green_beans": {
+  "file": "Haricots_verts01.jpg"
+ },
+ "peas": {
+  "file": "Doperwt_rijserwt_peulen_Pisum_sativum.jpg"
+ },
+ "spinach": {
+  "file": "Spinacia_oleracea_Spinazie_bloeiend.jpg"
+ },
+ "amaranth": {
+  "file": "Amaranthus_tricolor0.jpg"
+ },
+ "moringa": {
+  "file": "DrumstickFlower.jpg"
+ },
+ "bok_choy": {
+  "file": "Bok_Choy_(49553125456).jpg"
+ },
+ "leek": {
+  "file": "Leeks_bg.JPG"
+ },
+ "broccoli": {
+  "file": "Broccoli_plant.jpg"
+ },
+ "mushroom": {
+  "file": "ChampignonMushroom.jpg"
+ },
+ "cowpea": {
+  "file": "BlackEyedPeas.JPG"
+ },
+ "chickpea": {
+  "file": "Sa-whitegreen-chickpea.jpg",
+  "x": 0.2,
+  "y": 0.5
+ },
+ "lentil": {
+  "file": "3_types_of_lentil.png"
+ },
+ "mango": {
+  "file": "Mango_-_single.jpg"
+ },
+ "banana": {
+  "file": "Bananas_(Alabama_Extension).jpg"
+ },
+ "plantain": {
+  "file": "Plantains.jpg"
+ },
+ "pineapple": {
+  "file": "Ananas!.jpg"
+ },
+ "avocado": {
+  "file": "Persea_americana_fruit_2.JPG"
+ },
+ "papaya": {
+  "file": "Carica_papaya_-_Köhler–s_Medizinal-Pflanzen-029.jpg",
+  "x": 0.95,
+  "y": 0.95
+ },
+ "orange": {
+  "file": "Oranges_-_whole-halved-segment.jpg"
+ },
+ "lemon": {
+  "file": "P1030323.JPG",
+  "x": 0.8,
+  "y": 0.5
+ },
+ "guava": {
+  "file": "Guava_pink_fruit.jpg"
+ },
+ "passion_fruit": {
+  "file": "Passion_fruits_-_whole_and_halved.jpg"
+ },
+ "watermelon": {
+  "file": "Summer_99.jpg"
+ },
+ "melon": {
+  "file": "Cucumis_melo_var._reticulatus_(photo_by_Scott_Bauer).jpg"
+ },
+ "coconut": {
+  "file": "Noix_de_coco_3.jpg"
+ },
+ "dates": {
+  "file": "Dates005.jpg"
+ },
+ "lychee": {
+  "file": "Lychee.jpg"
+ },
+ "apple": {
+  "file": "Red_Apple.jpg"
+ },
+ "pear": {
+  "file": "Pears.jpg"
+ },
+ "cherry": {
+  "file": "Bing_Cherries_(USDA_ARS).jpg"
+ },
+ "kiwi": {
+  "file": "Kiwi_(Actinidia_chinensis)_1_Luc_Viatour.jpg"
+ },
+ "blueberry": {
+  "file": "Blueberries.jpg"
+ },
+ "strawberry": {
+  "file": "Garden_strawberry_(Fragaria_×_ananassa)_single2.jpg"
+ },
+ "grapes": {
+  "file": "Grapes,_Rostov-on-Don,_Russia.jpg"
+ },
+ "maad": {
+  "file": "MadFruitSenegal.jpg"
+ },
+ "baobab": {
+  "file": "Baobab_(Adansonia_digitata),_parque_nacional_Makgadikgadi_Pans,_Botsuana,_2018-07-30,_DD_02.jpg"
+ },
+ "tamarind": {
+  "file": "Tamarind_fruits_(Tamarindus_indica_'Si_Thong').jpg"
+ },
+ "yam": {
+  "file": "Yam_at_monday_market_kaduna_state_01.jpg"
+ },
+ "sweet_potato": {
+  "file": "5aday_sweet_potato.jpg"
+ },
+ "potato": {
+  "file": "Patates.jpg"
+ },
+ "taro": {
+  "file": "2006-10-22Colocasia01.jpg"
+ },
+ "cashew": {
+  "file": "Cashew_apples.jpg"
+ },
+ "cotton": {
+  "file": "Cotton_-_പരുത്തി_03.JPG"
+ },
+ "coffee": {
+  "file": "Roasted_coffee_beans.jpg"
+ },
+ "cocoa": {
+  "file": "Cocoa_Pods.JPG"
+ },
+ "sugarcane": {
+  "file": "Cut_sugarcane.jpg"
+ },
+ "tea": {
+  "file": "Csinensis.jpg"
+ },
+ "soybean": {
+  "file": "Soybean.USDA.jpg"
+ },
+ "shea": {
+  "file": "Vitellaria_paradoxa_MS4195.JPG"
+ },
+ "hibiscus": {
+  "file": "Roselle_(Hibiscus_sabdariffa)_fruits.jpg"
+ },
+ "vanilla": {
+  "file": "Raiatea_-_Sechage_vanille_(3).JPG"
+ },
+ "rapeseed": {
+  "file": "Brassica_napus_2.jpg"
+ },
+ "flowers": {
+  "file": "Red_rose.jpg"
+ },
+ "sunflower": {
+  "file": "Girassol_cultivado_em_Bagé_-_55026930433.jpg"
+ },
+ "olive": {
+  "file": "Olivesfromjordan.jpg"
+ },
+ "tobacco": {
+  "file": "Ripe_tobacco_leaf_3037.JPG"
+ },
+ "broilers": {
+  "file": "Poultry_Classes_Blog_photo_-_Flickr_-_USDAgov.jpg"
+ },
+ "local_chicken": {
+  "file": "Male_and_female_chicken_sitting_together.jpg"
+ },
+ "guinea_fowl": {
+  "file": "Reichenow's_helmeted_guineafowl_(Numida_meleagris_reichenowi)_Serengeti.jpg"
+ },
+ "ducks": {
+  "file": "Pekin_Ducks_cropped.jpg"
+ },
+ "turkeys": {
+  "file": "Male_north_american_turkey_supersaturated.jpg"
+ },
+ "geese": {
+  "file": "Domestic_Goose.jpg"
+ },
+ "quail": {
+  "file": "Japanese_Quail.jpg"
+ },
+ "beef": {
+  "file": "A_well-fed_bull_in_Kuno_WS_AJTJ_P1070807.jpg"
+ },
+ "dairy": {
+  "file": "Cow_female_black_white.jpg"
+ },
+ "buffalo": {
+  "file": "Water_buffalo_at_Rinca.jpg"
+ },
+ "goat": {
+  "file": "Hausziege_04.jpg"
+ },
+ "sheep": {
+  "file": "Flock_of_sheep.jpg"
+ },
+ "camel": {
+  "file": "07._Camel_Profile,_near_Silverton,_NSW,_07.07.2007.jpg"
+ },
+ "llama": {
+  "file": "Lama_glama_01_by_Line1.jpg"
+ },
+ "pig": {
+  "file": "Pig_farm_Vampula_1.jpg"
+ },
+ "tilapia": {
+  "file": "Tilápia_ou_Sarotherodon_niloticus_2.jpg"
+ },
+ "catfish": {
+  "file": "Clarias_garie_080516_9166_H_tdp.jpg"
+ },
+ "carp": {
+  "file": "Cyprinus_carpio_2008_G1_(cropped).jpg"
+ },
+ "trout": {
+  "file": "Truite_arc-en-ciel.jpg"
+ },
+ "shrimp": {
+  "file": "Penaeus_monodon.jpg"
+ },
+ "crab": {
+  "file": "A_Taxidermy_of_Scylla_serrata.JPG"
+ },
+ "oysters": {
+  "file": "Pacific_oysters_01.jpg"
+ },
+ "honey": {
+  "file": "Runny_hunny.jpg"
+ },
+ "rabbits": {
+  "file": "Heimtier_004_2023_08_26.jpg"
+ },
+ "snails": {
+  "file": "Snail_in_Ubud,_Bali,_2010_(1).jpg"
+ },
+ "guinea_pigs": {
+  "file": "Cavia_porcellus01.jpg"
+ },
+ "grasscutter": {
+  "file": "Thryonomys_swinderianus1.jpeg"
+ },
+ "insects": {
+  "file": "Acheta_domesticus,_adultes_Weibchen.jpg"
+ },
+ "horses": {
+  "file": "Mangalarga_Marchador_Conformação.jpg"
+ },
+ "donkeys": {
+  "file": "Donkey_in_Clovelly,_North_Devon,_England.jpg"
+ }
+}

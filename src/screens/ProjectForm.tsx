@@ -4,7 +4,7 @@ import { Check, ChevronDown, Search, Trash2, X } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
 import { ACTIVITIES, actLabel } from '@/lib/categories';
-import { cropAct, cropName, cropPicto, cropsName, projectActs } from '@/lib/crops';
+import { cropAct, cropName, cropsName, projectActs } from '@/lib/crops';
 import { CropPicker } from '@/components/CropPicker';
 import { activityPicto } from '@/lib/projects';
 import { db, type CropProject } from '@/lib/db';
@@ -14,6 +14,7 @@ import { api, type Farm } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { deleteProject, newId, saveProject } from '@/lib/sync';
 import { Picto } from '@/components/Picto';
+import { CropThumb } from '@/components/CropThumb';
 import { ScreenHeader } from '@/components/ScreenHeader';
 
 // A new season: which production, when it starts, optional area and budget.
@@ -154,8 +155,8 @@ export default function ProjectForm() {
                   {picked.length > 0 && (
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {picked.map((c) => (
-                        <li key={c} className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-income-soft pl-2 pr-1 text-[15px] font-bold text-ink">
-                          <Picto name={cropPicto(c) ?? activityPicto(a)} size={24} />{cropName(c, t)}
+                        <li key={c} className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-income-soft pl-1.5 pr-1 text-[15px] font-bold text-ink">
+                          <CropThumb id={c} act={a} box="h-8 w-8 rounded-full" picto={24} />{cropName(c, t)}
                           <button type="button" onClick={() => toggleCrop(c)} aria-label={t('proj.removeOther', { name: cropName(c, t) })}
                             className="grid h-9 w-9 place-items-center rounded-full text-muted active:bg-white/70"><X className="h-4 w-4" strokeWidth={3} /></button>
                         </li>
