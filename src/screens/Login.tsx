@@ -9,6 +9,7 @@ import { useSession } from '@/lib/session';
 import { Logo } from '@/components/Logo';
 import { Picto } from '@/components/Picto';
 import { LangSelect } from '@/components/LangSelect';
+import { Sheet } from '@/components/Sheet';
 import { SpeakButton } from '@/components/SpeakButton';
 
 const RESEND_AFTER = 60;
@@ -126,7 +127,7 @@ export default function Login() {
             <p id="phone-hint" className="mt-6 flex items-center gap-3 rounded-2xl bg-indigo/10 p-4 text-[15px] font-bold text-indigo">
               <Lock className="h-6 w-6 shrink-0" strokeWidth={2.5} aria-hidden="true" />{t('login.phoneHint')}
             </p>
-            {error && <p role="alert" className="mt-4 rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
+            {error && <p role="alert" className="mt-4 alert-error">{error}</p>}
 
             <div className="mt-auto pt-6">
               <button className="btn-primary h-16 w-full text-[20px]" disabled={busy || !online || local.length < 6}>
@@ -260,7 +261,7 @@ function Code({ phone, country, devCode, error: sendError, onResend }: {
 
       <div className="mt-4 min-h-14" aria-live="assertive">
         {shown && (
-          <p role="alert" className="pop flex items-center gap-3 rounded-2xl bg-expense-soft p-3 text-[15px] font-bold text-expense">
+          <p role="alert" className="pop flex items-center gap-3 alert-error">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-expense text-white"><X className="h-5 w-5" strokeWidth={3} /></span>
             {shown}
           </p>
@@ -293,11 +294,6 @@ function Code({ phone, country, devCode, error: sendError, onResend }: {
 
 function CountrySheet({ current, onPick, onClose }: { current: string; onPick: (c: Country) => void; onClose: () => void }) {
   const { t } = useI18n();
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
-  }, [onClose]);
   const row = (c: Country) => (
     <li key={c.code}>
       <button type="button" onClick={() => onPick(c)} aria-pressed={c.code === current}
@@ -309,21 +305,10 @@ function CountrySheet({ current, onPick, onClose }: { current: string; onPick: (
     </li>
   );
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t('login.chooseCountry')}
-        className="sheet-up max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-surface p-4 pb-[calc(2rem+env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" aria-hidden="true" />
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[20px] font-extrabold">{t('login.chooseCountry')}</h2>
-          <button type="button" onClick={onClose} aria-label={t('common.cancel')} className="grid h-12 w-12 place-items-center rounded-full bg-sunken">
-            <X className="h-6 w-6" strokeWidth={2.5} />
-          </button>
-        </div>
+    <Sheet title={t('login.chooseCountry')} onClose={onClose}>
         <ul>{COUNTRIES.slice(0, TOP).map(row)}</ul>
         <p className="mb-1 mt-4 px-3 text-[13px] font-bold uppercase tracking-wide text-muted">{t('login.otherCountries')}</p>
         <ul>{COUNTRIES.slice(TOP).map(row)}</ul>
-      </div>
-    </div>
+    </Sheet>
   );
 }

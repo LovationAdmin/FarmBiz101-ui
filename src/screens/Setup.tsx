@@ -400,7 +400,7 @@ function Team({ onNext }: { onNext: () => void }) {
             <span className="block text-[14px] text-muted">{t('team.accessHelpWorker')}</span>
           </span>
         </button>
-        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
+        {error && <p role="alert" className="alert-error">{error}</p>}
         <button type="button" className="btn-quiet" disabled={!name.trim()} onClick={add}><Plus className="h-5 w-5" />{t('setup.addPerson')}</button>
       </div>
       <Footer onSave={people.length || name.trim() ? save : undefined} onSkip={onNext} hideSkip={people.length > 0} saveLabel={t('setup.saveTeam')} />

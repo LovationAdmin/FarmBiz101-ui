@@ -40,7 +40,7 @@ export default function Say() {
         ) : (
           <p className="flex items-center gap-2 rounded-2xl bg-harvest-soft p-3 text-[15px]">{t('say.noMic')}</p>
         )}
-        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
+        {error && <p role="alert" className="alert-error">{error}</p>}
         <textarea
           aria-label={t('say.title')}
           className="field min-h-[96px] resize-none text-[18px] leading-snug"

@@ -121,7 +121,7 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
           <button type="button" className="tile min-h-[72px]" aria-pressed={!access} onClick={() => { setAccess(false); setError(''); }}><Picto name="locked" size={28} />{t('team.accessOff')}</button>
         </div>
       </fieldset>
-      {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
+      {error && <p role="alert" className="alert-error">{error}</p>}
       <div className="flex gap-2">
         {member && <button type="button" onClick={remove} aria-label={t('entry.delete')} className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-2xl bg-expense-soft text-expense"><Trash2 className="h-5 w-5" /></button>}
         <button type="button" className="btn-ghost flex-1" onClick={onDone}>{t('common.cancel')}</button>

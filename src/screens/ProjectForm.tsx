@@ -113,7 +113,7 @@ export default function ProjectForm() {
           </div>
           <p className="mt-1.5 text-[14px] text-muted">{t('proj.budgetHelp')}</p>
         </div>
-        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-medium text-expense">{error}</p>}
+        {error && <p role="alert" className="alert-error">{error}</p>}
       </main>
       <div className="safe-bottom sticky bottom-0 bg-bg/95 backdrop-blur">
         <div className="mx-auto max-w-xl px-4 py-3"><button className="btn-primary w-full min-h-[60px] text-[18px]">{t('entry.save')}</button></div>

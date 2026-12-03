@@ -1,3 +1,4 @@
+import { SheetSelect } from '@/components/Sheet';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useI18n } from '@/i18n';
 import { api, type Farm, type User } from '@/lib/api';
@@ -64,7 +65,7 @@ export default function Onboarding() {
           <Picto name="man-farmer" size={64} />
           <div className="flex items-start gap-1">
             <div>
-              <h1 className="text-[24px] font-semibold leading-tight">{t('onb.title')}</h1>
+              <h1 className="text-[24px] font-extrabold leading-tight">{t('onb.title')}</h1>
               <p className="text-[16px] text-muted">{t('onb.subtitle')}</p>
             </div>
             <SpeakButton text={`${t('onb.title')}. ${t('onb.subtitle')}`} />
@@ -107,12 +108,10 @@ export default function Onboarding() {
           <ActivityPicker value={activities} onChange={setActivities} />
         </fieldset>
         <div>
-          <label className="label" htmlFor="currency">{t('onb.currency')}</label>
-          <select id="currency" className="field" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <span className="label">{t('onb.currency')}</span>
+          <SheetSelect id="currency" label={t('onb.currency')} value={currency} options={CURRENCIES.map((c) => ({ value: c, label: c }))} onChange={setCurrency} />
         </div>
-        {error && <p role="alert" className="rounded-2xl bg-expense-soft p-3 text-[15px] font-semibold text-expense">{error}</p>}
+        {error && <p role="alert" className="alert-error">{error}</p>}
         <button className="btn-primary safe-bottom w-full" disabled={busy || !farmName.trim()}>{t('onb.start')}</button>
         </>}
       </form>

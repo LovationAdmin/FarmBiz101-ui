@@ -71,19 +71,24 @@ button, a, [role='button'], label.chip {
 @layer components {
   .card { @apply rounded-3xl bg-surface shadow-card; }
   .btn {
-    @apply inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-bold
+    @apply inline-flex min-h-[58px] items-center justify-center gap-2 rounded-2xl px-5 text-[18px] font-extrabold
       transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97] disabled:bg-sunken disabled:text-muted disabled:shadow-none disabled:active:scale-100;
   }
-  .btn-primary { @apply btn bg-brand text-brand-ink active:bg-brand/90; }
+  .btn-primary { @apply btn bg-brand text-brand-ink shadow-lift active:bg-brand/90; }
   .btn-ghost { @apply btn bg-transparent text-ink active:bg-sunken; }
   .btn-quiet { @apply btn bg-surface text-ink shadow-card active:bg-sunken; }
   .field {
-    @apply block w-full rounded-2xl border-2 border-line/[0.1] bg-surface px-4 py-3.5 font-medium text-ink placeholder:font-normal placeholder:text-faint
-      transition-colors duration-150 focus:border-brand focus:outline-none;
+    @apply block w-full rounded-2xl border-2 border-line/[0.12] bg-surface px-4 py-4 text-[18px] font-bold shadow-card text-ink placeholder:font-normal placeholder:text-faint
+      transition-colors duration-150 focus:border-indigo focus:outline-none;
   }
-  .label { @apply mb-2 block text-[15px] font-bold text-ink; }
+  .label { @apply mb-2 block text-[15px] font-bold text-muted; }
+  /* Messages in colour, an icon in front, the same everywhere. */
+  .alert-error { @apply flex items-center gap-3 rounded-2xl bg-expense-soft p-3 text-[15px] font-bold text-expense; }
+  .alert-error::before { content: '✕'; @apply grid h-8 w-8 shrink-0 place-items-center rounded-full bg-expense text-[15px] text-white; }
+  .alert-late { @apply flex items-center gap-3 rounded-2xl bg-expense-soft p-3 text-[16px] font-bold text-expense; }
+  .alert-warn { @apply flex items-center gap-3 rounded-2xl bg-harvest-soft p-3 text-[16px] font-bold text-ink; }
   .chip {
-    @apply inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full bg-surface px-4 text-[15px] font-bold shadow-card
+    @apply inline-flex min-h-[52px] cursor-pointer items-center gap-2 rounded-full bg-surface px-4 text-[15px] font-bold shadow-card
       transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97];
   }
   .chip[aria-pressed='true'] { @apply bg-night text-white; }
