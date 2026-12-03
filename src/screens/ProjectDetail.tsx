@@ -295,7 +295,7 @@ function WorkDay({ project, team, onDone }: { project: CropProject; team: Member
       await saveTx({
         id: newId(), farmId: farm.id, kind: 'expense', amount, category: 'labor', note: t('work.note', { n: days, project: project.name }),
         occurredOn: today(), activity: project.activity, quantity: days, unit: 'day', unitPrice: mbr.dailyPay, paymentMethod: 'cash',
-        party: mbr.name, open: paid ? 0 : 1, paidOn: paid ? today() : null, productId: '', provider: '', installments: [],
+        party: mbr.name, open: paid ? 0 : 1, paidOn: paid ? today() : null, productId: '', projectId: project.id, provider: '', installments: [],
       });
     }
     toast.success(t('work.saved'));

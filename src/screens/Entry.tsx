@@ -1,3 +1,5 @@
+import { Sheet } from '@/components/Sheet';
+import { activityPicto } from '@/lib/projects';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
@@ -32,7 +34,7 @@ const PAYMENTS: { id: PaymentMethod | 'unpaid'; picto: PictoName; key: TKey }[] 
 ];
 
 // What the voice entry and the mobile money SMS hand over to this screen.
-export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open' | 'productId' | 'provider'>>;
+export type Draft = Partial<Pick<TxInput, 'kind' | 'amount' | 'category' | 'note' | 'occurredOn' | 'activity' | 'quantity' | 'unit' | 'unitPrice' | 'paymentMethod' | 'party' | 'open' | 'productId' | 'projectId' | 'provider'>>;
 
 const numText = (n: number | null | undefined) => (n == null ? '' : String(n));
 
@@ -81,6 +83,9 @@ export default function Entry() {
   const [payment, setPayment] = useState<PaymentMethod | 'unpaid'>(draft?.open ? 'unpaid' : draft?.paymentMethod ?? 'cash');
   const [party, setParty] = useState(draft?.party ?? '');
   const [productId, setProductId] = useState(draft?.productId ?? '');
+  const [projectId, setProjectId] = useState(draft?.projectId ?? '');
+  const [projectTouched, setProjectTouched] = useState(Boolean(id || draft?.projectId));
+  const [projectSheet, setProjectSheet] = useState(false);
   const [provider, setProvider] = useState(draft?.provider ?? '');
   // Payment in several times (credit only).
   const [instCount, setInstCount] = useState(1);
@@ -123,6 +128,7 @@ export default function Entry() {
         setPayment(tx.open ? 'unpaid' : tx.paymentMethod);
         setParty(tx.party);
         setProductId(tx.productId);
+        setProjectId(tx.projectId ?? '');
         setProvider(tx.provider);
         setKeptInstallments(tx.installments);
       });
@@ -164,6 +170,30 @@ export default function Entry() {
     const seasons = projects.filter((p) => p.activity && fit.some((a) => a.id === p.activity));
     setActivity(fit.length === 1 ? fit[0].id : seasons.length === 1 ? seasons[0].activity : '');
   }, [projects, acts, category, activityTouched]);
+  // The season this money belongs to: the only one under way for this production.
+  useEffect(() => {
+    if (projectTouched || !projects) return;
+    const same = projects.filter((p) => p.activity && p.activity === activity);
+    setProjectId(same.length === 1 ? same[0].id : '');
+  }, [projects, activity, projectTouched]);
+  const project = projects?.find((p) => p.id === projectId);
+  function pickProject(pid: string) {
+    setProjectId(pid); setProjectTouched(true); setProjectSheet(false);
+    const p = projects?.find((x) => x.id === pid);
+    if (p?.activity) { setActivity(p.activity); setActivityTouched(true); }
+    say(p ? p.name : t('entry.noProject'));
+  }
+  const projectChip = projects && projects.length > 0 && (
+    <button type="button" onClick={() => setProjectSheet(true)} aria-haspopup="dialog"
+      className="flex items-center gap-3 self-start rounded-full bg-surface py-1 pl-1 pr-4 shadow-card transition-transform duration-150 active:scale-[0.98]">
+      <span className="grid h-10 w-10 place-items-center rounded-full bg-harvest-soft"><Picto name={project ? activityPicto(project.activity) : 'seedling'} size={26} /></span>
+      <span className="min-w-0 text-left">
+        <span className="block text-[12px] font-bold text-muted">{t('entry.project')}</span>
+        <span className="block max-w-[52vw] truncate text-[15px] font-extrabold">{project ? project.name : t('entry.noProject')}</span>
+      </span>
+      <span className="text-[14px] font-bold text-brand">{t('entry.change')}</span>
+    </button>
+  );
   // Stock products this entry can come out of (a sale) or go into (a purchase).
   const stockChoices = useMemo(() => (stock ?? []).filter((p) => {
     if (kind === 'income') {
@@ -261,6 +291,7 @@ export default function Entry() {
       open: payment === 'unpaid' ? 1 : 0,
       paidOn: payment === 'unpaid' ? null : existing?.open ? today() : existing?.paidOn ?? null,
       productId: withQty ? productId : '',
+      projectId,
       provider: payment === 'mobile_money' ? provider : '',
       installments,
     });
@@ -280,7 +311,7 @@ export default function Entry() {
     setAmount(''); setQuantity(''); setUnitPrice(''); setShowQty(false); setProductId('');
     setParty(''); setNote(''); setPayment('cash'); setProvider(''); setDay(today());
     setInstCount(1); setInstEvery('month'); setHarvestDate(''); setFirstNow(false);
-    setPicked(false); setActivityTouched(false); setError(null); setMore(false);
+    setPicked(false); setActivityTouched(false); setProjectTouched(false); setProjectId(''); setError(null); setMore(false);
     setStep(1);
   }
 
@@ -403,6 +434,22 @@ export default function Entry() {
                   ))}
                 </div>
               </fieldset>
+            )}
+            {projectChip}
+            {projectSheet && (
+              <Sheet title={t('entry.project')} onClose={() => setProjectSheet(false)}>
+                <ul className="flex flex-col gap-1">
+                  {[...(projects ?? []), null].map((p) => (
+                    <li key={p?.id ?? 'none'}>
+                      <button type="button" aria-pressed={(p?.id ?? '') === projectId} onClick={() => pickProject(p?.id ?? '')}
+                        className={`flex h-16 w-full items-center gap-3 rounded-2xl px-3 text-left active:scale-[0.99] ${(p?.id ?? '') === projectId ? 'bg-income-soft ring-2 ring-income' : ''}`}>
+                        <Picto name={p ? activityPicto(p.activity) : 'house'} size={34} />
+                        <span className="min-w-0 flex-1 truncate text-[17px] font-bold">{p ? p.name : t('entry.noProject')}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Sheet>
             )}
             <button type="button" onClick={() => setStep(1)} className="flex items-center gap-3 self-start rounded-full py-1 pl-1 pr-4 transition-colors duration-150 active:bg-sunken">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-surface shadow-card"><Picto name={catPicto} size={30} /></span>

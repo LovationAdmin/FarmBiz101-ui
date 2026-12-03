@@ -72,7 +72,7 @@ export default function Import() {
       await saveTx({
         id: newId(), farmId: farm.id, kind: d.kind, amount: d.amount, category: d.category, note: d.note, occurredOn: d.occurredOn,
         activity: '', quantity: null, unit: '', unitPrice: null, paymentMethod: 'cash', party: '', open: 0, paidOn: null,
-        productId: '', provider: '', installments: [],
+        productId: '', projectId: '', provider: '', installments: [],
       });
       added++;
     }

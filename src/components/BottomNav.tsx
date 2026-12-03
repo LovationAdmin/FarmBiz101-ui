@@ -10,9 +10,9 @@ export function BottomNav() {
   const say = useVoiceHelp();
   const items: { to: string; picto: PictoName; label: string }[] = [
     { to: '/', picto: 'house', label: t('nav.home') },
-    { to: '/stock', picto: 'package', label: t('nav.stock') },
     { to: '/projects', picto: 'seedling', label: t('nav.projects') },
     { to: '/accounts', picto: 'bar-chart', label: t('nav.accounts') },
+    { to: '/stock', picto: 'package', label: t('nav.stock') },
     { to: '/farm', picto: 'tractor', label: t('nav.farm') },
   ];
   return (

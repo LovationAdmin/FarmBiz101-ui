@@ -41,9 +41,12 @@ export function useProjectMoney(p: CropProject | undefined) {
     })();
   }, [p?.id, p?.startedOn]); // eslint-disable-line react-hooks/exhaustive-deps
   return useLiveQuery(async () => {
-    if (!p || !p.activity) return { income: 0, expense: 0, txs: [] };
+    if (!p) return { income: 0, expense: 0, txs: [] };
+    // An entry linked to the project counts; an unlinked one counts when its
+    // production and date fall in the season (entries made before the link existed).
     const txs = (await db.txs.where('[farmId+month]').between([p.farmId, p.startedOn.slice(0, 7)], [p.farmId, '9999-99'], true, true).toArray())
-      .filter((x) => !x.deleted && x.activity === p.activity && x.occurredOn >= p.startedOn && (!p.endedOn || x.occurredOn <= p.endedOn))
+      .filter((x) => !x.deleted && (x.projectId ? x.projectId === p.id
+        : !!p.activity && x.activity === p.activity && x.occurredOn >= p.startedOn && (!p.endedOn || x.occurredOn <= p.endedOn)))
       .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt - a.createdAt);
     let income = 0, expense = 0;
     for (const x of txs) x.kind === 'income' ? (income += x.amount) : (expense += x.amount);
