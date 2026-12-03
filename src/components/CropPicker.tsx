@@ -5,8 +5,7 @@ import { actLabel } from '@/lib/categories';
 import { cropLabel, cropName, cropsFor, fold, isKnownCrop, ownCrop } from '@/lib/crops';
 import { guessCountry } from '@/lib/countries';
 import { useSession } from '@/lib/session';
-import { activityPicto } from '@/lib/projects';
-import { Picto } from './Picto';
+import { CropThumb } from './CropThumb';
 import { Sheet } from './Sheet';
 
 // The products of one production: a list to tick, a search on top, and the
@@ -36,13 +35,13 @@ export function CropPicker({ act, value, onDone, onClose }: { act: string; value
     setSel((s) => [...s, id]); setQ('');
   }
 
-  const Row = ({ id, label, picto, own = false }: { id: string; label: string; picto: Parameters<typeof Picto>[0]['name']; own?: boolean }) => {
+  const Row = ({ id, label, own = false }: { id: string; label: string; own?: boolean }) => {
     const on = sel.includes(id);
     return (
       <li>
         <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(id)}
           className={`flex min-h-[64px] w-full items-center gap-3 rounded-2xl px-3 text-left transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${on ? 'bg-income-soft' : ''}`}>
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-sunken"><Picto name={picto} size={34} /></span>
+          <CropThumb id={id} act={act} box="h-12 w-12 rounded-[16px]" picto={34} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[17px] font-bold">{label}</span>
             {own && <span className="block text-[13px] text-muted">{t('proj.yourWords')}</span>}
@@ -82,12 +81,12 @@ export function CropPicker({ act, value, onDone, onClose }: { act: string; value
             </button>
           </li>
         )}
-        {mine.filter((c) => !q || fold(cropName(c, t)).includes(fold(q))).map((c) => <Row key={c} id={c} label={cropName(c, t)} picto={activityPicto(act)} own />)}
+        {mine.filter((c) => !q || fold(cropName(c, t)).includes(fold(q))).map((c) => <Row key={c} id={c} label={cropName(c, t)} own />)}
         {shown.map((c, i) => {
           const head = !q && here.size > 0 && (i === 0 ? here.has(c.id) && shown.some((x) => !here.has(x.id)) : here.has(shown[i - 1].id) && !here.has(c.id));
           return [
             head && <li key={`h-${c.id}`} className={`px-3 pb-1 text-[13px] font-bold text-muted ${i ? 'pt-4' : 'pt-1'}`}>{t(i ? 'proj.elsewhere' : 'proj.commonHere')}</li>,
-            <Row key={c.id} id={c.id} label={t(cropLabel(c.id))} picto={c.picto} />,
+            <Row key={c.id} id={c.id} label={t(cropLabel(c.id))} />,
           ];
         })}
         {!shown.length && !q.trim() && <li className="p-3 text-[15px] text-muted">{t('proj.writeYours')}</li>}
