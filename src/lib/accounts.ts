@@ -1,5 +1,6 @@
 import type { TKey } from '@/i18n';
-import type { Tx } from './db';
+import type { PaymentMethod, Tx } from './db';
+import { received, leftToPay } from './installments';
 import { catLabel, actLabel } from './categories';
 import { isoMonth, shiftMonth, thisMonth } from './dates';
 
@@ -109,4 +110,55 @@ export async function exportWorkbook(opts: {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---- The accounting view, in plain words ----
+
+// Money that really came in or went out, by where it sits (cash, mobile money, bank).
+export function cashFlow(txs: Tx[], months: string[]) {
+  const by: Record<PaymentMethod, number> = { cash: 0, mobile_money: 0, bank: 0, other: 0 };
+  const idx = new Map(months.map((m, i) => [m, i]));
+  const perMonth = months.map(() => 0);
+  for (const x of txs) {
+    if (x.deleted) continue;
+    const paid = x.open ? received(x) : x.amount;
+    if (!paid) continue;
+    const v = x.kind === 'income' ? paid : -paid;
+    by[x.paymentMethod] = (by[x.paymentMethod] ?? 0) + v;
+    const i = idx.get(x.month);
+    if (i != null) perMonth[i] += v;
+  }
+  let run = 0;
+  return { by, curve: perMonth.map((n) => (run += n)), net: Object.values(by).reduce((a, b) => a + b, 0) };
+}
+
+// What others owe me and what I owe, by how long it has waited.
+export const AGES = ['a30', 'a90', 'aOld'] as const;
+export function aging(open: Tx[], todayIso: string) {
+  const out = { income: { a30: 0, a90: 0, aOld: 0, total: 0 }, expense: { a30: 0, a90: 0, aOld: 0, total: 0 } };
+  const now = new Date(todayIso + 'T12:00').getTime();
+  for (const x of open) {
+    if (x.deleted || !x.open) continue;
+    const left = leftToPay(x);
+    if (!left) continue;
+    const days = (now - new Date(x.occurredOn + 'T12:00').getTime()) / 864e5;
+    const b = days <= 30 ? 'a30' : days <= 90 ? 'a90' : 'aOld';
+    out[x.kind][b] += left;
+    out[x.kind].total += left;
+  }
+  return out;
+}
+
+// What each production brought, cost and left, over the period.
+export function margins(txs: Tx[]) {
+  const m = new Map<string, { income: number; expense: number }>();
+  for (const x of txs) {
+    if (x.deleted) continue;
+    const k = x.activity || '';
+    const r = m.get(k) ?? { income: 0, expense: 0 };
+    r[x.kind] += x.amount;
+    m.set(k, r);
+  }
+  return [...m.entries()].map(([activity, r]) => ({ activity, ...r, margin: r.income - r.expense }))
+    .sort((a, b) => (a.activity ? 0 : 1) - (b.activity ? 0 : 1) || b.margin - a.margin);
 }
