@@ -1,6 +1,8 @@
 // The drawings the app uses: 3D Fluent Emoji (c) Microsoft, MIT licence,
 // stored as public/pictos/<name>.webp by scripts/pictos3d.py.
 export const PICTO_NAMES = [
+  'cherries', 'red-apple', 'green-apple', 'pear', 'kiwi-fruit', 'blueberries', 'mushroom', 'teacup-without-handle', 'hibiscus',
+  'rose', 'blossom', 'water-buffalo', 'camel', 'llama', 'snail', 'goose', 'oyster', 'crab', 'cricket', 'dove', 'hamster',
   'crystal-ball', 'bread', 'green-salad', 'melon', 'strawberry', 'grapes', 'palm-tree',
   'artist-palette', 'farmer', 'cooked-rice', 'pea-pod', 'jar', 'ginger-root', 'poultry-leg', 'bird',
   'ear-of-corn',

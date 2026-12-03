@@ -42,6 +42,7 @@ const IN_RULES: Rule[] = [
   { re: /\b(cochons?|porcs?|pigs?|cerdos?|porcos?)\b/, category: 'livestock_sale', activity: 'pigs' },
   { re: /\b(poulets?|poules?|volailles?|pintades?|canards?|chickens?|hens?|poultry|pollos?|gallinas?|frangos?|galinhas?)\b/, category: 'livestock_sale', activity: 'poultry' },
   { re: /\b(poissons?|tilapia|silures?|fish|catfish|pescados?|peces|peixes?)\b/, category: 'livestock_sale', activity: 'fish' },
+  { re: /\b(lapins?|escargots?|aulacodes?|agoutis?|cobayes?|cuys?|cuyes|rabbits?|snails?|grasscutters?|guinea pigs?|conejos?|caracoles|coelhos?|caracois)\b/, category: 'livestock_sale', activity: 'small_livestock' },
   { re: /\b(labour|labours|tractage|location du tracteur|ploughing|plowing|tractor hire|arado|aradura|lavoura)\b/, category: 'service' },
   { re: /\b(subvention|aide|don|subsidy|grant|aid|subsidio|ayuda|subsidio|ajuda|bolsa)\b/, category: 'support' },
   { re: /\b(mais|maize|corn|maiz|milho|riz|rice|arroz|mil|millet|sorgho|sorghum|ble|wheat|trigo|fonio|teff|cereales?)\b/, category: 'crop_sale', activity: 'cereals' },

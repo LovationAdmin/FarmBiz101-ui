@@ -42,6 +42,7 @@ export const ACTIVITIES: { id: string; picto: PictoName }[] = [
   { id: 'pigs', picto: 'pig' },
   { id: 'fish', picto: 'fish' },
   { id: 'bees', picto: 'honeybee' },
+  { id: 'small_livestock', picto: 'rabbit' },
 ];
 export const actLabel = (id: string) => `act.${id}` as TKey;
 
