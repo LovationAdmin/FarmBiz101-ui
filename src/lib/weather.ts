@@ -58,7 +58,7 @@ export function locateFarm(farm: Farm): Promise<Farm> {
 export type Alert = { id: string; picto: PictoName; key: TKey; vars: Record<string, string>; tone: 'warn' | 'info' };
 
 export const CROPS = ['cereals', 'vegetables', 'fruits', 'tubers', 'cash_crops'];
-export const ANIMALS = ['poultry', 'cattle', 'goats', 'pigs', 'fish', 'bees'];
+export const ANIMALS = ['poultry', 'cattle', 'goats', 'pigs', 'fish', 'bees', 'small_livestock'];
 // Tasks that rain spoils: spraying, fertilizer, sowing, harvest.
 const RAIN_SENSITIVE: string[] = ['lady-beetle', 'bucket', 'seedling', 'basket'];
 
