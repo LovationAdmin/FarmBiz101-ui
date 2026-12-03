@@ -134,6 +134,7 @@ export default function Accounts() {
             <div className="card flex flex-col items-center gap-3 p-6 text-center">
               <Picto name="clipboard" size={56} />
               <p className="max-w-[30ch] text-[15px] text-muted">{t('acc.empty')}</p>
+              <Link to="/accounts/import" className="btn-primary mt-1">{t('imp.entry')}</Link>
             </div>
           ) : (
             <div ref={scroller} className="card overflow-x-auto overscroll-x-contain">
@@ -165,6 +166,11 @@ export default function Accounts() {
           <Link to="/history" className="card flex min-h-[68px] items-center gap-3 px-4 active:scale-[0.99]">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name="clipboard" size={32} /></span>
             <span className="min-w-0 flex-1"><span className="block text-[17px] font-bold">{t('acc.journal')}</span><span className="block text-[14px] text-muted">{t('acc.journalHint')}</span></span>
+            <ChevronRight className="icon" />
+          </Link>
+          <Link to="/accounts/import" className="card flex min-h-[68px] items-center gap-3 px-4 active:scale-[0.99]">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-income-soft"><Picto name="inbox-tray" size={32} /></span>
+            <span className="min-w-0 flex-1"><span className="block text-[17px] font-bold">{t('imp.entry')}</span><span className="block text-[14px] text-muted">{t('imp.entryHint')}</span></span>
             <ChevronRight className="icon" />
           </Link>
           <button type="button" onClick={download} disabled={busy || !txs?.length} className="btn-quiet w-full">

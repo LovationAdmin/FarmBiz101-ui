@@ -12,6 +12,7 @@ import Entry from '@/screens/Entry';
 const Onboarding = lazy(() => import('@/screens/Onboarding'));
 const History = lazy(() => import('@/screens/History'));
 const Accounts = lazy(() => import('@/screens/Accounts'));
+const Import = lazy(() => import('@/screens/Import'));
 const Farm = lazy(() => import('@/screens/Farm'));
 const Debts = lazy(() => import('@/screens/Debts'));
 const Say = lazy(() => import('@/screens/Say'));
@@ -67,6 +68,7 @@ export default function App() {
       <Route path="add/:kind" element={<Entry />} />
       <Route path="edit/:id" element={<Entry />} />
       <Route path="debts" element={<Debts />} />
+      <Route path="accounts/import" element={<Import />} />
       <Route path="say" element={<Say />} />
       <Route path="sms" element={<Sms />} />
       <Route path="orders" element={<Orders />} />
