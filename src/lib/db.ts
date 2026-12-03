@@ -80,7 +80,8 @@ export type CropProject = Synced & {
   yieldUnit: string;
   expectedPrice: number | null;
   budgetLines: Record<string, number>; // planned spending per expense category
-  crops: string[]; // what exactly is grown or raised (tomato, onion, layers…)
+  crops: string[]; // what exactly is grown or raised (tomato, onion, layers…) or the farmer's own words
+  activities: string[]; // every production of the project; activity is the first
 };
 
 // Someone who works on the farm, with or without the app.
@@ -161,6 +162,8 @@ class FarmDB extends Dexie {
       tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.budgetLines ??= {}; }));
     this.version(10).stores({}).upgrade((tr) =>
       tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.crops ??= []; }));
+    this.version(11).stores({}).upgrade((tr) =>
+      tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.activities ??= p.activity ? [p.activity] : []; }));
   }
 }
 

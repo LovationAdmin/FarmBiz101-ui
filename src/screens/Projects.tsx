@@ -9,7 +9,7 @@ import { formatMoney } from '@/lib/money';
 import { harvestForecast, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, useProjectMoney } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { Picto } from '@/components/Picto';
-import { projectPicto } from '@/lib/crops';
+import { projectActs, projectPicto } from '@/lib/crops';
 
 // The farm's seasons: what is growing, at which stage, what it cost, what comes next.
 export default function Projects() {
@@ -92,7 +92,7 @@ function ProjectCard({ p, tasks }: { p: CropProject; tasks: Task[] }) {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[19px] font-extrabold">{p.name}</span>
             <span className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-sunken py-0.5 pl-1 pr-2.5 text-[14px] font-bold">
-              <Picto name={STAGE_PICTO[p.stage]} size={20} /><span className="truncate">{t(stageLabel(p.stage))}{p.activity ? ` · ${t(actLabel(p.activity))}` : ''}</span>
+              <Picto name={STAGE_PICTO[p.stage]} size={20} /><span className="truncate">{t(stageLabel(p.stage))}{projectActs(p).length ? ` · ${projectActs(p).map((x) => t(actLabel(x))).join(' + ')}` : ''}</span>
             </span>
           </span>
           <ChevronRight className="icon" />

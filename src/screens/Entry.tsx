@@ -1,6 +1,6 @@
 import { setReceipt as setReceiptFor, shrinkPhoto, useReceiptUrl } from '@/lib/receipts';
 import { Sheet } from '@/components/Sheet';
-import { projectPicto } from '@/lib/crops';
+import { projectActs, projectPicto } from '@/lib/crops';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
@@ -179,20 +179,22 @@ export default function Entry() {
     const forAnimals = ['livestock_sale', 'animal_products', 'feed', 'veterinary'].includes(category);
     const forCrops = ['crop_sale', 'seeds', 'fertilizer', 'pesticide'].includes(category);
     const fit = acts.filter((a) => (forAnimals ? ANIMALS.includes(a.id) : forCrops ? CROPS.includes(a.id) : true));
-    const seasons = projects.filter((p) => p.activity && fit.some((a) => a.id === p.activity));
-    setActivity(fit.length === 1 ? fit[0].id : seasons.length === 1 ? seasons[0].activity : '');
+    const fits = (p: { activity: string; activities?: string[] }) => projectActs(p).find((x) => fit.some((a) => a.id === x));
+    const seasons = projects.filter(fits);
+    setActivity(fit.length === 1 ? fit[0].id : seasons.length === 1 ? fits(seasons[0])! : '');
   }, [projects, acts, category, activityTouched]);
   // The season this money belongs to: the only one under way for this production.
   useEffect(() => {
     if (projectTouched || !projects) return;
-    const same = projects.filter((p) => p.activity && p.activity === activity);
+    const same = projects.filter((p) => !!activity && projectActs(p).includes(activity));
     setProjectId(same.length === 1 ? same[0].id : '');
   }, [projects, activity, projectTouched]);
   const project = projects?.find((p) => p.id === projectId);
   function pickProject(pid: string) {
     setProjectId(pid); setProjectTouched(true); setProjectSheet(false);
     const p = projects?.find((x) => x.id === pid);
-    if (p?.activity) { setActivity(p.activity); setActivityTouched(true); }
+    // A project of several productions keeps the one already chosen if it is one of them.
+    if (p?.activity && !projectActs(p).includes(activity)) { setActivity(p.activity); setActivityTouched(true); }
     say(p ? p.name : t('entry.noProject'));
   }
   const projectChip = projects && projects.length > 0 && (

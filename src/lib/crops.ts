@@ -62,15 +62,23 @@ export const CROPS: { id: string; act: string; picto: PictoName }[] = [
   { id: 'shrimp', act: 'fish', picto: 'shrimp' },
 ];
 export const cropLabel = (id: string) => `crop.${id}` as TKey;
+const KNOWN = new Map(CROPS.map((c) => [c.id, c]));
+export const isKnownCrop = (id: string) => KNOWN.has(id);
+export const cropAct = (id: string) => KNOWN.get(id)?.act;
+// A crop of the list in the reader's language, or the farmer's own word.
+export const cropName = (id: string, t: (k: TKey) => string) => (KNOWN.has(id) ? t(cropLabel(id)) : id);
+// Every production of a project (older ones have only the main one).
+export const projectActs = (p: { activity: string; activities?: string[] }) =>
+  p.activities?.length ? p.activities : p.activity ? [p.activity] : [];
 export const cropsOf = (act: string) => CROPS.filter((c) => c.act === act);
-export const cropPicto = (id: string) => CROPS.find((c) => c.id === id)?.picto;
+export const cropPicto = (id: string) => KNOWN.get(id)?.picto;
 
 // The drawing of a project: its first crop, else its production.
 export const projectPicto = (p: { activity: string; crops?: string[] }): PictoName =>
-  (p.crops?.length && cropPicto(p.crops[0])) || activityPicto(p.activity);
+  (p.crops ?? []).map(cropPicto).find(Boolean) || activityPicto(p.activity);
 
-// "Tomato + Onion", "Tomato + Onion + 2"
-export function cropsName(ids: string[], t: (k: TKey) => string) {
-  const names = ids.map((c) => t(cropLabel(c)));
-  return names.length > 3 ? `${names.slice(0, 2).join(' + ')} + ${names.length - 2}` : names.join(' + ');
+// "Tomato + Onion", "Okra + Broilers + 2 more"
+export function cropsName(ids: string[], t: (k: TKey, v?: Record<string, string | number>) => string) {
+  const names = ids.map((c) => cropName(c, t));
+  return names.length > 3 ? `${names.slice(0, 2).join(' + ')} + ${t('proj.andMore', { n: names.length - 2 })}` : names.join(' + ');
 }
