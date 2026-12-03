@@ -1,3 +1,4 @@
+import { SheetSelect } from '@/components/Sheet';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
@@ -167,9 +168,9 @@ export default function PublicShop() {
                     <div>
                       <label htmlFor="bphone" className="label"><Picto name="mobile-phone" size={24} />{t('pub.yourPhone')}</label>
                       <div className="flex gap-2">
-                        <select aria-label={t('login.country')} className="field w-[7.5rem] px-2" value={country.code} onChange={(e) => setCountry(COUNTRIES.find((c) => c.code === e.target.value)!)}>
-                          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{flag(c.code)} +{c.dial}</option>)}
-                        </select>
+                        <div className="w-[8.5rem] shrink-0"><SheetSelect id="bcountry" label={t('login.chooseCountry')} value={country.code}
+                          options={COUNTRIES.map((c) => ({ value: c.code, label: `${flag(c.code)} +${c.dial}`, side: c.name }))}
+                          onChange={(code) => setCountry(COUNTRIES.find((c) => c.code === code)!)} /></div>
                         <input id="bphone" type="tel" inputMode="tel" autoComplete="tel-national" className="field num min-w-0 flex-1" placeholder={country.sample} value={phone} onChange={(e) => setPhone(e.target.value)} required />
                       </div>
                     </div>

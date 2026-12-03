@@ -51,7 +51,7 @@ export default function Orders() {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <Picto name="receipt" size={30} />
-          <h1 className="flex-1 text-[20px] font-extrabold">{t('orders.title')}</h1>
+          <h1 className="flex-1 text-[23px] font-extrabold tracking-[-0.02em]">{t('orders.title')}</h1>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-2">

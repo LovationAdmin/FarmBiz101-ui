@@ -187,9 +187,9 @@ function TaskRow({ task, who, rain, onToggle, onSend, onRemove, date }: {
   const { t } = useI18n();
   const late = isLateTask(task);
   return (
-    <li className="flex min-h-[68px] items-center gap-3 py-2 pl-2 pr-1">
+    <li className={`flex min-h-[68px] items-center gap-3 py-2 pl-2 pr-1 ${late ? 'border-l-4 border-expense bg-expense-soft' : ''}`}>
       <button type="button" onClick={onToggle} aria-pressed={!!task.doneOn} aria-label={task.doneOn ? t('task.undo') : t('task.markDone')}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 transition-colors duration-150 ${task.doneOn ? 'border-brand bg-brand text-white' : 'border-line/20 bg-surface'}`}>
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 transition-colors duration-150 ${task.doneOn ? 'border-brand bg-brand text-white' : late ? 'border-expense bg-surface' : 'border-line/20 bg-surface'}`}>
         {task.doneOn && <Check className="h-5 w-5" strokeWidth={3} />}
       </button>
       <Picto name={(task.picto || 'memo') as PictoName} size={30} />
