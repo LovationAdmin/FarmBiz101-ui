@@ -13,7 +13,7 @@ import { db, type CropProject, type Member, type Task } from '@/lib/db';
 import { today } from '@/lib/dates';
 import { formatMoney, parseAmount } from '@/lib/money';
 import { harvestForecast, lastPrice, seasonForecast, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
-import { projectPicto } from '@/lib/crops';
+import { cropName, projectActs, projectPicto } from '@/lib/crops';
 import { useSession } from '@/lib/session';
 import { rainOn, useForecast } from '@/lib/weather';
 import { shareText } from '@/lib/share';
@@ -81,7 +81,8 @@ export default function ProjectDetail() {
           <div className="flex items-center gap-3">
             <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-brand-soft"><Picto name={projectPicto(p)} size={46} /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-bold text-muted">{p.activity ? t(actLabel(p.activity)) : ''}{p.area ? ` · ${p.area.toLocaleString(locale)} ${t(`area.${p.areaUnit}` as TKey)}` : ''}</p>
+              <p className="text-[15px] font-bold text-muted">{projectActs(p).map((x) => t(actLabel(x))).join(' + ')}{p.area ? ` · ${p.area.toLocaleString(locale)} ${t(`area.${p.areaUnit}` as TKey)}` : ''}</p>
+              {!!p.crops?.length && <p className="line-clamp-2 text-[15px] font-bold">{p.crops.map((c) => cropName(c, t)).join(' · ')}</p>}
               <p className="text-[14px] text-muted">{t('proj.since', { date: date(p.startedOn) })}</p>
               {daysLeft != null && p.stage !== 'done' && (
                 <p className="text-[15px] font-bold">{daysLeft >= 0 ? t('proj.harvestIn', { n: daysLeft }) : t('proj.harvestPassed', { date: date(p.harvestOn!) })}</p>

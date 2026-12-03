@@ -46,12 +46,12 @@ export function useProjectMoney(p: CropProject | undefined) {
     // production and date fall in the season (entries made before the link existed).
     const txs = (await db.txs.where('[farmId+month]').between([p.farmId, p.startedOn.slice(0, 7)], [p.farmId, '9999-99'], true, true).toArray())
       .filter((x) => !x.deleted && (x.projectId ? x.projectId === p.id
-        : !!p.activity && x.activity === p.activity && x.occurredOn >= p.startedOn && (!p.endedOn || x.occurredOn <= p.endedOn)))
+        : !!x.activity && (p.activities?.length ? p.activities : [p.activity]).includes(x.activity) && x.occurredOn >= p.startedOn && (!p.endedOn || x.occurredOn <= p.endedOn)))
       .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt - a.createdAt);
     let income = 0, expense = 0;
     for (const x of txs) x.kind === 'income' ? (income += x.amount) : (expense += x.amount);
     return { income, expense, txs };
-  }, [p?.id, p?.activity, p?.startedOn, p?.endedOn, p?.farmId]);
+  }, [p?.id, p?.activity, p?.activities?.join(), p?.startedOn, p?.endedOn, p?.farmId]);
 }
 
 export const openTasks = (tasks: Task[]) =>
