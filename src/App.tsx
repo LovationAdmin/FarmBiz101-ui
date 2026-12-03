@@ -11,6 +11,7 @@ import Entry from '@/screens/Entry';
 // Screens used less often load on demand: the first screen opens faster on low-end phones.
 const Onboarding = lazy(() => import('@/screens/Onboarding'));
 const History = lazy(() => import('@/screens/History'));
+const Accounts = lazy(() => import('@/screens/Accounts'));
 const Farm = lazy(() => import('@/screens/Farm'));
 const Debts = lazy(() => import('@/screens/Debts'));
 const Say = lazy(() => import('@/screens/Say'));
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="stock" element={<Stock />} />
         <Route path="projects" element={<Projects />} />
         <Route path="history" element={<History />} />
+        <Route path="accounts" element={<Accounts />} />
         <Route path="farm" element={<Farm />} />
       </Route>
       <Route path="add/:kind" element={<Entry />} />

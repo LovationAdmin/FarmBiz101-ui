@@ -12,7 +12,7 @@ export function BottomNav() {
     { to: '/', picto: 'house', label: t('nav.home') },
     { to: '/stock', picto: 'package', label: t('nav.stock') },
     { to: '/projects', picto: 'seedling', label: t('nav.projects') },
-    { to: '/history', picto: 'spiral-calendar', label: t('nav.history') },
+    { to: '/accounts', picto: 'bar-chart', label: t('nav.accounts') },
     { to: '/farm', picto: 'tractor', label: t('nav.farm') },
   ];
   return (
