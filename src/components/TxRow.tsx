@@ -1,3 +1,4 @@
+import { Paperclip } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CloudOff } from 'lucide-react';
 import { useI18n, type TKey } from '@/i18n';
@@ -31,6 +32,7 @@ export function TxRow({ tx, currency }: { tx: Tx; currency: string }) {
         )}
       </span>
       {tx.dirty === 1 && <CloudOff className="icon h-4 w-4" aria-label={t('sync.pending', { n: 1 })} />}
+      {tx.hasReceipt && <Paperclip className="h-4 w-4 shrink-0 text-muted" aria-label="📎" />}
       <span className={`num shrink-0 text-[17px] ${income ? 'text-income' : 'text-expense'}`}>
         {formatMoney(income ? tx.amount : -tx.amount, currency, locale, { sign: true })}
       </span>

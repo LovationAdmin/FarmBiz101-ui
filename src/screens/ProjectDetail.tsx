@@ -1,3 +1,4 @@
+import { ProjectBudget } from '@/components/ProjectBudget';
 import { useEffect, useState } from 'react';
 import { UNITS } from '@/lib/units';
 import { currencySymbol } from '@/lib/money';
@@ -146,7 +147,8 @@ export default function ProjectDetail() {
           <p className="flex items-baseline justify-between text-[15px] font-bold">{t('proj.result')}
             <span className={`num text-[22px] ${income - expense < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(income - expense, cur, locale, { sign: true })}</span>
           </p>
-          {p.budget ? (
+          <ProjectBudget p={p} txs={money?.txs ?? []} income={income} expense={expense} />
+          {p.budget && !Object.keys(p.budgetLines ?? {}).length ? (
             <div>
               <div className="h-2.5 overflow-hidden rounded-full bg-sunken">
                 <div className={`h-full rounded-full ${expense > p.budget ? 'bg-expense' : 'bg-marigold'}`} style={{ width: `${Math.min(100, (expense / p.budget) * 100)}%` }} />
@@ -157,8 +159,8 @@ export default function ProjectDetail() {
             </div>
           ) : null}
           <div className="grid grid-cols-2 gap-2">
-            <Link to="/add/income" state={{ draft: { kind: 'income', activity: p.activity } }} className="btn min-h-[48px] bg-income-soft text-[15px] text-income">+ {t('home.addIncome')}</Link>
-            <Link to="/add/expense" state={{ draft: { kind: 'expense', activity: p.activity } }} className="btn min-h-[48px] bg-expense-soft text-[15px] text-expense">− {t('home.addExpense')}</Link>
+            <Link to="/add/income" state={{ draft: { kind: 'income', activity: p.activity, projectId: p.id } }} className="btn min-h-[48px] bg-income-soft text-[15px] text-income">+ {t('home.addIncome')}</Link>
+            <Link to="/add/expense" state={{ draft: { kind: 'expense', activity: p.activity, projectId: p.id } }} className="btn min-h-[48px] bg-expense-soft text-[15px] text-expense">− {t('home.addExpense')}</Link>
           </div>
           <button type="button" onClick={() => setPanel(panel === 'work' ? null : 'work')} aria-expanded={panel === 'work'} className="btn-quiet min-h-[52px] text-[15px]">
             <Picto name="man-farmer" size={26} />{t('work.title')}

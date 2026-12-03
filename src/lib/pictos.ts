@@ -93,6 +93,7 @@ export const PICTO_NAMES = [
   'bust-in-silhouette',
   'basket',
   'receipt',
+  'camera-with-flash',
   'locked',
   'ledger',
   'keycap-1',

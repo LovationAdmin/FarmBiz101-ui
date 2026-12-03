@@ -60,7 +60,7 @@ export type ServerTx = {
   category: string; note: string; occurred_on: string; updated_at: string;
   activity: string; quantity: number | null; unit: string; unit_price: number | null;
   payment_method: 'cash' | 'mobile_money' | 'bank' | 'other'; party: string; paid: boolean; paid_on: string | null;
-  product_id: string; project_id?: string; payment_provider: string;
+  product_id: string; project_id?: string; has_receipt?: boolean; payment_provider: string;
   installments: { id: string; due_on: string; amount: number; paid_on: string; method: string }[];
 };
 export type ServerProduct = {
@@ -73,9 +73,33 @@ export type ServerMove = {
 export type ServerProject = {
   id: string; name: string; activity: string; stage: 'prepare' | 'sow' | 'grow' | 'harvest' | 'sell' | 'done';
   area: number | null; area_unit: 'ha' | 'm2' | 'acre'; started_on: string; harvest_on: string | null; ended_on: string | null;
-  budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; updated_at: string;
+  budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; budget_lines?: Record<string, number>; updated_at: string;
 };
 export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; app_access: boolean; updated_at: string };
 export type ServerTask = {
   id: string; project_id: string; title: string; picto: string; due_on: string | null; member_id: string | null; done_on: string | null; updated_at: string;
 };
+
+// Send or fetch an image (a receipt photo) instead of JSON.
+export async function apiBlob(method: 'PUT' | 'GET', path: string, body?: Blob, timeoutMs = 30000): Promise<Blob | undefined> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers: { ...(body ? { 'Content-Type': body.type || 'image/jpeg' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body, signal: ctrl.signal,
+    });
+  } catch {
+    throw new ApiError(0, 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized?.();
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.code ?? 'generic');
+  }
+  return res.status === 204 ? undefined : res.blob();
+}

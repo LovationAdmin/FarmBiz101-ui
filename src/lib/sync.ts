@@ -1,4 +1,4 @@
-import { api, ApiError, type ServerMember, type ServerMove, type ServerProduct, type ServerProject, type ServerTask, type ServerTx } from './api';
+import { api, apiBlob, ApiError, type ServerMember, type ServerMove, type ServerProduct, type ServerProject, type ServerTask, type ServerTx } from './api';
 import { db, type CropProject, type Member, type Product, type StockMove, type Task, type Tx } from './db';
 import { isoMonth } from './dates';
 
@@ -80,6 +80,7 @@ function fromServer(r: ServerTx, fid: string, l?: Tx): Tx {
     paymentMethod: r.payment_method ?? 'cash', party: r.party ?? '', open: r.paid === false ? 1 : 0, paidOn: r.paid_on ?? null,
     productId: r.product_id ?? '',
     projectId: r.project_id ?? '',
+    hasReceipt: !!r.has_receipt,
     provider: r.payment_provider ?? '',
     installments: (r.installments ?? []).map((i) => ({ id: i.id, dueOn: i.due_on, amount: i.amount, paidOn: i.paid_on, method: i.method })),
     createdAt: l?.createdAt ?? (Date.parse(r.updated_at) || Date.now()),
@@ -259,7 +260,7 @@ async function pushProjects(fid: string) {
   await pushTable(db.projects, fid, 'crop-projects', (p) => ({
     name: p.name, activity: p.activity, stage: p.stage, area: p.area, area_unit: p.areaUnit, started_on: p.startedOn,
     harvest_on: p.harvestOn, ended_on: p.endedOn, budget: p.budget, note: p.note,
-    expected_yield: p.expectedYield, yield_unit: p.yieldUnit, expected_price: p.expectedPrice,
+    expected_yield: p.expectedYield, yield_unit: p.yieldUnit, expected_price: p.expectedPrice, budget_lines: p.budgetLines ?? {},
   }));
   await pushTable(db.tasks, fid, 'tasks', (t) => ({
     project_id: t.projectId, title: t.title, picto: t.picto, due_on: t.dueOn, member_id: t.memberId, done_on: t.doneOn,
@@ -291,7 +292,7 @@ async function pullProjects(fid: string) {
   await pullTable(db.projects, fid, projects, (r) => ({
     name: r.name, activity: r.activity, stage: r.stage, area: r.area, areaUnit: r.area_unit, startedOn: r.started_on,
     harvestOn: r.harvest_on, endedOn: r.ended_on, budget: r.budget, note: r.note,
-    expectedYield: r.expected_yield, yieldUnit: r.yield_unit || 'bag', expectedPrice: r.expected_price,
+    expectedYield: r.expected_yield, yieldUnit: r.yield_unit || 'bag', expectedPrice: r.expected_price, budgetLines: r.budget_lines ?? {},
   }));
   await pullTable(db.tasks, fid, tasks, (r) => ({
     projectId: r.project_id, title: r.title, picto: r.picto, dueOn: r.due_on, memberId: r.member_id, doneOn: r.done_on,
@@ -325,6 +326,7 @@ export async function syncNow(months: string[] = []) {
     await pushStock(fid);
     await pushProjects(fid);
     await push(fid);
+    await pushReceipts(fid).catch(() => {});
     const current = isoMonth(new Date());
     for (const m of new Set([current, ...months])) {
       await pullMonth(fid, m);
@@ -339,6 +341,17 @@ export async function syncNow(months: string[] = []) {
   } finally {
     syncing = false;
     emit();
+  }
+}
+
+async function pushReceipts(fid: string) {
+  const dirty = await db.receipts.where('[farmId+dirty]').equals([fid, 1]).toArray();
+  for (const r of dirty) {
+    const tx = await db.txs.get(r.txId);
+    if (!tx || tx.dirty) continue; // the entry must reach the server first
+    if (r.blob) await apiBlob('PUT', `/farms/${fid}/transactions/${r.txId}/receipt`, r.blob);
+    else await api('DELETE', `/farms/${fid}/transactions/${r.txId}/receipt`);
+    await db.receipts.update(r.txId, { dirty: 0 });
   }
 }
 
