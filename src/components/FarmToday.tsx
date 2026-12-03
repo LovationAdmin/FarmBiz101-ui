@@ -5,7 +5,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n';
 import { db, type Task } from '@/lib/db';
 import { today } from '@/lib/dates';
-import { activityPicto, STAGE_PICTO, stageLabel } from '@/lib/projects';
+import { STAGE_PICTO, stageLabel } from '@/lib/projects';
+import { projectPicto } from '@/lib/crops';
 import { useSession } from '@/lib/session';
 import { useVoiceHelp } from '@/lib/speak';
 import { saveTask } from '@/lib/sync';
@@ -75,7 +76,7 @@ export function FarmToday() {
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {projects.map((p) => (
               <Link key={p.id} to={`/projects/${p.id}`} className="flex shrink-0 items-center gap-2 rounded-2xl bg-surface py-2 pl-2 pr-3 shadow-card active:scale-[0.98]">
-                <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-harvest-soft"><Picto name={activityPicto(p.activity)} size={28} /></span>
+                <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-harvest-soft"><Picto name={projectPicto(p)} size={28} /></span>
                 <span>
                   <span className="block max-w-[9rem] truncate text-[14px] font-extrabold">{p.name}</span>
                   <span className="flex items-center gap-1 text-[12px] font-bold text-muted"><Picto name={STAGE_PICTO[p.stage]} size={14} />{t(stageLabel(p.stage))}</span>

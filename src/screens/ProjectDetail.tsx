@@ -1,4 +1,5 @@
 import { ProjectBudget } from '@/components/ProjectBudget';
+import { ProjectForecast } from '@/components/ProjectForecast';
 import { useEffect, useState } from 'react';
 import { UNITS } from '@/lib/units';
 import { currencySymbol } from '@/lib/money';
@@ -11,7 +12,8 @@ import { actLabel } from '@/lib/categories';
 import { db, type CropProject, type Member, type Task } from '@/lib/db';
 import { today } from '@/lib/dates';
 import { formatMoney, parseAmount } from '@/lib/money';
-import { activityPicto, harvestForecast, lastPrice, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
+import { harvestForecast, lastPrice, seasonForecast, initials, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, TASK_PRESETS, useProjectMoney, whatsappTo } from '@/lib/projects';
+import { projectPicto } from '@/lib/crops';
 import { useSession } from '@/lib/session';
 import { rainOn, useForecast } from '@/lib/weather';
 import { shareText } from '@/lib/share';
@@ -77,7 +79,7 @@ export default function ProjectDetail() {
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <section className="card flex flex-col gap-4 p-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-brand-soft"><Picto name={activityPicto(p.activity)} size={46} /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-brand-soft"><Picto name={projectPicto(p)} size={46} /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-bold text-muted">{p.activity ? t(actLabel(p.activity)) : ''}{p.area ? ` · ${p.area.toLocaleString(locale)} ${t(`area.${p.areaUnit}` as TKey)}` : ''}</p>
               <p className="text-[14px] text-muted">{t('proj.since', { date: date(p.startedOn) })}</p>
@@ -168,7 +170,8 @@ export default function ProjectDetail() {
           {panel === 'work' && <WorkDay project={p} team={team} onDone={() => setPanel(null)} />}
         </section>
 
-        <HarvestCard p={p} income={income} expense={expense} />
+        <HarvestCard p={p} income={income} expense={expense} withForecast={p.stage !== 'done' && seasonForecast(p, income, expense).margin != null} />
+        <ProjectForecast p={p} income={income} expense={expense} />
 
 
         {!!money?.txs.length && (
@@ -341,7 +344,9 @@ function WorkDay({ project, team, onDone }: { project: CropProject; team: Member
 }
 
 // What the harvest should bring: area × expected yield × expected price.
-function HarvestCard({ p, income, expense }: { p: CropProject; income: number; expense: number }) {
+// With the season forecast below, its margin (future costs included) replaces
+// the simpler "expected result" here, so the screen shows one number.
+function HarvestCard({ p, income, expense, withForecast }: { p: CropProject; income: number; expense: number; withForecast: boolean }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const { farm } = useSession();
@@ -424,10 +429,14 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
                 <span className="num shrink-0 whitespace-nowrap text-[20px] text-income">≈ {m(f.revenue)}</span>
               </div>
               {income > 0 && <p className="text-[14px] text-muted">{t('harvest.sold', { sold: m(income), left: m(Math.max(0, f.revenue - income)) })}</p>}
+{!withForecast && (
+                <>
               <p className="flex items-baseline justify-between text-[15px] font-bold">{t('harvest.result')}
                 <span className={`num text-[20px] ${Math.max(f.revenue, income) - expense < 0 ? 'text-expense' : 'text-income'}`}>{formatMoney(Math.max(f.revenue, income) - expense, cur, locale, { sign: true })}</span>
               </p>
               <p className="text-[14px] text-faint">{t('harvest.note')}</p>
+                </>
+              )}
             </>
           )}
         </div>

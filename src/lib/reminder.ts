@@ -12,8 +12,9 @@ function b64ToBytes(b64: string) {
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
 
-// Asks for notifications and registers this phone for the evening reminder.
-export async function enableReminder(hour: number): Promise<'ok' | 'denied' | 'unavailable'> {
+// Asks for notifications and registers this phone. hour 0: no evening
+// reminder, only summaries, budget warnings and news.
+export async function subscribePush(hour: number): Promise<'ok' | 'denied' | 'unavailable'> {
   if (!pushSupported()) return 'unavailable';
   const { key, enabled } = await api<{ key: string; enabled: boolean }>('GET', '/push/key');
   if (!enabled) return 'unavailable';
@@ -26,13 +27,24 @@ export async function enableReminder(hour: number): Promise<'ok' | 'denied' | 'u
     endpoint: json.endpoint, keys: json.keys,
     time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, remind_hour: hour,
   });
-  try { localStorage.setItem(KEY, String(hour)); } catch {}
   return 'ok';
 }
 
-export async function disableReminder() {
+export async function enableReminder(hour: number) {
+  const r = await subscribePush(hour);
+  if (r === 'ok') try { localStorage.setItem(KEY, String(hour)); } catch {}
+  return r;
+}
+
+// Notifications this phone already allows (no question asked).
+export const pushGranted = () => pushSupported() && Notification.permission === 'granted';
+
+// keepPush: summaries or budget warnings still wanted, so the phone stays
+// registered, only without the evening reminder.
+export async function disableReminder(keepPush = false) {
   try { localStorage.removeItem(KEY); } catch {}
   if (!pushSupported()) return;
+  if (keepPush && Notification.permission === 'granted') { await subscribePush(0).catch(() => {}); return; }
   const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
   if (!sub) return;
   await api('DELETE', '/push/subscribe', { endpoint: sub.endpoint }).catch(() => {});

@@ -86,3 +86,29 @@ export async function lastPrice(farmId: string, activity: string, unit: string) 
   rows.sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt - a.createdAt);
   return rows[0]?.unitPrice ?? null;
 }
+
+export const hectares = (p: Pick<CropProject, 'area' | 'areaUnit'>) =>
+  p.area ? (p.areaUnit === 'm2' ? p.area / 10000 : p.areaUnit === 'acre' ? p.area * 0.4047 : p.area) : 0;
+
+// Where the season is heading. Costs: the budget when there is one, raised to
+// the pace of spending when that pace would pass it; without a budget, the pace
+// alone once a quarter of the season has gone (farm costs come early, so the
+// pace overstates; it only ever warns). Sales: the harvest forecast, or what
+// is already sold.
+export function seasonForecast(p: CropProject, income: number, expense: number, now = today()) {
+  const day = (d: string) => new Date(d + 'T12:00').getTime();
+  const start = day(p.startedOn), end = p.harvestOn ? day(p.harvestOn) : null;
+  const frac = end && end > start ? Math.min(1, Math.max(0, (day(now) - start) / (end - start))) : null;
+  const daysLeft = end ? Math.round((end - day(now)) / 864e5) : null;
+  // An estimate: shown to the thousand, not to the franc.
+  const round = (n: number) => (n >= 10000 ? Math.round(n / 1000) * 1000 : Math.round(n));
+  const pace = frac != null && frac >= 0.25 && frac < 1 ? round(expense / frac) : null;
+  const budget = p.budget || null;
+  const over = budget && pace != null && pace > budget * 1.05 ? pace : null;
+  const cost = over ?? (budget ? Math.max(expense, budget) : pace != null ? Math.max(expense, pace) : null);
+  const h = harvestForecast(p);
+  const sales = h?.revenue != null ? Math.max(h.revenue, income) : income > 0 ? income : null;
+  const margin = cost != null && sales != null ? sales - cost : null;
+  const ha = hectares(p);
+  return { frac, daysLeft, budget, over, cost, sales, margin, perHa: margin != null && ha ? round(Math.abs(margin / ha)) * Math.sign(margin) : null, fromHarvest: h?.revenue != null };
+}

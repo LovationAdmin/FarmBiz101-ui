@@ -1,6 +1,6 @@
 import { setReceipt as setReceiptFor, shrinkPhoto, useReceiptUrl } from '@/lib/receipts';
 import { Sheet } from '@/components/Sheet';
-import { activityPicto } from '@/lib/projects';
+import { projectPicto } from '@/lib/crops';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
@@ -198,7 +198,7 @@ export default function Entry() {
   const projectChip = projects && projects.length > 0 && (
     <button type="button" onClick={() => setProjectSheet(true)} aria-haspopup="dialog"
       className="flex items-center gap-3 self-start rounded-full bg-surface py-1 pl-1 pr-4 shadow-card transition-transform duration-150 active:scale-[0.98]">
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-harvest-soft"><Picto name={project ? activityPicto(project.activity) : 'seedling'} size={26} /></span>
+      <span className="grid h-10 w-10 place-items-center rounded-full bg-harvest-soft"><Picto name={project ? projectPicto(project) : 'seedling'} size={26} /></span>
       <span className="min-w-0 text-left">
         <span className="block text-[12px] font-bold text-muted">{t('entry.project')}</span>
         <span className="block max-w-[52vw] truncate text-[15px] font-extrabold">{project ? project.name : t('entry.noProject')}</span>
@@ -456,7 +456,7 @@ export default function Entry() {
                     <li key={p?.id ?? 'none'}>
                       <button type="button" aria-pressed={(p?.id ?? '') === projectId} onClick={() => pickProject(p?.id ?? '')}
                         className={`flex h-16 w-full items-center gap-3 rounded-2xl px-3 text-left active:scale-[0.99] ${(p?.id ?? '') === projectId ? 'bg-income-soft ring-2 ring-income' : ''}`}>
-                        <Picto name={p ? activityPicto(p.activity) : 'house'} size={34} />
+                        <Picto name={p ? projectPicto(p) : 'house'} size={34} />
                         <span className="min-w-0 flex-1 truncate text-[17px] font-bold">{p ? p.name : t('entry.noProject')}</span>
                       </button>
                     </li>

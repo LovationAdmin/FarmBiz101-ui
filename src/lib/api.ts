@@ -48,7 +48,8 @@ export async function api<T>(method: string, path: string, body?: unknown, timeo
   return data as T;
 }
 
-export type User = { id: string; phone: string; name: string; country: string; language: string };
+export type User = { id: string; phone: string; name: string; country: string; language: string; report_every?: ReportEvery; budget_alert?: boolean };
+export type ReportEvery = 'off' | 'month' | 'quarter' | 'half' | 'year';
 export type PaymentAccount = { provider: string; account: string; name: string };
 export type Farm = {
   id: string; name: string; currency: string; location: string;
@@ -73,7 +74,7 @@ export type ServerMove = {
 export type ServerProject = {
   id: string; name: string; activity: string; stage: 'prepare' | 'sow' | 'grow' | 'harvest' | 'sell' | 'done';
   area: number | null; area_unit: 'ha' | 'm2' | 'acre'; started_on: string; harvest_on: string | null; ended_on: string | null;
-  budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; budget_lines?: Record<string, number>; updated_at: string;
+  budget: number | null; note: string; expected_yield: number | null; yield_unit: string; expected_price: number | null; budget_lines?: Record<string, number>; crops?: string[]; updated_at: string;
 };
 export type ServerMember = { id: string; name: string; phone: string; role: 'manager' | 'worker'; daily_pay: number | null; app_access: boolean; updated_at: string };
 export type ServerTask = {

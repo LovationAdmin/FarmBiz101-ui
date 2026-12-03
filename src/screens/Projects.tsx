@@ -6,9 +6,10 @@ import { useI18n } from '@/i18n';
 import { actLabel } from '@/lib/categories';
 import { db, type CropProject, type Task } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
-import { activityPicto, harvestForecast, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, useProjectMoney } from '@/lib/projects';
+import { harvestForecast, isLateTask, openTasks, STAGES, STAGE_PICTO, stageLabel, useProjectMoney } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { Picto } from '@/components/Picto';
+import { projectPicto } from '@/lib/crops';
 
 // The farm's seasons: what is growing, at which stage, what it cost, what comes next.
 export default function Projects() {
@@ -87,7 +88,7 @@ function ProjectCard({ p, tasks }: { p: CropProject; tasks: Task[] }) {
       <Link to={`/projects/${p.id}`} className={`card flex flex-col overflow-hidden border-2 transition-transform duration-150 ease-out active:scale-[0.99] ${late ? 'border-expense' : 'border-transparent'}`}>
         <div className="flex flex-col gap-3 p-4 pb-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-[20px] bg-harvest-soft"><Picto name={activityPicto(p.activity)} size={52} /></span>
+          <span className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-[20px] bg-harvest-soft"><Picto name={projectPicto(p)} size={52} /></span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[19px] font-extrabold">{p.name}</span>
             <span className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-sunken py-0.5 pl-1 pr-2.5 text-[14px] font-bold">

@@ -2,7 +2,7 @@ import { SheetSelect } from '@/components/Sheet';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
-import { useI18n } from '@/i18n';
+import { useI18n, type TKey } from '@/i18n';
 import { api, type Farm as FarmT, type User } from '@/lib/api';
 import { CURRENCIES, findCountry, formatPhone } from '@/lib/countries';
 import { errorMessage } from '@/lib/errors';
@@ -15,6 +15,7 @@ import { ActivityPicker } from '@/components/ActivityPicker';
 import { VoiceChoice } from '@/components/VoiceChoice';
 import { PinCard, ReminderCard } from '@/components/SecurityCards';
 import { PaymentAccountsCard } from '@/components/PaymentAccountsCard';
+import { ReportCard } from '@/components/ReportCard';
 import { locateFarm } from '@/lib/weather';
 import { useTeams } from '@/lib/work';
 import { PAGNES, pagneLabel, setHomePagne, useHomePagneChoice } from '@/lib/pagne';
@@ -129,6 +130,7 @@ export default function Farm() {
         <ul className="list">
           {canSpeak() && <Row open={openId} onToggle={setOpenId} id="voice" picto="speaker-high-volume" title={t('voice.title')} value={voice ? t('common.yes') : t('common.off')}><VoiceChoice value={voice} onChange={setVoiceHelp} /></Row>}
           <Row open={openId} onToggle={setOpenId} id="remind" picto="bell" title={t('remind.title')}><ReminderCard /></Row>
+          <Row open={openId} onToggle={setOpenId} id="report" picto="bar-chart" title={t('rep.title')} value={t(`rep.${user?.report_every ?? 'month'}` as TKey)}><ReportCard /></Row>
           <Row open={openId} onToggle={setOpenId} id="pin" picto="locked" title={t('pin.title')}><PinCard /></Row>
           <Row open={openId} onToggle={setOpenId} id="pagne" picto="artist-palette" title={t('pagne.title')} value={pagneChoice === 'daily' ? t('pagne.daily') : t(pagneLabel(pagneChoice))}>
             <p className="mb-3 text-[15px] text-muted">{t('pagne.help')}</p>
