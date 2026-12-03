@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Check, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, Search, Trash2, X } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n, type TKey } from '@/i18n';
 import { ACTIVITIES, actLabel } from '@/lib/categories';
-import { cropAct, cropLabel, cropName, cropsName, cropsOf, isKnownCrop, projectActs } from '@/lib/crops';
+import { cropAct, cropName, cropPicto, cropsName, projectActs } from '@/lib/crops';
+import { CropPicker } from '@/components/CropPicker';
 import { activityPicto } from '@/lib/projects';
 import { db, type CropProject } from '@/lib/db';
 import { today } from '@/lib/dates';
@@ -29,7 +30,7 @@ export default function ProjectForm() {
   // Several productions in one project (okra, broilers and eggs); the first is the main one.
   const [acts, setActs] = useState<string[]>([]);
   const [crops, setCrops] = useState<string[]>([]);
-  const [other, setOther] = useState('');
+  const [picking, setPicking] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [named, setNamed] = useState(false);
   const [startedOn, setStartedOn] = useState(today());
@@ -51,12 +52,11 @@ export default function ProjectForm() {
   const year = new Date(startedOn + 'T12:00').getFullYear();
   const autoName = (a: string[], cs: string[]) => `${cs.length ? cropsName(cs, t) : a.map((x) => t(actLabel(x))).join(' + ')} ${year}`.trim();
   const rename = (a: string[], cs: string[]) => { if (!named) setName(a.length || cs.length ? autoName(a, cs) : ''); };
-  const customs = crops.filter((c) => !isKnownCrop(c));
 
   function toggleAct(a: string) {
     const nextActs = acts.includes(a) ? acts.filter((x) => x !== a) : [...acts, a];
-    // Taking a production off takes its crops with it; the farmer's own words stay.
-    const nextCrops = crops.filter((c) => !isKnownCrop(c) || nextActs.includes(cropAct(c)!));
+    // Taking a production off takes its products with it.
+    const nextCrops = crops.filter((c) => { const a = cropAct(c); return !a || nextActs.includes(a); });
     setActs(nextActs); setCrops(nextCrops); setError('');
     rename(nextActs, nextCrops);
   }
@@ -67,15 +67,13 @@ export default function ProjectForm() {
     rename(acts, next);
   }
 
-  function addOther() {
-    const word = other.trim().replace(/\s+/g, ' ').slice(0, 40);
-    if (!word) return;
-    setOther('');
-    if (crops.some((c) => cropName(c, t).toLowerCase() === word.toLowerCase())) return;
-    const next = [...crops, word];
-    setCrops(next); setError('');
+  // The products of one production, as picked in its sheet.
+  function setFor(a: string, picked: string[]) {
+    const next = [...crops.filter((c) => (cropAct(c) ?? acts[0]) !== a), ...picked];
+    setCrops(next); setPicking(null); setError('');
     rename(acts, next);
   }
+  const of = (a: string) => crops.filter((c) => (cropAct(c) ?? acts[0]) === a);
 
   const tile = (a: (typeof ACTIVITIES)[number]) => {
     const on = acts.includes(a.id);
@@ -86,7 +84,6 @@ export default function ProjectForm() {
       </button>
     );
   };
-  const groups = acts.map((a) => ({ a, list: cropsOf(a) })).filter((g) => g.list.length > 1);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -139,58 +136,44 @@ export default function ProjectForm() {
           {acts.some((a) => others.some((o) => o.id === a)) && <p className="mt-2 text-[14px] text-muted">{t('proj.joinsFarm')}</p>}
         </fieldset>
 
-        {(acts.length > 0 || customs.length > 0) && (
-          <fieldset className="sheet-up">
-            <div className="mb-1 flex items-baseline justify-between gap-3">
-              <legend className="text-[20px] font-extrabold tracking-[-0.01em]">{t('proj.which')}</legend>
-              {crops.length > 0 && <span className="shrink-0 rounded-full bg-income-soft px-3 py-1 text-[13px] font-extrabold text-income">{t('proj.picked', { n: crops.length })}</span>}
+        {acts.length > 0 && (
+          <section aria-labelledby="pwhich" className="flex flex-col gap-3">
+            <div>
+              <h2 id="pwhich" className="text-[20px] font-extrabold tracking-[-0.01em]">{t('proj.which')}</h2>
+              <p className="text-[14px] text-muted">{t('proj.whichHelp2')}</p>
             </div>
-            <p className="mb-3 text-[14px] text-muted">{t('proj.whichHelp')}</p>
-            <div className="flex flex-col gap-4">
-              {groups.map(({ a, list }) => (
-                <div key={a}>
-                  {acts.length > 1 && <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold text-muted"><Picto name={activityPicto(a)} size={20} />{t(actLabel(a))}</p>}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {list.map((c) => {
-                      const on = crops.includes(c.id);
-                      return (
-                        <button key={c.id} type="button" className="tile relative min-h-[92px]" aria-pressed={on} onClick={() => toggleCrop(c.id)}>
-                          {on && <Tick />}
-                          <Picto name={c.picto} size={38} /><span className="line-clamp-2 text-[14px]">{t(cropLabel(c.id))}</span>
-                        </button>
-                      );
-                    })}
+            {acts.map((a) => {
+              const picked = of(a);
+              return (
+                <div key={a} className="sheet-up rounded-[22px] bg-surface p-3 shadow-card">
+                  <div className="flex items-center gap-3 px-1">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-harvest-soft"><Picto name={activityPicto(a)} size={30} /></span>
+                    <span className="min-w-0 flex-1 truncate text-[17px] font-extrabold">{t(actLabel(a))}</span>
+                    {picked.length > 0 && <span className="shrink-0 rounded-full bg-income-soft px-2.5 py-0.5 text-[13px] font-extrabold text-income">{picked.length}</span>}
                   </div>
-                </div>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        <div className="rounded-[22px] bg-surface p-4 shadow-card">
-          <label htmlFor="pother" className="block text-[16px] font-extrabold">{t('proj.notListed')}</label>
-          <p className="mb-3 text-[14px] text-muted">{t('proj.notListedHelp')}</p>
-          <div className="flex gap-2">
-            <input id="pother" className="field min-w-0 flex-1" value={other} maxLength={40} placeholder={t('proj.otherPlaceholder')} enterKeyHint="done"
-              onChange={(e) => setOther(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOther(); } }} />
-            <button type="button" onClick={addOther} disabled={!other.trim()} aria-label={t('proj.addOther')}
-              className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-2xl bg-night text-white active:scale-95 disabled:bg-sunken disabled:text-faint">
-              <Plus className="h-7 w-7" strokeWidth={2.5} />
-            </button>
-          </div>
-          {customs.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {customs.map((c) => (
-                <li key={c} className="pop flex min-h-[44px] items-center gap-1.5 rounded-full bg-income-soft pl-3 pr-1 text-[15px] font-bold text-income">
-                  <Picto name="seedling" size={22} />{c}
-                  <button type="button" onClick={() => toggleCrop(c)} aria-label={t('proj.removeOther', { name: c })} className="grid h-9 w-9 place-items-center rounded-full active:bg-white/60">
-                    <X className="h-4 w-4" strokeWidth={3} />
+                  {picked.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {picked.map((c) => (
+                        <li key={c} className="flex min-h-[44px] items-center gap-1.5 rounded-full bg-income-soft pl-2 pr-1 text-[15px] font-bold text-ink">
+                          <Picto name={cropPicto(c) ?? activityPicto(a)} size={24} />{cropName(c, t)}
+                          <button type="button" onClick={() => toggleCrop(c)} aria-label={t('proj.removeOther', { name: cropName(c, t) })}
+                            className="grid h-9 w-9 place-items-center rounded-full text-muted active:bg-white/70"><X className="h-4 w-4" strokeWidth={3} /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <button type="button" onClick={() => setPicking(a)} aria-haspopup="dialog"
+                    className="mt-3 flex min-h-[56px] w-full items-center gap-3 rounded-2xl border-2 border-line/[0.12] bg-bg px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]">
+                    <Search className="h-5 w-5 shrink-0 text-muted" strokeWidth={2.5} />
+                    <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-muted">{picked.length ? t('proj.addMore') : t('proj.chooseOrWrite')}</span>
+                    <ChevronDown className="h-5 w-5 shrink-0 text-muted" strokeWidth={2.5} />
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                </div>
+              );
+            })}
+          </section>
+        )}
+        {picking && <CropPicker act={picking} value={of(picking)} onDone={(v) => setFor(picking, v)} onClose={() => setPicking(null)} />}
 
         <div>
           <label htmlFor="pname" className="label">{t('proj.name')}</label>

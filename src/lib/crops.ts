@@ -64,9 +64,14 @@ export const CROPS: { id: string; act: string; picto: PictoName }[] = [
 export const cropLabel = (id: string) => `crop.${id}` as TKey;
 const KNOWN = new Map(CROPS.map((c) => [c.id, c]));
 export const isKnownCrop = (id: string) => KNOWN.has(id);
-export const cropAct = (id: string) => KNOWN.get(id)?.act;
-// A crop of the list in the reader's language, or the farmer's own word.
-export const cropName = (id: string, t: (k: TKey) => string) => (KNOWN.has(id) ? t(cropLabel(id)) : id);
+// A product the list lacks is kept as "<production>:<the farmer's words>".
+const own = (id: string) => /^([a-z_]+):(.+)$/.exec(id);
+export const ownCrop = (act: string, words: string) => `${act}:${words.trim().replace(/\s+/g, ' ').slice(0, 28)}`;
+export const cropAct = (id: string) => KNOWN.get(id)?.act ?? own(id)?.[1];
+// A crop of the list in the reader's language, or the farmer's own words.
+export const cropName = (id: string, t: (k: TKey) => string) => (KNOWN.has(id) ? t(cropLabel(id)) : own(id)?.[2] ?? id);
+// For search: lower case, no accents.
+export const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 // Every production of a project (older ones have only the main one).
 export const projectActs = (p: { activity: string; activities?: string[] }) =>
   p.activities?.length ? p.activities : p.activity ? [p.activity] : [];
