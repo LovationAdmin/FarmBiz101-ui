@@ -289,7 +289,7 @@ function Season({ onNext }: { onNext: () => void }) {
     if (!farm || !activity || !name.trim()) return;
     await saveProject({
       id: newId(), farmId: farm.id, name: name.trim(), activity, stage: 'grow', area: area ? parseAmount(area) : null, areaUnit: unit,
-      startedOn: start, harvestOn: harvest || null, endedOn: null, budget: null, note: '', expectedYield: null, yieldUnit: 'bag', expectedPrice: null,
+      startedOn: start, harvestOn: harvest || null, endedOn: null, budget: null, note: '', expectedYield: null, yieldUnit: 'bag', expectedPrice: null, budgetLines: {},
     });
     onNext();
   }

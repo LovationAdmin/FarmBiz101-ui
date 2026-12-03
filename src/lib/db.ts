@@ -25,6 +25,7 @@ export type Tx = {
   paidOn: string | null;
   productId: string; // sale out of / purchase into this stock product, or ''
   projectId: string; // the crop project (season) it belongs to, or ''
+  hasReceipt?: boolean; // a photo of the receipt is kept on the server
   provider: string; // real operator: wave, orange_money, mpesa, pix, upi…
   installments: Installment[]; // paid in several times
   createdAt: number;
@@ -78,6 +79,7 @@ export type CropProject = Synced & {
   expectedYield: number | null;
   yieldUnit: string;
   expectedPrice: number | null;
+  budgetLines: Record<string, number>; // planned spending per expense category
 };
 
 // Someone who works on the farm, with or without the app.
@@ -90,6 +92,9 @@ export type Member = Synced & {
   dailyPay: number | null;
   appAccess: 0 | 1; // may sign in and see the farm's work
 };
+
+// The photo of a receipt, waiting on the phone until it reaches the server.
+export type Receipt = { txId: string; farmId: string; blob: Blob | null; dirty: 0 | 1 };
 
 export type Task = Synced & {
   id: string;
@@ -104,6 +109,7 @@ export type Task = Synced & {
 
 class FarmDB extends Dexie {
   txs!: Table<Tx, string>;
+  receipts!: Table<Receipt, string>;
   products!: Table<Product, string>;
   moves!: Table<StockMove, string>;
   projects!: Table<CropProject, string>;
@@ -150,6 +156,8 @@ class FarmDB extends Dexie {
       tr.table('team').toCollection().modify((m: Partial<Member>) => { m.appAccess ??= 0; }));
     this.version(8).upgrade((tr) =>
       tr.table('txs').toCollection().modify((t: Partial<Tx>) => { t.projectId ??= ''; }));
+    this.version(9).stores({ receipts: 'txId, farmId, [farmId+dirty]' }).upgrade((tr) =>
+      tr.table('projects').toCollection().modify((p: Partial<CropProject>) => { p.budgetLines ??= {}; }));
   }
 }
 

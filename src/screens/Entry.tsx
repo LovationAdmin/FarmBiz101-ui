@@ -1,3 +1,4 @@
+import { setReceipt as setReceiptFor, shrinkPhoto, useReceiptUrl } from '@/lib/receipts';
 import { Sheet } from '@/components/Sheet';
 import { activityPicto } from '@/lib/projects';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -106,6 +107,17 @@ export default function Entry() {
   // A new entry starts with nothing chosen, so no tile looks already picked.
   const [picked, setPicked] = useState(Boolean(id || draft?.category));
   const partyRef = useRef<HTMLInputElement>(null);
+  // The photo of the receipt: undefined = unchanged, null = removed.
+  const photoRef = useRef<HTMLInputElement>(null);
+  const [receipt, setReceipt] = useState<Blob | null | undefined>(undefined);
+  const storedUrl = useReceiptUrl(existing ?? undefined);
+  const [newUrl, setNewUrl] = useState<string | null>(null);
+  useEffect(() => { if (!receipt) { setNewUrl(null); return; } const u = URL.createObjectURL(receipt); setNewUrl(u); return () => URL.revokeObjectURL(u); }, [receipt]);
+  const receiptUrl = receipt === null ? null : newUrl ?? storedUrl;
+  async function pickPhoto(f: File | undefined) {
+    if (!f) return;
+    try { setReceipt(await shrinkPhoto(f)); } catch { toast.error(t('rcp.error')); }
+  }
   const cur = farm?.currency ?? 'XOF';
   const decimals = currencyDecimals(cur);
 
@@ -295,6 +307,7 @@ export default function Entry() {
       provider: payment === 'mobile_money' ? provider : '',
       installments,
     });
+    if (receipt !== undefined) await setReceiptFor({ id: txId, farmId: farm.id }, receipt);
     if (existing) {
       toast.success(navigator.onLine ? t('entry.saved') : t('entry.savedOffline'));
       navigate(-1);
@@ -311,7 +324,7 @@ export default function Entry() {
     setAmount(''); setQuantity(''); setUnitPrice(''); setShowQty(false); setProductId('');
     setParty(''); setNote(''); setPayment('cash'); setProvider(''); setDay(today());
     setInstCount(1); setInstEvery('month'); setHarvestDate(''); setFirstNow(false);
-    setPicked(false); setActivityTouched(false); setProjectTouched(false); setProjectId(''); setError(null); setMore(false);
+    setReceipt(undefined); setPicked(false); setActivityTouched(false); setProjectTouched(false); setProjectId(''); setError(null); setMore(false);
     setStep(1);
   }
 
@@ -584,6 +597,23 @@ export default function Entry() {
                 </div>
               )}
             </fieldset>
+
+            <div>
+              <p className="label">{t('rcp.title')}</p>
+              <input ref={photoRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+              {receiptUrl ? (
+                <div className="flex items-center gap-3 rounded-2xl bg-surface p-2 shadow-card">
+                  <a href={receiptUrl} target="_blank" rel="noreferrer" className="shrink-0"><img src={receiptUrl} alt={t('rcp.title')} className="h-20 w-20 rounded-xl object-cover" /></a>
+                  <span className="min-w-0 flex-1 text-[15px] font-bold text-income">✓ {t('rcp.kept')}</span>
+                  <button type="button" onClick={() => setReceipt(null)} className="btn-ghost min-h-[48px] px-3 text-[15px] text-expense">{t('rcp.remove')}</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => photoRef.current?.click()} className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border-2 border-dashed border-line/20 bg-surface px-4 text-left active:scale-[0.99]">
+                  <Picto name="camera-with-flash" size={34} />
+                  <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold">{t('rcp.add')}</span><span className="block text-[13px] text-muted">{t('rcp.hint')}</span></span>
+                </button>
+              )}
+            </div>
 
             {showParty && (
               <div className="flex flex-col gap-4 rounded-3xl border-2 border-marigold bg-harvest-soft p-4">
