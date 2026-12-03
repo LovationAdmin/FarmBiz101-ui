@@ -55,7 +55,7 @@ export function DraftPreview({ parsed, note, providerId }: { parsed: ParsedEntry
   return (
     <section className="card flex flex-col gap-3 p-4" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">{t('say.understood')}</h2>
+        <h2 className="text-[17px] font-extrabold">{t('say.understood')}</h2>
         <SpeakButton text={spoken} className="!bg-sunken" />
       </div>
       <div className="flex flex-wrap gap-2">

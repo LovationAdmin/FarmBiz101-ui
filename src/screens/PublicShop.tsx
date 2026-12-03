@@ -70,7 +70,7 @@ export default function PublicShop() {
 
   const howToPay = shop && shop !== 'missing' && shop.payment_accounts?.length > 0 && (
     <section className="card flex flex-col gap-2 p-4">
-      <h2 className="flex items-center gap-2 text-[17px] font-semibold"><Picto name="dollar-banknote" size={26} />{t('pub.howToPay')}</h2>
+      <h2 className="flex items-center gap-2 text-[17px] font-extrabold"><Picto name="dollar-banknote" size={26} />{t('pub.howToPay')}</h2>
       {shop.payment_accounts.map((a, i) => {
         const link = payLink(a.provider, a.account, total, shop.name);
         return (
@@ -122,7 +122,7 @@ export default function PublicShop() {
               <>
               <section className="card flex flex-col items-center gap-3 p-6 text-center">
                 <Picto name="check-mark-button" size={64} />
-                <h2 className="text-[22px] font-semibold">{t('pub.sent')}</h2>
+                <h2 className="text-[22px] font-extrabold">{t('pub.sent')}</h2>
                 <p className="text-[16px] text-muted">{t('pub.sentHelp', { farm: shop.name })}</p>
                 {waLink && <a href={waLink} className="btn w-full bg-[#25D366] text-white"><Picto name="speech-balloon" size={24} />{t('pub.whatsapp')}</a>}
               </section>

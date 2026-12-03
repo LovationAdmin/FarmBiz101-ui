@@ -39,7 +39,7 @@ export default function Projects() {
           </p>
         )}
         <Link to="/team" className="card flex min-h-[64px] items-center gap-3 px-4 transition-transform duration-150 ease-out active:scale-[0.98]">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sky/15"><Picto name="busts-in-silhouette" size={30} /></span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[18px] bg-sky/15"><Picto name="busts-in-silhouette" size={30} /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-bold">{t('team.title')}</span>
             <span className="block text-[14px] text-muted">{team ? t('team.count', { n: team }) : t('team.emptyShort')}</span>

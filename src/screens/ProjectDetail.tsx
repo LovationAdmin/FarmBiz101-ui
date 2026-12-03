@@ -76,7 +76,7 @@ export default function ProjectDetail() {
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 pt-2">
         <section className="card flex flex-col gap-4 p-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-soft"><Picto name={activityPicto(p.activity)} size={46} /></span>
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-brand-soft"><Picto name={activityPicto(p.activity)} size={46} /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-bold text-muted">{p.activity ? t(actLabel(p.activity)) : ''}{p.area ? ` · ${p.area.toLocaleString(locale)} ${t(`area.${p.areaUnit}` as TKey)}` : ''}</p>
               <p className="text-[14px] text-muted">{t('proj.since', { date: date(p.startedOn) })}</p>
@@ -367,7 +367,7 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
     return (
       <button type="button" onClick={() => (p.area ? setEditing(true) : navigate(`/projects/${p.id}/edit`))}
         className="card flex min-h-[72px] items-center gap-3 px-4 text-left transition-transform duration-150 ease-out active:scale-[0.98]">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="basket" size={32} /></span>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name="basket" size={32} /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-bold">{t('harvest.plan')}</span>
           <span className="block text-[14px] text-muted">{p.area ? t('harvest.planHelp') : t('harvest.needArea')}</span>
@@ -379,7 +379,7 @@ function HarvestCard({ p, income, expense }: { p: CropProject; income: number; e
   return (
     <section aria-labelledby="pharvestf" className="card flex flex-col gap-4 p-4">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name="basket" size={32} /></span>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name="basket" size={32} /></span>
         <h2 id="pharvestf" className="section-title flex-1">{t('harvest.title')}</h2>
         {!editing && p.area ? <button type="button" onClick={() => setEditing(true)} className="chip px-3 text-[14px]">{t('entry.change')}</button> : null}
       </div>

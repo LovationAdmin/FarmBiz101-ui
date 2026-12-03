@@ -54,7 +54,7 @@ export default function Setup() {
         <div className="pagne-strip pagne-kente" aria-hidden="true" />
         <div className="mx-auto flex min-h-[60px] max-w-xl items-center gap-2 px-2">
           <button type="button" onClick={() => (i > 0 && step !== 'done' ? go(i - 1) : later())} aria-label={i > 0 ? t('common.back') : t('common.close')}
-            className="grid h-11 w-11 place-items-center rounded-full active:bg-sunken">
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-line/[0.12] bg-surface transition-transform duration-150 active:scale-95">
             {i > 0 && step !== 'done' ? <ArrowLeft className="h-6 w-6" strokeWidth={2.25} /> : <X className="h-6 w-6" strokeWidth={2.25} />}
           </button>
           <div className="flex flex-1 gap-1.5" aria-label={t('setup.progress', { n: i + 1, total: steps.length })}>

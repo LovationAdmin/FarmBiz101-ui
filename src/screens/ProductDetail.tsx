@@ -137,7 +137,7 @@ export default function ProductDetail() {
 
         {action && (
           <section className="card flex flex-col gap-4 p-4" aria-live="polite">
-            <h2 className="text-[18px] font-semibold">{t(action.key)}</h2>
+            <h2 className="text-[18px] font-extrabold">{t(action.key)}</h2>
             <div>
               <label htmlFor="mqty" className="label">{t('stock.howMany')} ({unit})</label>
               {action.move === 'count' && <p className="-mt-1 mb-2 text-[14px] text-muted">{t('stock.countHelp')}</p>}

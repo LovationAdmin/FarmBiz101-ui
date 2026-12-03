@@ -93,7 +93,7 @@ export default function Advisor() {
             {alerts.map((a) => (
               <li key={a.id} className="card flex items-center gap-3 p-3 pr-1">
                 <Link to="/weather" className="flex min-w-0 flex-1 items-center gap-3">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-harvest-soft"><Picto name={a.picto} size={38} /></span>
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-harvest-soft"><Picto name={a.picto} size={38} /></span>
                   <span className="min-w-0 flex-1 text-[16px] font-medium leading-snug">{t(a.key, a.vars)}</span>
                 </Link>
                 <SpeakButton text={t(a.key, a.vars)} />
